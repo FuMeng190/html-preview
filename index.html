@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FuMeng 讲义库 · HTML 阅读中心</title>
+  <meta name="description" content="FuMeng 的个人原生 HTML 讲义、笔记与可视化阅读中心，专为 iPad Safari 桌面收藏优化。" />
+  <meta name="apple-mobile-web-app-title" content="FuMeng 讲义" />
+  <meta name="theme-color" content="#0a0f1d" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f4f7fb" media="(prefers-color-scheme: light)" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <style>
+    :root {
+      --bg: #0a0f1d;
+      --bg-glow-1: rgba(56, 189, 248, 0.14);
+      --bg-glow-2: rgba(167, 139, 250, 0.12);
+      --surface: rgba(19, 28, 49, 0.86);
+      --surface-solid: #131c31;
+      --surface-hover: #192542;
+      --border: rgba(53, 74, 120, 0.55);
+      --border-strong: rgba(56, 189, 248, 0.55);
+      --text: #e6eefc;
+      --text-muted: #9aa9c4;
+      --text-dim: #7384a6;
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.14);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.14);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Inter", "Noto Sans SC", system-ui, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f3f6fb;
+      --bg-glow-1: rgba(14, 165, 233, 0.12);
+      --bg-glow-2: rgba(139, 92, 246, 0.10);
+      --surface: rgba(255, 255, 255, 0.90);
+      --surface-solid: #ffffff;
+      --surface-hover: #f8fbff;
+      --border: rgba(148, 163, 184, 0.35);
+      --border-strong: rgba(14, 165, 233, 0.55);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --cyan: #0284c7;
+      --cyan-soft: rgba(2, 132, 199, 0.10);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.10);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --violet: #7c3aed;
+      --violet-soft: rgba(124, 58, 237, 0.10);
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    body {
+      background-image:
+        radial-gradient(640px 420px at 10% -5%, var(--bg-glow-1), transparent 70%),
+        radial-gradient(560px 400px at 92% 4%, var(--bg-glow-2), transparent 70%);
+      background-attachment: fixed;
+      padding:
+        max(20px, env(safe-area-inset-top))
+        max(18px, env(safe-area-inset-right))
+        max(44px, env(safe-area-inset-bottom))
+        max(18px, env(safe-area-inset-left));
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 8px 0 22px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.12s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn.spinning svg {
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* iPad Add-to-Home-Screen Tip */
+    .tip-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: linear-gradient(135deg, var(--cyan-soft), var(--violet-soft));
+      font-size: 0.92rem;
+    }
+
+    .tip-banner.hidden {
+      display: none;
+    }
+
+    .tip-text strong {
+      color: var(--cyan);
+    }
+
+    .tip-close {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1.25rem;
+      line-height: 1;
+      padding: 4px 8px;
+      cursor: pointer;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .tip-close:hover {
+      background: rgba(148, 163, 184, 0.18);
+      color: var(--text);
+    }
+
+    /* Continue Reading Banner */
+    .recent-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(52, 211, 153, 0.38);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      text-decoration: none;
+      color: inherit;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.16s ease, border-color 0.18s ease;
+    }
+
+    .recent-card.hidden {
+      display: none;
+    }
+
+    .recent-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--emerald);
+    }
+
+    .recent-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .recent-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 650;
+    }
+
+    .recent-meta {
+      margin: 3px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .recent-go {
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      font-weight: 600;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Search & Filter Toolbar */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 16px 12px 42px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .search-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px var(--cyan-soft);
+    }
+
+    .stats-pill {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      white-space: nowrap;
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .pill:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .pill.active {
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      border-color: var(--cyan);
+      font-weight: 600;
+    }
+
+    /* Card Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .cat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--cyan-soft);
+      color: var(--cyan);
+    }
+
+    .star-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-dim);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      transition: all 0.15s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .star-btn:hover {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .star-btn.starred {
+      color: var(--amber);
+      background: var(--amber-soft);
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+
+    .card-link {
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+
+    .card-link::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius);
+      z-index: 1;
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: -0.01em;
+    }
+
+    .card-desc {
+      margin: 0 0 14px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .tag {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      background: rgba(148, 163, 184, 0.12);
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    .file-name {
+      font-family: var(--font-mono);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 62%;
+    }
+
+    .open-cta {
+      color: var(--cyan);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    /* Empty & Footer */
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 54px 20px;
+      border-radius: var(--radius);
+      border: 1px dashed var(--border);
+      color: var(--text-muted);
+    }
+
+    .site-footer {
+      margin-top: 38px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--text-dim);
+    }
+
+    .site-footer a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .brand-title { font-size: 1.25rem; }
+      .grid { grid-template-columns: 1fr; }
+      .recent-card { flex-direction: column; align-items: flex-start; }
+      .recent-go { width: 100%; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-icon" src="apple-touch-icon.png" alt="FuMeng 讲义库图标" />
+        <div>
+          <h1 class="brand-title">FuMeng 讲义库</h1>
+          <p class="brand-sub">原生 HTML 学习资料与可视化阅读中心</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="syncBtn" title="同步 GitHub 仓库中的最新 HTML 文件">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+            <path d="M16 16h5v5"/>
+          </svg>
+          <span>同步最新</span>
+        </button>
+
+        <button class="btn" id="themeBtn" title="切换深色 / 浅色外观">
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel">浅色</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="tip-banner" id="ipadTip">
+      <div class="tip-text">
+        <strong>iPad 桌面快捷方式：</strong>在 Safari 顶部点 <strong>分享按钮 ⬆️</strong> → 选择 <strong>添加到主屏幕</strong>，以后直接像 App 一样一键打开所有讲义。
+      </div>
+      <button class="tip-close" id="closeTipBtn" aria-label="关闭提示">×</button>
+    </div>
+
+    <a class="recent-card hidden" id="recentCard" href="#">
+      <div>
+        <div class="recent-badge">● 最近阅读</div>
+        <h2 class="recent-title" id="recentTitle"></h2>
+        <p class="recent-meta" id="recentMeta"></p>
+      </div>
+      <div class="recent-go">继续阅读 →</div>
+    </a>
+
+    <section class="toolbar">
+      <div class="search-row">
+        <div class="search-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input class="search-input" id="searchInput" type="search" placeholder="搜索讲义标题、标签或文件名..." autocomplete="off" />
+        </div>
+        <div class="stats-pill" id="statsPill">正在加载...</div>
+      </div>
+      <div class="filter-pills" id="filterPills"></div>
+    </section>
+
+    <main class="grid" id="cardGrid"></main>
+
+    <footer class="site-footer">
+      <div>由 GitHub Pages 托管 · 点击任意卡片即可阅读 100% 原生 HTML</div>
+      <div>
+        <a href="https://github.com/FuMeng190/html-preview" target="_blank" rel="noopener">查看 GitHub 仓库 ↗</a>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const REPO = "FuMeng190/html-preview";
+    const STORAGE_KEYS = {
+      theme: "fumeng_hub_theme",
+      stars: "fumeng_hub_stars",
+      recent: "fumeng_hub_recent",
+      tipDismissed: "fumeng_hub_tip_dismissed"
+    };
+
+    const state = {
+      pages: [],
+      category: "全部",
+      query: "",
+      stars: new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.stars) || "[]"))
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(STORAGE_KEYS.theme, theme);
+      $("themeIcon").textContent = theme === "dark" ? "☀️" : "🌙";
+      $("themeLabel").textContent = theme === "dark" ? "浅色" : "深色";
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(STORAGE_KEYS.theme);
+      if (saved === "dark" || saved === "light") {
+        applyTheme(saved);
+      } else {
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        applyTheme(prefersDark ? "dark" : "light");
+      }
+      $("themeBtn").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        applyTheme(cur === "dark" ? "light" : "dark");
+      });
+    }
+
+    function initTip() {
+      if (localStorage.getItem(STORAGE_KEYS.tipDismissed) === "1") {
+        $("ipadTip").classList.add("hidden");
+      }
+      $("closeTipBtn").addEventListener("click", () => {
+        $("ipadTip").classList.add("hidden");
+        localStorage.setItem(STORAGE_KEYS.tipDismissed, "1");
+      });
+    }
+
+    function saveRecent(page) {
+      const rec = {
+        file: page.file,
+        title: page.title,
+        time: new Date().toLocaleString("zh-CN", {
+          month: "numeric",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        })
+      };
+      localStorage.setItem(STORAGE_KEYS.recent, JSON.stringify(rec));
+    }
+
+    function renderRecent() {
+      const raw = localStorage.getItem(STORAGE_KEYS.recent);
+      const card = $("recentCard");
+      if (!raw) {
+        card.classList.add("hidden");
+        return;
+      }
+      try {
+        const rec = JSON.parse(raw);
+        const match = state.pages.find((p) => p.file === rec.file);
+        if (!match) {
+          card.classList.add("hidden");
+          return;
+        }
+        card.href = encodeURI(match.file);
+        $("recentTitle").textContent = match.title;
+        $("recentMeta").textContent = `${match.file} · 上次打开：${rec.time}`;
+        card.classList.remove("hidden");
+      } catch {
+        card.classList.add("hidden");
+      }
+    }
+
+    function toggleStar(file) {
+      if (state.stars.has(file)) {
+        state.stars.delete(file);
+        showToast("已取消置顶");
+      } else {
+        state.stars.add(file);
+        showToast("已星标置顶");
+      }
+      localStorage.setItem(STORAGE_KEYS.stars, JSON.stringify([...state.stars]));
+      renderFilters();
+      renderCards();
+    }
+
+    function renderFilters() {
+      const cats = new Set(["全部"]);
+      if (state.stars.size > 0) cats.add("★ 置顶");
+      state.pages.forEach((p) => cats.add(p.category || "讲义与文档"));
+
+      if (!cats.has(state.category)) state.category = "全部";
+
+      const wrap = $("filterPills");
+      wrap.innerHTML = "";
+      cats.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.className = "pill" + (state.category === cat ? " active" : "");
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          state.category = cat;
+          renderFilters();
+          renderCards();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderCards() {
+      const q = state.query.trim().toLowerCase();
+      let list = state.pages.filter((p) => {
+        if (state.category === "★ 置顶" && !state.stars.has(p.file)) return false;
+        if (state.category !== "全部" && state.category !== "★ 置顶" && (p.category || "讲义与文档") !== state.category) {
+          return false;
+        }
+        if (!q) return true;
+        const hay = [p.title, p.description, p.file, p.category, ...(p.tags || [])]
+          .join(" ")
+          .toLowerCase();
+        return hay.includes(q);
+      });
+
+      list.sort((a, b) => {
+        const sa = state.stars.has(a.file) ? 1 : 0;
+        const sb = state.stars.has(b.file) ? 1 : 0;
+        if (sa !== sb) return sb - sa;
+        return String(b.updated || "").localeCompare(String(a.updated || ""));
+      });
+
+      $("statsPill").textContent = `共 ${list.length} 篇原生文档`;
+
+      const grid = $("cardGrid");
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="empty">没有找到匹配的讲义，试试清空搜索关键词或点击右上角“同步最新”。</div>`;
+        return;
+      }
+
+      grid.innerHTML = "";
+      list.forEach((page) => {
+        const starred = state.stars.has(page.file);
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const tagsHtml = (page.tags || [])
+          .map((t) => `<span class="tag">${escapeHtml(t)}</span>`)
+          .join("");
+
+        const metaParts = [];
+        if (page.updated) metaParts.push(page.updated);
+        if (page.size_kb) metaParts.push(`${page.size_kb} KB`);
+
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="cat-badge">${escapeHtml(page.category || "讲义与文档")}</span>
+              <button class="star-btn ${starred ? "starred" : ""}" title="${starred ? "取消置顶" : "星标置顶"}" aria-label="星标置顶">
+                ${starred ? "★" : "☆"}
+              </button>
+            </div>
+            <a class="card-link" href="${encodeURI(page.file)}">
+              <h2 class="card-title">${escapeHtml(page.title)}</h2>
+            </a>
+            <p class="card-desc">${escapeHtml(page.description || "点击打开原生 HTML 页面")}</p>
+            <div class="tags">${tagsHtml}</div>
+          </div>
+          <div class="card-footer">
+            <span class="file-name" title="${escapeHtml(page.file)}">${escapeHtml(metaParts.join(" · ") || page.file)}</span>
+            <span class="open-cta">打开原生页 →</span>
+          </div>
+        `;
+
+        card.querySelector(".star-btn").addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          toggleStar(page.file);
+        });
+
+        card.querySelector(".card-link").addEventListener("click", () => {
+          saveRecent(page);
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    async function loadPagesJson() {
+      const res = await fetch(`pages.json?v=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error("pages.json fetch failed");
+      const data = await res.json();
+      return Array.isArray(data.pages) ? data.pages : [];
+    }
+
+    async function mergeFromGitHubApi(basePages) {
+      const map = new Map(basePages.map((p) => [p.file, p]));
+      const res = await fetch(`https://api.github.com/repos/${REPO}/contents/`, {
+        headers: { Accept: "application/vnd.github+json" },
+        cache: "no-store"
+      });
+      if (!res.ok) return basePages;
+      const items = await res.json();
+      if (!Array.isArray(items)) return basePages;
+
+      let added = 0;
+      for (const item of items) {
+        if (item.type !== "file") continue;
+        if (!item.name.endsWith(".html") || item.name === "index.html") continue;
+        if (!map.has(item.name)) {
+          added += 1;
+          map.set(item.name, {
+            file: item.name,
+            title: item.name.replace(/\.html$/i, "").replace(/[_-]+/g, " "),
+            description: "来自 GitHub 仓库的原生 HTML 文档，点击直接阅读。",
+            category: "讲义与文档",
+            tags: ["HTML", "自动发现"],
+            updated: "",
+            size_kb: Math.max(1, Math.round((item.size || 0) / 1024))
+          });
+        }
+      }
+      return { pages: [...map.values()], added };
+    }
+
+    async function loadCatalog(manual = false) {
+      const syncBtn = $("syncBtn");
+      syncBtn.classList.add("spinning");
+      try {
+        let pages = [];
+        try {
+          pages = await loadPagesJson();
+        } catch {
+          pages = [];
+        }
+        state.pages = pages;
+        renderFilters();
+        renderCards();
+        renderRecent();
+
+        try {
+          const merged = await mergeFromGitHubApi(pages);
+          if (merged && Array.isArray(merged.pages)) {
+            state.pages = merged.pages;
+            renderFilters();
+            renderCards();
+            renderRecent();
+            if (manual) {
+              showToast(merged.added > 0 ? `同步成功，新增发现 ${merged.added} 篇文档` : `已是最新（共 ${state.pages.length} 篇）`);
+            }
+          }
+        } catch {
+          if (manual) showToast("已加载本地目录索引");
+        }
+      } finally {
+        syncBtn.classList.remove("spinning");
+      }
+    }
+
+    initTheme();
+    initTip();
+    $("searchInput").addEventListener("input", (e) => {
+      state.query = e.target.value;
+      renderCards();
+    });
+    $("syncBtn").addEventListener("click", () => loadCatalog(true));
+    loadCatalog(false);
+  </script>
+</body>
+</html>
