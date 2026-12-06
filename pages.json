@@ -1,11 +1,92 @@
 {
-  "generated_at": "2026-12-06T21:18:21+08:00",
+  "generated_at": "2026-12-06T21:23:10+08:00",
   "repo": "FuMeng190/html-preview",
   "pages": [
     {
+      "file": "uav_active_localization_handout.html",
+      "title": "无人机主动视觉定位与感知轨迹规划 · 系统性概念与实战讲义 (v2)",
+      "description": "无人机主动视觉定位与感知轨迹规划的系统概念梳理与工程实战要点讲义。",
+      "category": "主动视觉定位",
+      "tags": [
+        "无人机",
+        "主动定位",
+        "实战讲义"
+      ],
+      "updated": "2026-12-06",
+      "size_kb": 372
+    },
+    {
+      "file": "uav_active_localization_deep_guide.html",
+      "title": "从 FIF、LWL、ActLoc 到四旋翼全时域感知轨迹规划 · 交互式深度进阶讲义",
+      "description": "系统串讲 FIF、LWL、ActLoc 与四旋翼全时域感知轨迹规划的交互式深度进阶讲义。",
+      "category": "主动视觉定位",
+      "tags": [
+        "FIF",
+        "LWL",
+        "ActLoc",
+        "轨迹规划"
+      ],
+      "updated": "2026-12-06",
+      "size_kb": 2216
+    },
+    {
+      "file": "uav_active_loc_slides.html",
+      "title": "面向已知三维场景的主动视觉定位：方法流程、对比提升与阶段进展",
+      "description": "组会汇报演示文稿，展示面向已知三维场景的主动视觉定位方法流程、实验对比与阶段进展。",
+      "category": "主动视觉定位",
+      "tags": [
+        "组会PPT",
+        "方法流程",
+        "实验对比"
+      ],
+      "updated": "2026-12-06",
+      "size_kb": 1430
+    },
+    {
+      "file": "papers_lwl_actloc_handout.html",
+      "title": "双顶会论文深度精读与底层原理讲义 · LWL (ECCV'24) & ActLoc (CoRL'25)",
+      "description": "精读 ECCV'24 LWL 与 CoRL'25 ActLoc 两篇代表性论文的公式推导、方法框架与底层原理。",
+      "category": "主动视觉定位",
+      "tags": [
+        "论文精读",
+        "LWL",
+        "ActLoc",
+        "ECCV/CoRL"
+      ],
+      "updated": "2026-12-06",
+      "size_kb": 1286
+    },
+    {
+      "file": "isaac_3scenes_hospital_viewer.html",
+      "title": "Isaac Sim 三场景 USD 与 Hospital Mapping/Query 实景浏览器",
+      "description": "交互式查看 Isaac Sim 三个三维场景 USD 与 Hospital Mapping/Query 实景采样结果。",
+      "category": "三维仿真与可视化",
+      "tags": [
+        "Isaac Sim",
+        "USD",
+        "Hospital",
+        "实景浏览"
+      ],
+      "updated": "2026-12-06",
+      "size_kb": 4402
+    },
+    {
+      "file": "hospital_basemaps_abc_inspector.html",
+      "title": "Hospital 底图 A / B / C 联合交互可视化浏览器",
+      "description": "联合对比与交互检视 Hospital 底图 A / B / C 的三维建图与场景可视化页面。",
+      "category": "三维仿真与可视化",
+      "tags": [
+        "Hospital",
+        "底图对比",
+        "可视化"
+      ],
+      "updated": "2026-12-06",
+      "size_kb": 3034
+    },
+    {
       "file": "dl_engineering_handbook.html",
       "title": "工科研一深度学习全景进阶讲义 · 从第一性原理到三维空间与具身前沿",
-      "description": "面向工科研一的系统深度学习讲义，涵盖基础理论、现代架构、三维视觉与具身智能前沿，支持目录导航与深浅主题切换。",
+      "description": "面向工科研一的系统深度学习讲义，涵盖第一性原理、现代视觉架构、三维空间感知与具身智能前沿。",
       "category": "深度学习",
       "tags": [
         "研一讲义",
@@ -15,6 +96,19 @@
       ],
       "updated": "2026-12-06",
       "size_kb": 226
+    },
+    {
+      "file": "deep_learning_engineering_guide.html",
+      "title": "工科研究者的深度学习 · 从原理到视觉与机器人研究",
+      "description": "面向工科研究者的深度学习导引手册，串联核心数学直觉、计算机视觉与机器人研究脉络。",
+      "category": "深度学习",
+      "tags": [
+        "深度学习",
+        "视觉",
+        "机器人"
+      ],
+      "updated": "2026-12-06",
+      "size_kb": 177
     }
   ]
 }

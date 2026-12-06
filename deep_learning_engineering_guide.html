@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="面向研一与视觉机器人方向的深度学习工程讲义：从数学与训练到网络、三维、生成模型和科研实验。"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23156565%22/%3E%3Ctext x=%2216%22 y=%2223%22 text-anchor=%22middle%22 font-size=%2222%22 fill=%22white%22%3E∇%3C/text%3E%3C/svg%3E"><title>工科研究者的深度学习 · 从原理到视觉与机器人研究</title><style>:root{color-scheme:light;--bg:#f4f4ef;--paper:#fffefa;--ink:#192f3c;--muted:#526574;--line:#d9e0df;--accent:#156565;--wash:#edf5f2;--blue:#306eb5;--orange:#b55a22;--nav:#16323d;--navtext:#eaf2ee;--code:#eef1f4;--body-size:18px}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101b22;--paper:#16262e;--ink:#e7efeb;--muted:#afc2c9;--line:#384a53;--accent:#8bd4c2;--wash:#203b40;--blue:#92baff;--orange:#ffb384;--nav:#0b151b;--navtext:#eaf2ee;--code:#203039}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:28px}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;font-size:var(--body-size);line-height:1.95;overflow-wrap:break-word}a{color:var(--accent);text-underline-offset:4px}a:hover{text-decoration-thickness:2px}button,input,select,textarea{font:inherit;color:inherit}button,select{background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:8px 14px;cursor:pointer}button:hover{border-color:var(--accent);background:var(--wash)}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--orange);outline-offset:3px}input[type=range]{accent-color:var(--accent);max-width:100%;width:140px;flex:0 1 140px}input[type=number]{max-width:110px;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:4px}input[type=checkbox]{width:19px;height:19px;accent-color:var(--accent)}.skip{position:absolute;top:-100px;left:10px;background:var(--paper);z-index:20}.skip:focus{top:10px;padding:8px}
+.sidebar{position:fixed;inset:0 auto 0 0;width:285px;background:var(--nav);color:var(--navtext);display:flex;flex-direction:column;z-index:5;padding:28px 20px 16px;font-size:13px;line-height:1.65}.brand{font-size:19px;font-weight:750;letter-spacing:1px;margin:0 0 4px}.brand a{color:inherit;text-decoration:none}.brand-sub{color:#b8cacc;font-size:12px}.search-label{margin:22px 0 7px;display:block;color:#ccd9da}.search{width:100%;border:1px solid #537078;border-radius:6px;background:#24444e;color:#fff;padding:9px 10px;font-size:14px}.search::placeholder{color:#b6c8cb}.search-info{min-height:24px;color:#c5d5d6;font-size:12px;margin:5px 0}nav{overflow-y:auto;overscroll-behavior:contain;flex:1;scrollbar-width:thin;padding-right:5px}.nav-group{font-size:11px;color:#a4babc;margin:17px 0 6px;letter-spacing:1px}.toc-link{display:flex;gap:10px;align-items:baseline;padding:8px 9px;margin:2px 0;border-radius:5px;color:#e2eaea;text-decoration:none;line-height:1.55;font-size:13px}.toc-link .num{color:#96b5b6;font-variant-numeric:tabular-nums;min-width:20px}.toc-link:hover,.toc-link.active{background:#31535c;color:white}.toc-link.done .num:after{content:' ✓';color:#98dfc8;font-size:10px}.progress-label{margin-top:16px;font-size:12px;color:#cbdadb}.progress-track{height:4px;background:#39545b;margin-top:8px}.progress-fill{height:100%;background:#8cd5c2;width:0}.mobile-toggle{display:none}.toptools{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 0;font-size:13px;color:var(--muted)}.toptools .controls{margin:0;gap:8px}.toptools button,.toptools select{font-size:13px;padding:5px 10px}
+.main-wrap{margin-left:285px;padding:0 48px 80px}main{max-width:1000px;margin:0 auto}.hero{padding:44px 48px 38px;border-top:5px solid var(--accent);background:var(--paper);position:relative}.eyebrow{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:2px;text-transform:uppercase}h1{font-size:clamp(32px,4.4vw,54px);line-height:1.3;letter-spacing:-1px;margin:18px 0;color:var(--ink)}.hero-sub{font-size:23px;line-height:1.6;color:var(--muted);margin:0 0 26px}.hero p{max-width:720px;font-size:17px}.hero-tags{display:flex;flex-wrap:wrap;gap:12px;margin:25px 0}.hero-tags span{padding:4px 10px;background:var(--wash);font-size:12px;font-weight:600}.hero-links{display:flex;gap:14px;flex-wrap:wrap;margin:24px 0}.hero-links a{border:1px solid var(--line);padding:7px 15px;border-radius:5px;font-size:14px;text-decoration:none}.hero-links a:first-child{background:var(--accent);color:var(--paper);border-color:var(--accent)}.route-map{margin-top:30px;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding-top:20px;gap:20px}.route-map div{font-size:14px;line-height:1.7}.route-map b{display:block;color:var(--accent);margin:5px 0}.route-map small{font-size:11px;letter-spacing:1px;color:var(--muted)}
+section{margin-top:28px;padding:42px 48px 30px;background:var(--paper);scroll-margin-top:20px;border:1px solid transparent}section:target{border-color:var(--line)}h2{font-size:29px;line-height:1.5;margin:0 0 26px;font-weight:750;letter-spacing:-.3px}h3{font-size:21px;line-height:1.6;margin:36px 0 14px;color:var(--accent)}h4{font-size:17px;line-height:1.6;margin:0 0 12px}p{margin:0 0 18px}li{margin-bottom:10px}b,strong{font-weight:700}.lead{font-size:21px;line-height:1.85;color:var(--accent);font-weight:500}.note{padding:20px 24px;margin:24px 0;border-left:4px solid var(--accent);background:var(--wash);font-size:16px;line-height:1.9}.eq{font-family:"Noto Sans", "DejaVu Sans",sans-serif;line-height:2.2;padding:20px 24px;background:var(--wash);margin:24px 0;font-size:17px;overflow-x:auto;border-radius:4px}.flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:24px 0;font-size:14px}.flow span{padding:10px 14px;background:var(--wash);border:1px solid var(--line);border-radius:5px}.flow b{color:var(--accent)}.table-wrap{overflow:auto;max-width:100%;margin:23px 0;border:1px solid var(--line);border-radius:5px}table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.8}th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top;min-width:105px}th{background:var(--wash);color:var(--accent);font-weight:700}tbody tr:last-child td{border-bottom:0}td:first-child{font-weight:600}code{font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:.87em;background:var(--code);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}pre{overflow:auto;max-width:100%;padding:22px;background:var(--code);border:1px solid var(--line);border-radius:5px;line-height:1.75;font-size:13px;tab-size:4}pre code{padding:0;background:transparent;white-space:pre;font-size:inherit}.ref{white-space:normal;font-size:13px;vertical-align:baseline}.exercise{margin:28px 0 18px;border:1px solid var(--line);border-radius:6px;padding:0 20px;font-size:16px}.exercise summary{padding:16px 0;cursor:pointer;font-weight:650;line-height:1.8}.exercise[open] summary{border-bottom:1px solid var(--line);margin-bottom:14px}.exercise p{margin-top:12px}.chapter-end{border-top:1px solid var(--line);margin-top:32px;padding-top:15px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted)}.chapter-end label{display:flex;align-items:center;gap:8px;cursor:pointer}.chapter-end a{white-space:nowrap}
+.lab{margin:28px 0;padding:24px;border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:5px;background:var(--paper);font-size:15px}.lab>p{font-size:14px;color:var(--muted);line-height:1.8}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:16px 0}.controls label{display:flex;align-items:center;gap:9px;line-height:1.5;font-size:14px;white-space:nowrap}.controls button{font-size:14px}.plot{width:100%;margin:16px 0}.plot svg{width:100%;height:260px;display:block}.plot text{fill:var(--muted);font-size:12px;font-family:inherit}.plot .axis{stroke:var(--line);stroke-width:1}.plot .s1{stroke:var(--accent);fill:none;stroke-width:2.6}.plot .s2{stroke:var(--orange);fill:none;stroke-width:2;stroke-dasharray:6 4}.plot .s3{stroke:var(--blue);fill:none;stroke-width:2}.plot .dot{fill:var(--orange);stroke:var(--paper);stroke-width:1.5}.plot .focus{fill:var(--accent);stroke:var(--paper);stroke-width:2}.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--muted)}.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--accent);vertical-align:middle;margin-right:6px}.legend i.l2{border-color:var(--orange);border-top-style:dashed}.legend i.l3{border-color:var(--blue)}.legend i.dotkey{width:8px;height:8px;border:0;border-radius:50%;background:var(--orange)}output{display:block;background:var(--wash);padding:10px 14px;border-radius:4px;font-size:14px;font-variant-numeric:tabular-nums;line-height:1.8;overflow-wrap:anywhere;max-width:100%}.stepbox{background:var(--wash);padding:22px;min-height:140px;line-height:1.9}.stepbox b{display:block;color:var(--accent);margin-bottom:10px}.matrix-demo{display:flex;flex-wrap:wrap;justify-content:space-around;gap:22px;margin:20px 0}.matrix-demo table{width:auto;font-size:14px}.matrix-demo td{min-width:29px;padding:5px;text-align:center;border:1px solid var(--line);font-weight:400}.matrix-demo td.selected{background:var(--wash);font-weight:700;color:var(--accent)}.matrix-demo caption{font-size:12px;text-align:left;margin-bottom:8px;color:var(--muted)}.barrow{display:grid;grid-template-columns:90px 1fr 65px;align-items:center;gap:10px;margin:12px 0;font-size:13px}.bartrack{height:18px;background:var(--wash)}.barfill{height:100%;background:var(--accent)}.downloads{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}.downloads button{font-size:14px}.resource-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}.resource{display:block;padding:20px;border:1px solid var(--line);border-radius:5px;text-decoration:none;color:var(--ink)}.resource span{font-size:12px;color:var(--muted)}.resource b{display:block;line-height:1.7;margin:8px 0;color:var(--accent);font-size:16px}.resource p{font-size:14px;line-height:1.8;margin:0}.reference{padding:15px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.8;scroll-margin-top:35px}.reference:target{background:var(--wash)}.reference b{display:block}.reference small{display:block;color:var(--muted);font-size:12px}.glossary{font-size:14px}.glossary td:first-child{min-width:190px}.note-label{display:block;font-size:14px;color:var(--muted);margin:12px 0}textarea{width:100%;padding:14px;background:var(--paper);border:1px solid var(--line);border-radius:5px;font-size:16px;resize:vertical;line-height:1.8}.footer{color:var(--muted);font-size:13px;padding:30px 5px;text-align:center}.noscript{padding:20px;background:var(--wash)}[hidden]{display:none!important}
+@media(min-width:1600px){.main-wrap{padding-left:75px;padding-right:75px}.sidebar{width:300px}.main-wrap{margin-left:300px}}
+@media(max-width:1120px){.sidebar{width:250px;padding:24px 16px}.main-wrap{margin-left:250px;padding:0 24px 50px}section,.hero{padding:32px}h2{font-size:25px}.hero-sub{font-size:21px}}
+@media(max-width:800px){.sidebar{display:none;position:relative;width:100%;max-height:78vh;padding:20px}.sidebar.open{display:flex}.main-wrap{margin:0;padding:0 16px 35px}.mobile-toggle{display:block}.toptools{font-size:12px;padding:12px 0}.toptools>.edition{display:none}section{padding:28px 22px;margin-top:18px}.hero{padding:30px 24px}.route-map{grid-template-columns:1fr;gap:12px}.route-map div{padding-bottom:10px;border-bottom:1px solid var(--line)}.hero-sub{font-size:19px}.resource-grid{grid-template-columns:1fr}.lab{padding:16px}h2{font-size:25px}h3{font-size:20px}.eq{padding:16px;font-size:15px}body{font-size:var(--body-size)}.lead{font-size:19px}.chapter-end{align-items:flex-start}.controls label{flex-wrap:nowrap}.toptools .controls{gap:5px}.toptools button,.toptools select{font-size:12px;padding:6px 8px}.plot svg{height:260px}.barrow{grid-template-columns:68px 1fr 58px}th,td{padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{html{scroll-behavior:auto}body{background:#fff;color:#111;font-size:11pt;line-height:1.7;--paper:#fff;--ink:#111;--muted:#444;--line:#ccc;--wash:#f5f5f5;--accent:#175151;--blue:#2459a0;--orange:#914513;--code:#f3f3f3}.sidebar,.toptools,.chapter-end,.controls,.downloads,.hero-links,.note-label,textarea,#notesStatus{display:none!important}.main-wrap{margin:0;padding:0}main{max-width:none}.hero,section{padding:0;margin:0;background:#fff;border:0}section{break-before:page}h1{font-size:30pt}h2{font-size:20pt;margin-top:0}h3{font-size:14pt;break-after:avoid}.lead{font-size:13pt}p{orphans:3;widows:3}.lab,.note,.exercise,.flow{break-inside:avoid}table{font-size:9pt}tr{break-inside:avoid}.table-wrap{overflow:visible}pre{white-space:pre-wrap;font-size:8pt}pre code{white-space:pre-wrap}.eq{font-size:11pt;overflow:visible}.resource-grid{display:block}.resource{margin:10px 0;break-inside:avoid}.plot svg{height:230px}a{color:#175151}.footer{break-before:avoid}@page{size:A4;margin:18mm}}
+</style></head><body id="top"><a class="skip" href="#content">跳到正文</a>
+<aside class="sidebar" id="sidebar"><div class="brand"><a href="#top">深度学习 · 工程讲义</a></div><div class="brand-sub">理解原理　构建系统　验证结论</div><label for="chapterSearch" class="search-label">检索章节与正文</label><input class="search" id="chapterSearch" type="search" placeholder="例如：梯度、点云、数据泄漏"><div class="search-info" id="searchInfo" aria-live="polite">检索正文关键词，定位到章节</div><nav aria-label="章节目录"><div class="nav-group">起点</div><a class="toc-link" href="#c00"><span class="num">00</span><span>怎样学，才会形成科研能力</span></a><div class="nav-group">一 · 建模与数学</div><a class="toc-link" href="#c01"><span class="num">01</span><span>为什么需要学习：从标定到感知</span></a><a class="toc-link" href="#c02"><span class="num">02</span><span>张量、线性代数与单位：读懂每个维度</span></a><a class="toc-link" href="#c03"><span class="num">03</span><span>概率、噪声和数据：你到底想学哪种规律</span></a><div class="nav-group">二 · 让模型真正学起来</div><a class="toc-link" href="#c04"><span class="num">04</span><span>从一条直线推导训练：误差、导数与梯度</span></a><a class="toc-link" href="#c05"><span class="num">05</span><span>非线性与 MLP：为什么叠层有时什么也没增加</span></a><a class="toc-link" href="#c06"><span class="num">06</span><span>损失函数：把你真正关心的事情写成可优化目标</span></a><a class="toc-link" href="#c07"><span class="num">07</span><span>反向传播：从一个误差追溯到每个参数</span></a><a class="toc-link" href="#c08"><span class="num">08</span><span>训练动力学：batch、初始化、Adam 与正则化</span></a><a class="toc-link" href="#c09"><span class="num">09</span><span>泛化与评测：怎样识别一个漂亮但无效的结果</span></a><a class="toc-link" href="#c10"><span class="num">10</span><span>PyTorch 工程闭环：从数据到可复现结果</span></a><div class="nav-group">三 · 网络为什么长这样</div><a class="toc-link" href="#c11"><span class="num">11</span><span>卷积网络：把局部与共享写进结构</span></a><a class="toc-link" href="#c12"><span class="num">12</span><span>残差、编码器和任务头：怎样搭成完整视觉模型</span></a><a class="toc-link" href="#c13"><span class="num">13</span><span>时间与状态：RNN、LSTM 和因果建模</span></a><a class="toc-link" href="#c14"><span class="num">14</span><span>Attention 与 Transformer：让信息按内容相互作用</span></a><a class="toc-link" href="#c15"><span class="num">15</span><span>点云、图与对称性：网络应尊重哪些物理结构</span></a><div class="nav-group">四 · 从任务网络到通用表示</div><a class="toc-link" href="#c16"><span class="num">16</span><span>自监督、预训练与迁移：没有人工标签怎样学习</span></a><a class="toc-link" href="#c17"><span class="num">17</span><span>三维视觉：几何约束与学习表示怎样配合</span></a><a class="toc-link" href="#c18"><span class="num">18</span><span>生成模型：为什么要学习一个分布，而不只回归答案</span></a><a class="toc-link" href="#c19"><span class="num">19</span><span>语言、多模态与大模型：共享表示怎样走向行动</span></a><div class="nav-group">五 · 机器人与工程研究</div><a class="toc-link" href="#c20"><span class="num">20</span><span>学习与控制：预测、模仿、强化学习和世界模型</span></a><a class="toc-link" href="#c21"><span class="num">21</span><span>可信与部署：概率、算力和失效必须一起考虑</span></a><a class="toc-link" href="#c22"><span class="num">22</span><span>研究方法：从读论文到能站得住的结论</span></a><div class="nav-group">六 · 实践与发展</div><a class="toc-link" href="#c23"><span class="num">23</span><span>从学习到成果：六个可交付项目和一学期路线</span></a><a class="toc-link" href="#c24"><span class="num">24</span><span>前沿发展地图：用问题组织新论文</span></a><div class="nav-group">附录</div><a class="toc-link" href="#c25"><span class="num">25</span><span>术语、视频、原始资料与自检</span></a></nav><div class="progress-label" id="progressText">已自检 0 / 26 章</div><div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div></aside>
+<div class="main-wrap"><div class="toptools"><span class="edition">面向研一 · 视觉 / 三维 / 机器人 · 2026.12</span><div class="controls"><button class="mobile-toggle" id="menuBtn" aria-expanded="false" aria-controls="sidebar">章节目录</button><label for="fontSize">字号</label><select id="fontSize"><option value="18">标准</option><option value="20">放大</option><option value="22">更大</option></select><button id="themeBtn">深色阅读</button><button id="printBtn">打印 / PDF</button></div></div>
+<main id="content"><header class="hero"><div class="eyebrow">A Field Guide for Engineering Research</div><h1>工科研究者的<br>深度学习</h1><div class="hero-sub">从“为什么需要它”，走到<br>“我能构建、判断并改进一个系统”。</div><p>以传感器标定、视觉感知和机器人决策为贯穿案例，把数学、网络和实验连成一条可追踪的因果链。每一步都问清输入、输出、假设与证据。</p><div class="hero-tags"><span>26 章系统讲解</span><span>12 个离线交互</span><span>3 份可下载代码</span><span>6 个实践项目</span></div><div class="hero-links"><a href="#c00">从使用说明开始 →</a><a href="#c04">先做一个小实验</a><a href="#c23">查看一学期路线</a></div><div class="route-map"><div><small>01 · 建立语言</small><b>数学 → 模型 → 训练</b>用同一个小例子，把误差如何改变参数算清楚。</div><div><small>02 · 理解结构</small><b>图像 → 时间 → 三维</b>从数据中的关系，理解网络结构的选择。</div><div><small>03 · 形成能力</small><b>前沿 → 系统 → 证据</b>用可重复的实验，将预测价值变成工程价值。</div></div></header><noscript><p class="noscript">正文、公式、参考资料与折叠答案可直接阅读。交互实验、下载和笔记功能需要启用 JavaScript。</p></noscript><section data-part="起点" data-title="怎样学，才会形成科研能力" id="c00">
+<div class="eyebrow">使用说明 · 学习的对象是系统</div><h2>00　怎样学，才会形成科研能力</h2>
+<p class="lead">你最终要能独立回答：一个任务是否值得用学习方法，应该让模型学什么，数据怎样产生，实验怎样证明它有用，以及它失败时该查哪里。</p>
+<p>这份讲义面向研一阶段、希望进入视觉与机器人研究的工科学生。默认你见过函数、导数和矩阵，但还不能自然地把它们与神经网络连起来；默认你愿意写 Python，却不要求已经用过深度学习框架。你可以把已有的无人机课题当作检验知识的场所，同时学习图像识别、序列建模、生成模型和多模态系统中更普遍的思想。</p>
+<p>全书采用三条贯穿案例。<b>案例 A：传感器标定</b>——有一批传感器读数和参考距离，拟合两者的关系；它负责把模型、参数、误差和优化讲透。<b>案例 B：视觉与三维感知</b>——从图像或点云中提取对任务有用的表示；它负责解释网络结构。<b>案例 C：机器人运动决策</b>——预测不同观测或动作的后果，再交给规划器或策略；它负责检验系统价值。后文的小数据和曲线均为明确构造的教学实验，不是论文复现实验。</p>
+<div class="flow"><span>任务与测量</span><b>→</b><span>数据与标签</span><b>→</b><span>表示与模型</span><b>→</b><span>损失与训练</span><b>→</b><span>评测与部署</span></div>
+<h3>每学一个知识点，留下五件可以检查的东西</h3>
+<ol><li><b>一段因果解释：</b>过去的办法碰到了什么困难，新的概念解决哪一部分。</li><li><b>一张输入输出表：</b>每个变量的含义、形状、单位和来源。</li><li><b>一个小算例：</b>用两三个数字复现核心运算。</li><li><b>一个会失败的例子：</b>指出方法依赖什么假设，条件改变后哪里会坏。</li><li><b>一个可重跑的实验：</b>保存配置、数据划分、结果和自己的判断。</li></ol>
+<p>不要把“看懂动画”直接当成“能做研究”。当你合上讲义，还能从空白纸写出输入输出、说明假设并复现实验时，理解才开始变得可靠。章节末尾的自测有折叠答案，先写自己的版本，再展开对照。</p>
+<h3>建议的阅读方式</h3>
+<p>第一轮先读 01—10 章，并实际跑一次标定和小网络；第二轮读 11—16 章，把不同网络统一为“对数据结构施加不同假设”；第三轮读 17—21 章，连接三维、生成、多模态和机器人；第四轮按 22—24 章做一个有对照、有失败分析的研究练习。每一轮都允许回头，前沿章节中的陌生词可在术语索引里定位。页边的完成标记只记录学习进度，不代表掌握程度。</p>
+<div class="note"><b>关于深度与范围：</b>基础章节给出推导、数值和代码；前沿章节给出问题、机制、接口、边界和原始资料入口。一本讲义不能代替每个分支的完整课程，但应当让你知道下一步为什么要读哪篇论文。前沿资料核验于 2026-12-04，所选工作用于说明思想演进，不构成实时性能排行榜。</div>
+<div class="chapter-end"><label><input id="done-c00" type="checkbox"/>已完成本章阅读与自测</label><a href="#c01">下一章 →</a></div></section>
+<section data-part="一 · 建模与数学" data-title="为什么需要学习：从标定到感知" id="c01">
+<h2>01　为什么需要学习：从标定到感知</h2>
+<p>给定一个理想针孔相机，三维点投影到哪里，可以由几何公式计算；给定一幅有遮挡、反光和纹理变化的图像，哪些像素属于裂缝，却很难写出覆盖所有情况的人工规则。这就是学习方法常出现的地方：<b>我们能够描述期望的输入输出，能够收集例子，却很难直接写出充分准确的映射。</b></p>
+<p>先看最小的工程问题。传感器给出读数 x，参考仪器给出距离 y。假设它们满足 y≈wx+b。w 是比例系数，b 是零点偏移；二者未知，需要用标定数据估计。选这个形式，意味着你相信读数和距离大致线性。这种预先施加的偏好叫<b>归纳偏置</b>。神经网络同样有偏置，只是通过结构、训练目标和数据分布表达出来。</p>
+<div class="eq">数据 D = {(xᵢ, yᵢ)}ᵢ₌₁ᴺ　　模型 ŷᵢ = f<sub>θ</sub>(xᵢ)　　参数 θ = (w, b)</div>
+<p>这里 x 是观测，y 是参照答案，ŷ 是预测；θ 是一组可调整的数。<b>参数</b>由训练决定；<b>超参数</b>是你在实验设计中选择的规则，例如学习率、层数和 batch size。超参数也可以通过自动搜索选择，但选择依据应是验证集，不能靠测试结果反复调。</p>
+<h3>学习、估计与规划分别在求什么</h3>
+<div class="table-wrap"><table><thead><tr><th>问题</th><th>固定什么</th><th>求什么</th><th>你的课题中的例子</th></tr></thead><tbody>
+<tr><td>训练模型</td><td>训练数据、目标定义</td><td>跨样本复用的参数 θ</td><td>学习几何特征到定位成功分数的映射</td></tr>
+<tr><td>运行推理</td><td>训练好的 θ</td><td>当前输入的输出 ŷ</td><td>计算当前位置各方向的分数</td></tr>
+<tr><td>状态估计</td><td>观测、测量模型、先验</td><td>当前位姿或轨迹状态</td><td>通过特征匹配与 PnP 求相机位姿</td></tr>
+<tr><td>运动规划</td><td>环境、目标、约束、评分模型</td><td>动作或路径决策变量</td><td>选择平滑、可行且有利于定位的轨迹</td></tr>
+</tbody></table></div>
+<p>这几步都可能用优化算法，但<b>被优化的变量不同</b>。训练时“调整网络权重”不等于飞行时“调整偏航角”。推理时不更新参数，也不意味着机器人不需要实时定位：评分网络和定位后端是不同模块。把系统拆成这些接口，能防止看到“优化”二字就混为一谈。</p>
+<h3>深度究竟指什么</h3>
+<p>设 h₁=φ(W₁x+b₁)，h₂=φ(W₂h₁+b₂)，最终 ŷ=g(W₃h₂+b₃)。模型用多层组合逐步改变数据表示，这就是“深”的基本含义。这里 h 是中间表示；φ 是非线性函数，后文会解释为什么需要它。深度没有保证正确性，宽度、参数量、样本数和任务结构也都重要。</p>
+<p>机器学习还包括线性模型、决策树、核方法等。对于少量表格特征，线性回归或树模型可能已经很强；对于规则已知且要求严格一致的坐标变换，直接计算更合适。工程起点是<b>先建立简单可解释的基线，再让复杂性为实测收益负责</b>。不要因为研究题目带“智能”就把每个模块都换成网络。</p>
+<details class="exercise"><summary>自测：模型输出“这个方向定位成功的概率”，能否直接把它当作无人机控制量？</summary><p>不能。概率是预测量；控制量可能是推力、角速度或期望位姿。中间还需要决策与控制：考虑当前位置估计、动力学、障碍物、转向速度和目标。还需检验这个分数是否校准、是否适用于当前场景。</p></details>
+<div class="chapter-end"><label><input id="done-c01" type="checkbox"/>已完成本章阅读与自测</label><a href="#c02">下一章 →</a></div></section>
+<section data-part="一 · 建模与数学" data-title="张量、线性代数与单位：读懂每个维度" id="c02">
+<h2>02　张量、线性代数与单位：读懂每个维度</h2>
+<p>“输入网络的是图像”仍然太含糊。计算机实际收到的是一块数值数组；如果通道顺序、尺度或坐标系错了，网络也会照常运行。<b>形状相同只是运算合法，语义相同才是系统正确。</b></p>
+<p>标量是一个数；向量是一列或一行按约定组织的数；矩阵是二维数组；在深度学习软件里，张量通常泛指多维数组。这里不要求先掌握微分几何中更严格的张量变换定义。每个轴必须有含义，例如批次、时间、通道、空间位置或特征维。</p>
+<div class="table-wrap"><table><thead><tr><th>对象</th><th>常见形状</th><th>轴的含义</th><th>容易犯的错</th></tr></thead><tbody>
+<tr><td>一批标量特征</td><td>[B, D]</td><td>B 个样本，每个 D 个量</td><td>把样本数当成特征数</td></tr>
+<tr><td>PyTorch 常见图像</td><td>[B, C, H, W]</td><td>批次、通道、高、宽</td><td>把 [H,W,C] 直接 reshape 成 [C,H,W]</td></tr>
+<tr><td>时间序列</td><td>[B, T, D]</td><td>每条序列 T 个时刻</td><td>把未来信息放进当前输入</td></tr>
+<tr><td>点云</td><td>[B, N, 3+d]</td><td>N 个点，坐标加附加属性</td><td>忽略补齐点的有效掩码</td></tr>
+<tr><td>方向评分图</td><td>[B, H<sub>angle</sub>, W<sub>angle</sub>]</td><td>俯仰与偏航刻度</td><td>把角度网格当成三维空间体素</td></tr></tbody></table></div>
+<h3>矩阵乘法是怎样产生一个输出的</h3>
+<p>对 x=[2,−1]ᵀ，取 W=[[1,3],[−2,1]]，b=[0.5,1]ᵀ，则第一维是 1×2+3×(−1)+0.5=−0.5，第二维是 −2×2+1×(−1)+1=−4。每一行权重都在问：输入的哪种组合对某个输出有用？</p>
+<div class="eq">列向量约定：h = Wx+b，W∈ℝ<sup>M×D</sup>，x∈ℝ<sup>D</sup>，h∈ℝ<sup>M</sup><br/>批次行约定：H = XWᵀ+b，X∈ℝ<sup>B×D</sup>，H∈ℝ<sup>B×M</sup></div>
+<p>转置交换矩阵的轴；它不是求逆。矩阵乘法中的中间维必须一致。逐元素乘法则是对应位置相乘，这两种运算对同样的数会得到不同含义。<b>广播</b>会把尺寸为 1 的轴按规则扩展，例如 [B,1] 与 [B] 相减，可能意外得到 [B,B]，而不是 B 个误差。因此每次定义损失都应检查预测与标签的确切形状。</p>
+<h3>内积、长度与几何关系</h3>
+<p>内积 aᵀb=Σaᵢbᵢ。如果两个非零向量都除以自身长度，内积就等于它们夹角的余弦。用于描述子时，这衡量向量在特征空间中的相似程度；它不自动等于物理空间的夹角。范数 ‖x‖₂=√Σxᵢ² 是长度，平方范数则省掉开方，便于优化。</p>
+<p>协方差矩阵描述不同方向上的共同变化。若某方向对应较大的特征值，数据在该方向变化大；若用于误差协方差，则表示那个方向更不确定。奇异值能揭示线性映射放大、压缩或丢失了哪些方向。你暂时不必手推 SVD 算法，但应理解：<b>矩阵可逆并不等于数值稳定</b>，接近退化时小测量误差也会产生大输出误差。</p>
+<h3>单位和坐标系，比层数更先检查</h3>
+<p>将像素坐标、米、弧度和强度直接拼在一起，数值大的量可能主导优化。标准化通常取 z=(x−μ)/s，μ、s 只能由训练部分估计，并在验证、测试、部署复用；s 接近 0 时需要有明确的保护与特征处理策略。标准化不能替你修复坐标错误。世界坐标与相机坐标、相机到世界与世界到相机、四元数排列、RGB 与 BGR，都必须写在接口文档里。</p>
+<div class="lab" id="shapeLab"><h4>交互 1 · 看形状，也看参数量</h4><p>这是一个全连接层，不含激活。改变输入维 D 和输出维 M，观察权重数与输出形状。</p><div class="controls"><label>D <input id="shapeD" max="128" min="1" type="range" value="8"/></label><label>M <input id="shapeM" max="128" min="1" type="range" value="16"/></label></div><output aria-live="polite" id="shapeOut"></output></div>
+<details class="exercise"><summary>自测：把 224×224 RGB 图像直接接到 512 维全连接层，需要多少参数？</summary><p>输入维为 224×224×3=150,528。权重数为 150,528×512=77,070,336，加 512 个偏置，共 77,070,848。它还没有利用像素邻近结构。这会引出卷积的动机。reshape 只能重解释线性存储中的形状；调整通道轴应使用 transpose/permute。</p></details>
+<div class="chapter-end"><label><input id="done-c02" type="checkbox"/>已完成本章阅读与自测</label><a href="#c03">下一章 →</a></div></section>
+<section data-part="一 · 建模与数学" data-title="概率、噪声和数据：你到底想学哪种规律" id="c03">
+<h2>03　概率、噪声和数据：你到底想学哪种规律</h2>
+<p>同一个场景、同一个相机位置，图像仍可能因照明、噪声和曝光变化而不同。同样的特征统计也可能对应不同定位结果。因此我们往往不只问“答案是多少”，而问<b>在已知这些输入的条件下，答案怎样分布</b>，写成 p(y|x)。竖线表示“给定”。</p>
+<p>概率可以表示事件发生的不确定性。离散概率相加为 1；连续变量用密度描述，区间内的积分才是概率，某一点的密度值可以大于 1。期望 E[Y] 是按概率加权的平均；方差 E[(Y−E[Y])²] 衡量波动。样本均值是用有限观测估计期望，二者不要混用。</p>
+<h3>一个均值预测为什么可能不够</h3>
+<p>机器人面对柱子，可以从左边走，也可以从右边走。如果专家轨迹一半向左、一半向右，而模型只用平方误差预测一个平均动作，那么平均结果可能直指柱子。这里的困难不是训练不足，而是“一个均值”丢掉了多种可行决策。生成模型和多模态策略正是在处理这类问题。</p>
+<p><b>似然</b>是把观测值固定，考察不同参数使这组观测出现得多合理；概率通常把模型固定，讨论不同结果。最大似然通过调整参数提高已观测数据的似然。贝叶斯公式 p(θ|D)∝p(D|θ)p(θ) 则把先验与观测证据结合；分母是归一化常数。使用一个网络并不等于使用贝叶斯方法，输出 softmax 也不等于知道模型自身的不确定程度。</p>
+<h3>经验风险为何代替真实风险</h3>
+<div class="eq">希望降低：R(θ)=E<sub>(x,y)∼P</sub>[ℓ(f<sub>θ</sub>(x),y)]<br/>实际计算：R̂(θ)=(1/N) Σᵢ ℓ(f<sub>θ</sub>(xᵢ),yᵢ)</div>
+<p>P 是实际任务的数据分布，通常未知。我们用 N 个样本的平均损失近似总体表现。只有样本能代表部署条件，这个近似才有工程意义。一千张相邻视频帧可能共享几乎全部信息，不能直接当成一千个独立场景。夜间、不同建筑、不同相机或者不同速度，都可能导致<b>分布偏移</b>。</p>
+<h3>标签也有制造流程</h3>
+<p>人工标注、物理仪器、几何算法、仿真和历史系统都可以提供监督信号。监督学习并不要求标签必须由人写。若定位成功标签由某个后端及阈值生成，模型学到的就是“这个后端在这个协议下的成功倾向”；换特征提取器、地图密度或误差阈值，任务可能已经变了。所谓“真值”也应记录来源、精度、时间同步和有效范围。</p>
+<p>三种常见噪声应分开：传感器测量噪声、标签误差、输入没有包含决定结果所需信息造成的不可辨识性。给有歧义的数据增加网络层数，不会凭空创造缺失信息。可以补充观测、引入时间序列，或让模型输出分布而非单值。</p>
+<details class="exercise"><summary>自测：100,000 帧图像随机分成训练和测试，为什么还可能得到虚高结果？</summary><p>相邻帧、同一房间、同一次采集可能跨集合重叠，模型利用背景、纹理或设备特征就能“认出”测试内容。若目标是泛化到新建筑，必须按建筑或场景隔离；若目标是在同一已建图场景重定位，则允许共享先验地图，但查询序列、标签使用和时间边界仍应按任务协议隔离。</p></details>
+<div class="chapter-end"><label><input id="done-c03" type="checkbox"/>已完成本章阅读与自测</label><a href="#c04">下一章 →</a></div></section>
+<section data-part="二 · 让模型真正学起来" data-title="从一条直线推导训练：误差、导数与梯度" id="c04">
+<h2>04　从一条直线推导训练：误差、导数与梯度</h2>
+<p>取三个标定样本 (1,2)、(2,4)、(3,6)，单位已经统一为归一化读数与距离。用 ŷ=wx+b 拟合，初始 w=1、b=0，预测是 [1,2,3]，误差 e=ŷ−y=[−1,−2,−3]。只说“预测偏小”还不足以知道应该改多少，我们需要一个可以比较参数好坏的标量。</p>
+<div class="eq">L(w,b)= (1/2N) Σᵢ (wxᵢ+b−yᵢ)²<br/>∂L/∂w=(1/N)Σᵢ eᵢxᵢ　　∂L/∂b=(1/N)Σᵢ eᵢ</div>
+<p>前面的 1/2 只是消掉求导时的系数 2，不影响最优解。当前 L=14/6≈2.333，∂L/∂w=−14/3，∂L/∂b=−2。导数告诉你参数在当前位置增加一点时，损失的一阶变化率；负导数意味着增大该参数会使损失局部下降。</p>
+<div class="eq">θ<sub>new</sub>=θ−η∇L(θ)<br/>η=0.1 时：w<sub>new</sub>=1.4667，b<sub>new</sub>=0.2，L<sub>new</sub>≈0.4704</div>
+<p>η 是学习率；梯度 ∇L 是所有参数偏导组成的向量。它指向欧氏坐标下局部增长最快的方向，因此沿负方向走小步通常有利。这个结论是<b>局部近似</b>：步子太大会跨过谷底，甚至让损失发散。不同参数尺度差异很大时，损失谷可能狭长，梯度下降会来回摆动。</p>
+<h3>为什么导数可以指导一次更新</h3>
+<p>泰勒的一阶近似写成 L(θ+Δθ)≈L(θ)+∇LᵀΔθ。若 Δθ=−η∇L，则近似变化是 −η‖∇L‖²≤0。被省略的高阶项会随步长变大而重要。这就是学习率需要选择、曲率需要考虑的根本原因，而不是某个优化器缺少“智能”。</p>
+<p>二阶导数收集成 Hessian，描述梯度怎样变化。牛顿法利用曲率，最小二乘里的 Gauss–Newton 则用雅可比构造近似。对于大网络，完整二阶矩阵过于昂贵，因此经常使用一阶随机优化。神经网络优化与工程优化有共同语言，只是规模、非凸性和数据噪声不同。</p>
+<div class="lab" id="linearLab"><h4>交互 2 · 手动改变一条直线</h4><p>点是上面的三个标定样本；线是当前预测。先猜测 w、b 怎样影响误差，再拖动。按钮执行一次当前学习率下的真实梯度更新。</p><div class="controls"><label>w <input id="linW" max="4" min="-1" step="0.01" type="range" value="1"/></label><label>b <input id="linB" max="2" min="-2" step="0.01" type="range" value="0"/></label><label>η <input id="linLR" max="0.5" min="0.001" step="0.01" type="number" value="0.1"/></label><button id="linStep">更新一步</button><button id="linReset">恢复初值</button></div><div class="plot" id="linPlot"></div><output aria-live="polite" id="linOut"></output></div>
+<p>平方误差适合许多回归任务，但会强烈惩罚离群点。绝对误差对大离群值较不敏感，在相应条件下预测条件中位数；平方误差预测条件均值。Huber 损失在小误差处用平方、大误差处用线性。选损失是在选择任务偏好和噪声假设，不是从名字中选一个“更先进”的函数。</p>
+<details class="exercise"><summary>自测：损失不下降，是否说明网络表达能力不够？</summary><p>不能立即这样判断。先检查标签对齐、数据单位、梯度是否存在、学习率、更新是否真正执行、损失实现是否正确。表达能力不足通常需要在确认优化流程正常后再讨论。先让模型拟合极小的干净数据集，是非常有效的诊断步骤。</p></details>
+<div class="chapter-end"><label><input id="done-c04" type="checkbox"/>已完成本章阅读与自测</label><a href="#c05">下一章 →</a></div></section>
+<section data-part="二 · 让模型真正学起来" data-title="非线性与 MLP：为什么叠层有时什么也没增加" id="c05">
+<h2>05　非线性与 MLP：为什么叠层有时什么也没增加</h2>
+<p>线性模型的限制可以从一个四点问题看出来。输入是两个二值传感器 x₁、x₂；当两者状态不同，输出 1，相同则输出 0。这就是 XOR。二维平面上，两个正例和两个负例占据正方形的对角，没有一条直线能把两类完整分开。</p>
+<p>如果只是把两个线性层叠起来，W₂(W₁x+b₁)+b₂=(W₂W₁)x+(W₂b₁+b₂)，仍是一层仿射变换。层数增加了，但可表达的决策边界没有产生所需弯折。需要在层之间加入非线性：例如 ReLU(z)=max(0,z)。它在不同输入区域启用不同线性片段，让网络能够拼出复杂形状。</p>
+<div class="eq">h₁=ReLU(x₁+x₂)，h₂=ReLU(x₁+x₂−1)<br/>f(x)=h₁−2h₂</div>
+<p>对 (0,0)，两个 h 都是 0，输出 0；对 (1,0) 和 (0,1)，h₁=1、h₂=0，输出 1；对 (1,1)，h₁=2、h₂=1，输出 0。这是一个<b>人工构造的</b>两隐单元小网络，用来证明表达能力；训练的任务则是让数据找到合适的参数。能表示某函数和能用有限数据可靠学到它，是两回事。</p>
+<div class="lab" id="xorLab"><h4>交互 3 · 逐个输入看隐藏层怎样改变表示</h4><div class="controls"><label>x₁ <select id="xorX1"><option>0</option><option>1</option></select></label><label>x₂ <select id="xorX2"><option>0</option><option>1</option></select></label></div><div class="flow" id="xorFlow"></div><output aria-live="polite" id="xorOut"></output></div>
+<h3>隐藏层“特征”是什么</h3>
+<p>输入的组合经过变换得到 h，h 就是一种表示或特征。早期工程方法常手工设计边缘、纹理统计等特征；神经网络可以联合学习这些中间表示。不要把某个神经元强行命名为“纹理神经元”或“可定位性神经元”：信息可能分布在多个维度，单维解释需要额外证据。</p>
+<p>MLP 是多层感知机，通常由全连接层与激活组成。它适合固定长度向量，也可以共享地作用于每个像素、点或 token。所谓“MLP 不能处理点云”并不准确：共享 MLP 加对称汇聚就是处理点集的重要方式。真正的问题是怎样保留结构、处理可变长度和满足顺序要求。</p>
+<h3>激活函数的工程取舍</h3>
+<p>Sigmoid 将数映射到 (0,1)，适合解释二元概率，但在非常大或小的输入处导数很小；tanh 输出在 (−1,1)，也有饱和区。ReLU 在正半轴梯度为 1，负半轴为 0，简单高效，但单元可能长期不激活。GELU、SiLU 提供更平滑的非线性，常见于现代网络。它们都需要放在整个结构、初始化和优化设置中判断。</p>
+<p>通用逼近结果说明某些网络在足够宽等条件下能够逼近广泛函数，并不保证少量样本能学会、训练一定成功或域外行为正确。工程上看三个量：表达能力、优化难度和泛化误差。扩大模型主要影响第一项，也会改变另两项，不能只看参数量。</p>
+<details class="exercise"><summary>自测：把三个无激活的 Linear 层连起来，是否一定等价于任意一个更大的 Linear 层？</summary><p>整体仍是仿射映射，但中间较窄的维度可能限制总权重矩阵的秩，所以它甚至可能只能表示某些线性映射。加入非线性后才不再能普遍合并为一个仿射层。</p></details>
+<div class="chapter-end"><label><input id="done-c05" type="checkbox"/>已完成本章阅读与自测</label><a href="#c06">下一章 →</a></div></section>
+<section data-part="二 · 让模型真正学起来" data-title="损失函数：把你真正关心的事情写成可优化目标" id="c06">
+<h2>06　损失函数：把你真正关心的事情写成可优化目标</h2>
+<p>假设输入是一个候选视点的几何描述，标签 y=1 表示定位误差满足预先规定的阈值。模型先输出一个任意实数 z，称为 <b>logit</b>。再用 p=σ(z)=1/(1+e<sup>−z</sup>) 得到介于 0 和 1 的数。这只是概率形式的预测，是否能解释为可靠的成功概率还要经过校准检验。</p>
+<h3>二元交叉熵从哪里来</h3>
+<p>二元事件的条件概率写成 p<sup>y</sup>(1−p)<sup>1−y</sup>。y=1 时它是 p，y=0 时是 1−p。如果多个样本按模型假设独立，它们的联合似然相乘。取负对数把乘法变成求和，也把“最大化似然”变成“最小化损失”，于是得到：</p>
+<div class="eq">ℓ(z,y)=−y ln p−(1−y)ln(1−p)，p=σ(z)<br/>稳定形式：ℓ=max(z,0)−zy+ln(1+e<sup>−|z|</sup>)<br/>关键梯度：∂ℓ/∂z=p−y</div>
+<p>以正例 y=1 为例，p=0.8 时损失约 0.223，p=0.2 时约 1.609。非常自信却错误会受到更大惩罚。计算机中直接先 sigmoid 再 log，在极端值附近可能出现数值问题，因此常用合并实现 <code>BCEWithLogitsLoss</code>，传入原始 z。该接口不能先手工 sigmoid 一遍再传入。<a class="ref" href="#r-pytorch-loss">[PyTorch 损失文档]</a></p>
+<div class="lab" id="bceLab"><h4>交互 4 · 同一个概率，对不同标签意味着什么</h4><div class="controls"><label>logit z <input id="bceZ" max="6" min="-6" step="0.1" type="range" value="0"/></label><label>标签 y <select id="bceY"><option value="1">1：成功</option><option value="0">0：失败</option></select></label></div><div class="plot" id="bcePlot"></div><output aria-live="polite" id="bceOut"></output></div>
+<h3>互斥类别与多个可行方向，是不同问题</h3>
+<p>如果一张图只能属于 K 类中的一类，输出 K 个 logits，用 softmax 得到总和为 1 的概率，再用多类交叉熵。若有 108 个候选方向且其中多个都可能成功，则通常是 108 个二元预测，各方向用 sigmoid；概率无须加起来等于 1。强行 softmax 会让好方向彼此竞争，表达“多个方向都可靠”就不自然。</p>
+<div class="eq">softmax(z)<sub>k</sub>=exp(z<sub>k</sub>)/Σⱼexp(zⱼ)<br/>多类损失 ℓ=−ln p<sub>正确类别</sub>；实现时先减 max(z) 提升稳定性</div>
+<h3>预测目标还可以怎样定义</h3>
+<p>直接回归定位误差可以保留幅度信息，但需要处理重尾误差、完全失败和单位；二分类更简单，但 0.09m 与 0.01m 可能被合并为同一标签。排序损失关心哪个候选更好，不要求绝对标定；对比损失塑造表示空间，帮助匹配；多任务损失组合深度、语义、位姿等目标，但各项量纲和梯度规模需要检查。</p>
+<p>分类正确率不是总能指导训练的损失，因为硬阈值导致大片区域导数为 0。可微损失往往是最终评价指标的替代目标。替代目标降低，最终定位、路径安全或任务完成率仍可能不升，这需要系统级评测。处理类别不平衡时，重加权、重采样、焦点损失都改变训练偏好，也可能影响概率校准，应在明确协议下比较。</p>
+<details class="exercise"><summary>自测：99% 的方向标签都是失败，恒预测失败得到 99% 准确率，模型是否很好？</summary><p>它对找可行方向毫无帮助。至少看成功类召回率、精确率、PR 曲线和最终规划可用率。还应检查正例定义是否过严、数据是否覆盖任务区域。指标的选择必须对应使用模型的决策。</p></details>
+<div class="chapter-end"><label><input id="done-c06" type="checkbox"/>已完成本章阅读与自测</label><a href="#c07">下一章 →</a></div></section>
+<section data-part="二 · 让模型真正学起来" data-title="反向传播：从一个误差追溯到每个参数" id="c07">
+<h2>07　反向传播：从一个误差追溯到每个参数</h2>
+<p>网络输出错了，但权重可能有几百万个。逐个扰动参数再测一次损失，需要巨量前向计算。反向传播利用计算图和链式法则，重用中间结果，高效计算一个标量损失相对于所有参数的梯度。它本身不是优化器；它负责算导数，SGD、Adam 等负责决定如何更新。</p>
+<h3>完整手算一次二层网络</h3>
+<p>取单个输入 x=2，第一层 w₁=0.5、b₁=0，所以 a=w₁x+b₁=1，h=ReLU(a)=1。第二层 w₂=−1、b₂=0，所以 z=w₂h+b₂=−1，p=σ(z)≈0.26894。标签 y=1，BCE 损失 L≈1.31326。</p>
+<div class="flow"><span>x=2</span><b>→</b><span>a=1</span><b>→</b><span>h=1</span><b>→</b><span>z=−1</span><b>→</b><span>p=0.26894</span><b>→</b><span>L=1.31326</span></div>
+<p>先从末端算 ∂L/∂z=p−y=−0.73106。因为 z=w₂h+b₂，得到 ∂L/∂w₂=(p−y)h=−0.73106，∂L/∂b₂=−0.73106，∂L/∂h=(p−y)w₂=0.73106。当前 a&gt;0，ReLU 导数为 1，故 ∂L/∂a=0.73106。最后 ∂L/∂w₁=0.73106×2=1.46212，∂L/∂b₁=0.73106。</p>
+<p>学习率 0.1 时，要使用<b>同一次前向计算得到的全部梯度</b>更新：w₁≈0.35379、b₁≈−0.07311、w₂≈−0.92689、b₂≈0.07311。重新前向得到损失约 0.983，比原来低。注意第一层权重变小、第二层权重变大：不能把“正例”简单理解为“所有权重都要加大”。</p>
+<div class="lab" id="backLab"><h4>交互 5 · 按计算依赖逐步展开反向传播</h4><p>这里重放上面的固定手算例，不训练大型网络。</p><div class="controls"><button id="backPrev">上一步</button><button id="backNext">下一步</button></div><div aria-live="polite" class="stepbox" id="backText"></div></div>
+<h3>雅可比与反向模式自动微分</h3>
+<p>当输入和输出都是向量时，偏导数组成雅可比矩阵 J，元素 Jᵢⱼ=∂输出ᵢ/∂输入ⱼ。链式法则表现为矩阵乘法；反向模式从最终损失沿图传播向量—雅可比乘积，通常不必显式构造每个完整 J。自动微分用的是运算的解析导数规则，既不同于通过微小扰动近似的数值差分，也不同于自动把任意符号公式化简。</p>
+<p>一条参数若通向损失的多条路径，各路径梯度需要相加。共享卷积核、循环网络、残差连接都依赖这一点。<code>detach()</code> 会切断某段梯度；<code>no_grad()</code> 不记录梯度计算图；把张量转成 NumPy 后做运算，也不会自动保留原来的梯度链。硬阈值、离散索引和外部求解器还可能带来不可微接口。</p>
+<h3>如何相信自己的梯度实现</h3>
+<div class="eq">数值差分：gⱼ ≈ [L(θ+εeⱼ)−L(θ−εeⱼ)]/(2ε)</div>
+<p>在小规模、双精度、避开 ReLU 零点的例子上，比较手推梯度与中心差分。ε 太大带来截断误差，太小带来浮点消减误差；可试 10<sup>−5</sup> 或 10<sup>−6</sup> 并检查变化。若有随机 Dropout 或数据增强，检查时要固定随机性。附带的 NumPy 实验会实际执行梯度检查。</p>
+<details class="exercise"><summary>自测：为什么一次 backward 之后还要 zero_grad？</summary><p>许多框架默认把新梯度累加到已有梯度上。这有利于梯度累积训练，但如果你想每个 batch 独立更新，就应在下一次反向传播前清空。否则使用的是多个 batch 的意外累积梯度。清空并不会把模型权重清零。</p></details>
+<div class="chapter-end"><label><input id="done-c07" type="checkbox"/>已完成本章阅读与自测</label><a href="#c08">下一章 →</a></div></section>
+<section data-part="二 · 让模型真正学起来" data-title="训练动力学：batch、初始化、Adam 与正则化" id="c08">
+<h2>08　训练动力学：batch、初始化、Adam 与正则化</h2>
+<p>有 N 个样本，一次全部计算梯度叫全批量；每次抽取一小批叫 mini-batch。<b>一个 step</b>通常指一次参数更新；<b>一个 epoch</b>指按约定遍历一次训练集。N=1000、batch size=64，保留末批时一轮有 ceil(1000/64)=16 个 batch；如果累积 4 个 batch 才更新，一轮更新次数又不同。报告训练预算时只写“300 epoch”不够。</p>
+<h3>为什么批次梯度有噪声，又为什么不全是坏事</h3>
+<p>每一小批只看到了样本分布的一部分，梯度方向会抖动，但计算更便宜、能更频繁更新。增大 batch 可以改变梯度方差、吞吐和显存占用，也常需要重新调学习率。不能一概说大 batch 更好，也不能把每个 step 与每个 epoch 混成同一进度单位。</p>
+<h3>初始化与归一化为什么会影响能不能学</h3>
+<p>把同一层所有神经元初始化为相同权重，可能使它们始终收到相同梯度，学不到互补特征。权重尺度太大或太小，会在深层反复乘法中放大或压缩信号。Xavier、He 等初始化围绕传播方差设计，He 常与 ReLU 配合。归一化进一步控制中间表示尺度，但它不能消除所有优化困难。</p>
+<p>BatchNorm 用 batch 统计量规范化激活，训练与推理通常使用不同统计来源，因此小 batch、域偏移和忘记切换模式都会出问题。LayerNorm 常对每个样本或 token 的特征轴归一化，不依赖其他样本。两者都带可学习的缩放与偏移。归一化数据和归一化中间层不是同一操作。</p>
+<h3>从 SGD 到动量，再到 Adam</h3>
+<div class="eq">SGD：θ←θ−ηg<br/>一种动量约定：v←βv+(1−β)g；θ←θ−ηv<br/>Adam：mₜ=β₁mₜ₋₁+(1−β₁)gₜ；vₜ=β₂vₜ₋₁+(1−β₂)gₜ²<br/>m̂ₜ=mₜ/(1−β₁ᵗ)，v̂ₜ=vₜ/(1−β₂ᵗ)<br/>θₜ=θₜ₋₁−η m̂ₜ/(√v̂ₜ+ε)</div>
+<p>这里平方和除法逐元素进行，m 平滑梯度，v 平滑梯度平方；偏差修正补偿从零开始带来的初期低估。Adam 按历史梯度尺度调整各参数的有效步长。<b>这不等于自动把基础学习率 η 随训练进度降低</b>；学习率调度器负责后者。Adam 的初值 10<sup>−3</sup>常用于试验，但没有对所有任务都稳妥的固定值。<a class="ref" href="#r-adam">[Adam 原论文]</a></p>
+<p>Weight decay 倾向于抑制参数幅度。普通 SGD 下某些 L2 正则与权重衰减写法等价；在 Adam 的自适应缩放下不能简单等同。AdamW 将衰减与梯度更新解耦。Dropout 在训练时随机屏蔽激活并做相应缩放，推理时停用；数据增强则改变输入样本。它们约束模型的方式不同。<a class="ref" href="#r-adamw">[AdamW 原论文]</a></p>
+<div class="lab" id="optLab"><h4>交互 6 · 学习率怎样改变收敛</h4><p>对明确可解的 L(w)=½(w−3)² 做梯度下降。该例在 0&lt;η&lt;2 时收敛，η&gt;1 会振荡；这不是所有神经网络的稳定区间。</p><div class="controls"><label>η <input id="optLR" max="2.3" min="0.02" step="0.02" type="range" value="0.2"/></label><button id="optRun">计算 20 步</button></div><div class="plot" id="optPlot"></div><output aria-live="polite" id="optOut"></output></div>
+<p>Warmup 在起始阶段逐渐增大学习率；cosine、step decay 等调度随后改变它。梯度裁剪控制梯度范数，可能缓解爆炸，却不能修复错标签。Early stopping 根据验证表现选择停止时机或最佳 checkpoint。训练到 300 epoch 不说明已收敛，更不说明泛化最好；这些都需要曲线和评测证据。</p>
+<details class="exercise"><summary>自测：训练损失下降、验证损失上升，应先做什么？</summary><p>检查两边损失定义和数据处理是否一致，确认没有模式或标签问题；若流程正确，可能过拟合或分布差异。查看按场景分组的表现、学习曲线和失败例，尝试早停、合适增强、减小容量或增加独立数据。不能只继续堆训练轮次。</p></details>
+<div class="chapter-end"><label><input id="done-c08" type="checkbox"/>已完成本章阅读与自测</label><a href="#c09">下一章 →</a></div></section>
+<section data-part="二 · 让模型真正学起来" data-title="泛化与评测：怎样识别一个漂亮但无效的结果" id="c09">
+<h2>09　泛化与评测：怎样识别一个漂亮但无效的结果</h2>
+<p>研究想得到的不是“记住这批样本”，而是在目标条件下对新数据仍然有用。<b>训练集</b>用于更新参数；<b>验证集</b>用于选超参数、阈值和 checkpoint；<b>测试集</b>用于在方案确定后估计最终表现。如果你根据测试结果改了模型，测试集已经在参与选择，不能再称作完全独立的检验。</p>
+<h3>划分单位由泛化问题决定</h3>
+<p>如果你要声称“能迁移到新建筑”，应按建筑隔离；如果声称“同一建图环境中可在新轨迹定位”，可以共享该环境的合法先验地图，但训练标签与查询轨迹应依协议隔离。建图集和训练集不是同义词：建图集产生系统部署时允许使用的地图，训练集产生学习参数的监督信息。两者是否重叠要看问题定义，不能仅靠文件夹名字判定。</p>
+<p>你目前的三个场景适合建立试验流程和做分场景分析，但不能把海量相邻帧当成海量独立环境。可以轮换留出一个场景做探索性验证，并明确只有三个场景的局限；若不断根据轮换结果改设计，仍需要额外独立场景或外部基准来检验最终结论。归一化、特征选择、数据去重规则和阈值选择，也都可能泄露测试信息。</p>
+<h3>欠拟合、过拟合与分布偏移怎样区分</h3>
+<p>训练和验证都差：可能模型过于简单，也可能优化失败、标签错误或输入缺少信息。训练好而同分布验证差：可能过拟合或样本不足。训练与同分布验证好、跨场景测试差：提示分布偏移。三者可同时发生。不要只看一条 loss 曲线就给网络下诊断。</p>
+<div class="lab" id="fitLab"><h4>交互 7 · 模型复杂度不等于新数据表现</h4><p>用 12 个固定的带噪声样本拟合 y=sin(πx)。图中实线为拟合，虚线为已知教学真函数；“测试误差”在 161 个新位置上对无噪真函数计算，只用于这个合成演示。</p><div class="controls"><label>多项式次数 <input id="fitDegree" max="11" min="1" step="1" type="range" value="3"/></label><label>正则 λ <select id="fitReg"><option value="0.00000001">近乎无正则</option><option value="0.01">0.01</option><option value="1">1</option></select></label></div><div class="plot" id="fitPlot"></div><output aria-live="polite" id="fitOut"></output></div>
+<h3>把指标写到别人能重算</h3>
+<p>二分类里 TP 是正确识别的正例，FP 是误报，FN 是漏报。Precision=TP/(TP+FP)，Recall=TP/(TP+FN)。阈值提高通常降低预测为正的数量，所以精确率与召回率会变化。F1 是两者的调和平均，但它不表达全部业务代价。定位研究还要报告平移/旋转误差、失败率、阈值下成功率和计算耗时；不能丢掉失败样本只统计成功帧误差。</p>
+<p>平均值会掩盖长尾。应看分位数、场景分组、光照/距离/速度分组和最坏失败样例。若比较两个系统，尽量在相同起终点、相同场景和同一随机条件下配对比较。重复训练反映种子波动；按轨迹或场景重采样才更接近相应层级的统计不确定性。对强相关帧逐帧 bootstrap 会把误差条压得过窄。</p>
+<details class="exercise"><summary>自测：方法 A 的成功率高 2 个百分点，怎样判断是否值得继续？</summary><p>先确认相同数据、标签和时间预算。查看多种子的变化、每个场景的配对差值和有效独立样本数量；再看额外内存、延迟以及关键失败是否减少。可以先把它作为探索性信号，不能只凭单次均值宣称稳定改进。</p></details>
+<div class="chapter-end"><label><input id="done-c09" type="checkbox"/>已完成本章阅读与自测</label><a href="#c10">下一章 →</a></div></section>
+<section data-part="二 · 让模型真正学起来" data-title="PyTorch 工程闭环：从数据到可复现结果" id="c10">
+<h2>10　PyTorch 工程闭环：从数据到可复现结果</h2>
+<p>框架的主要价值是张量计算、自动微分和参数管理。先把它看成一个执行你已经理解的数学流程的工具。<code>Tensor</code> 保存数据；<code>nn.Module</code> 组织含参数的运算；<code>Dataset</code> 定义如何取得一个样本；<code>DataLoader</code> 负责组 batch；优化器管理参数更新规则。</p>
+<div class="flow"><span>读取样本</span><b>→</b><span>检查与变换</span><b>→</b><span>组 batch</span><b>→</b><span>forward</span><b>→</b><span>loss</span><b>→</b><span>backward</span><b>→</b><span>step</span></div>
+<h3>一个最小训练循环每行在做什么</h3>
+<pre><code>model.train()                       # 切换 Dropout / BatchNorm 等行为
+for x, y in train_loader:
+    x, y = x.to(device), y.to(device)
+    optimizer.zero_grad(set_to_none=True)
+    logits = model(x).squeeze(-1)     # 示例：[B,1] → [B]
+    loss = criterion(logits, y)       # 二元标签 y 应为浮点且同形状
+    loss.backward()                  # 计算梯度，不更新参数
+    optimizer.step()                 # 根据梯度更新参数
+
+model.eval()                         # 切换模块行为，不自动关闭梯度
+with torch.no_grad():               # 关闭梯度记录，不自动切换模块行为
+    logits = model(x_valid).squeeze(-1)
+    p_valid = logits.sigmoid()</code></pre>
+<p><code>train()</code> 和 <code>eval()</code> 管模块运行方式；梯度开关是另一件事。验证集不参与 <code>backward()</code>。训练代码里的 <code>loss.item()</code> 是取一个普通数便于记录，不能在用它替代 loss 后再反向传播。PyTorch 的 <code>CrossEntropyLoss</code> 通常接收未 softmax 的 logits 和整数类别索引；多标签 BCE 接收浮点标签。具体形状以接口文档为准。<a class="ref" href="#r-pytorch">[官方训练教程]</a></p>
+<h3>运行前先看五个样本</h3>
+<p>打印并可视化实际送入网络的数据，不只看原始文件。确认图像范围是 0—255 还是 0—1、维度顺序、点坐标单位、标签是否与增强后的输入对应。对图像做裁剪、缩放、翻转时，关键点、深度、相机内参和位姿约定可能也要变。对视觉定位来说，看起来无害的图像增强可能破坏几何一致性。</p>
+<p>接着尝试过拟合 8—32 个样本，暂时关闭随机增强和强正则。如果仍降不下训练误差，优先检查管线。再做输入全零、标签打乱、移除关键特征等诊断：一个移除信号后仍异常优秀的模型，值得查泄漏或捷径。</p>
+<h3>保存什么才能重现</h3>
+<p>不仅保存权重，还要保存架构配置、预处理统计、数据清单及哈希、划分方式、标签生成版本、随机种子、框架与驱动版本、训练日志和所用 checkpoint 的选择依据。继续训练还需要优化器和调度器状态。设种子有帮助，但不同设备、并行顺序或算子不一定逐位一致，应明确可复现目标是数值近似还是完全一致。</p>
+<p>本讲义内置三份可下载脚本：① NumPy 标定与反向传播梯度检查；② NumPy 两层 MLP 从数据学 XOR；③ 完整 PyTorch 合成分类训练、验证选模型和测试示例。前两份只需要 NumPy。第三份需要本地安装 PyTorch，演示的是工程流程，不模拟真实定位性能。执行状态与检查结果见附录。</p>
+<div class="downloads"><button data-code="calibration_and_gradcheck.py">下载标定与梯度检查</button><button data-code="numpy_mlp_xor.py">下载 NumPy MLP</button><button data-code="torch_training_demo.py">下载 PyTorch 完整示例</button></div>
+<details class="exercise"><summary>自测：为什么 GPU 的一次时间测量可能远小于实际耗时？</summary><p>GPU 运算通常异步提交，CPU 计时可能只量到了排队时间。基准测试要预热，并在计时边界同步或使用正确的设备计时事件；端到端测试还应计入数据传输、预处理和后处理。具体同步方式参考所用框架版本。</p></details>
+<div class="chapter-end"><label><input id="done-c10" type="checkbox"/>已完成本章阅读与自测</label><a href="#c11">下一章 →</a></div></section>
+<section data-part="三 · 网络为什么长这样" data-title="卷积网络：把局部与共享写进结构" id="c11">
+<h2>11　卷积网络：把局部与共享写进结构</h2>
+<p>一条边缘出现在图像左上角或右下角，其局部模式相似。用全连接层为每个位置单独学习一套识别规则，既费参数，也没利用这种规律。卷积网络把两个偏置写进结构：<b>局部连接</b>让一个输出先看附近像素，<b>权重共享</b>让同一个局部检测器在各位置使用。</p>
+<p>取一个 3×3 图像块与 3×3 核，逐项相乘后求和再加偏置，得到一个输出位置。移动窗口重复计算，得到特征图。深度学习库里常叫“卷积”的运算实际上通常是不翻转核的互相关；这不妨碍学习滤波器，但手算时要保持约定一致。</p>
+<div class="eq">Y[o,i,j]=b[o]+Σ<sub>c,u,v</sub> K[o,c,u,v]·X[c,i·s+u−p,j·s+v−p]<br/>H<sub>out</sub>=⌊(H+2p−d(k−1)−1)/s⌋+1</div>
+<p>o 是输出通道，c 是输入通道；s 是 stride（步长），p 是 padding（边缘填充），d 是 dilation（核元素间隔）。一个输出通道对应一组跨全部输入通道的核。它不是“只处理红色通道”的同义词；RGB 通道可被联合组合。核大小 3、输入通道 3、输出通道 16 时，参数量是 3×3×3×16+16=448，与图像宽高无关。</p>
+<div class="lab" id="convLab"><h4>交互 8 · 一次卷积到底乘了哪些数</h4><p>左边是 5×5 的二值竖直边缘，核为每行 [−1,0,1]；stride=1，无 padding。拖动输出索引，查看对应 3×3 窗口与求和。</p><div class="controls"><label>输出位置 <input id="convPos" max="8" min="0" step="1" type="range" value="0"/></label></div><div class="matrix-demo" id="convGrid"></div><output aria-live="polite" id="convOut"></output></div>
+<h3>为什么要多层、下采样与多个通道</h3>
+<p>一层先提取局部组合，下一层再组合这些特征；层数和下采样扩大输出能依赖的输入区域，称为感受野。卷积核 3×3、步长 1 连续两层，理论感受野为 5×5。更大感受野帮助理解上下文，但下采样也丢失定位细节。需要判断任务是“图里有没有目标”还是“目标边界在哪个像素”。</p>
+<p>池化汇聚局部响应；步长卷积也能下采样。平移输入，卷积特征通常相应平移，称为平移等变，但边界、采样和步长会破坏严格关系。分类模型希望某些变化不影响类别，即不变性；定位模型往往必须保留这些变化。<b>为分类设计的强不变性，不一定适合精确几何。</b></p>
+<p>感受野不是解释图的保证，特征通道也不总对应可命名的对象。要理解网络用了什么，可以查看激活、遮挡输入、做反事实对照，但不能只凭一张热力图宣称因果关系。CNN 在数据和计算有限时仍是有价值的选择，Transformer 出现后并没有让局部结构失去价值。</p>
+<details class="exercise"><summary>自测：3×3 卷积，输入 32×32，padding=1，stride=2，dilation=1，输出多大？</summary><p>⌊(32+2−(3−1)−1)/2⌋+1=16。要同时记录输出通道数；若通道是 64，则一个样本输出为 [64,16,16]。改变 stride 影响空间分辨率，不直接改变核的参数量。</p></details>
+<div class="chapter-end"><label><input id="done-c11" type="checkbox"/>已完成本章阅读与自测</label><a href="#c12">下一章 →</a></div></section>
+<section data-part="三 · 网络为什么长这样" data-title="残差、编码器和任务头：怎样搭成完整视觉模型" id="c12">
+<h2>12　残差、编码器和任务头：怎样搭成完整视觉模型</h2>
+<p>表达能力更强的深层网络不一定更容易优化。有时增加层数连训练误差都变大。残差结构让一块网络学习对输入的修正 F(x)，输出 h=x+F(x)。若当前不需要修正，F 接近零就可保留原信息；反向传播也有一条经过恒等分支的路径。这是 ResNet 的核心动机之一，而非“增加一条线就永不梯度消失”。<a class="ref" href="#r-resnet">[ResNet]</a></p>
+<div class="eq">h=x+F(x)　　∂h/∂x=I+∂F/∂x<br/>维度不同：h=P(x)+F(x)，P 可用投影调整通道或分辨率</div>
+<p>残差相加要求形状兼容；skip connection 也可以采用拼接，拼接与相加有不同参数和语义。U-Net 先逐步下采样获取上下文，再上采样恢复空间分辨率，并把编码阶段较精细的特征传到解码阶段，缓解仅从低分辨率表示恢复边界的困难。最初用于生物医学分割的这一结构思想也影响了其他密集预测任务。<a class="ref" href="#r-unet">[U-Net]</a></p>
+<div class="flow"><span>图像</span><b>→</b><span>编码器：多尺度特征</span><b>→</b><span>特征融合 / 解码器</span><b>→</b><span>任务头</span><b>→</b><span>几何或决策后端</span></div>
+<h3>同一个骨干，为什么会接不同的头</h3>
+<div class="table-wrap"><table><thead><tr><th>任务</th><th>输出</th><th>监督与评价</th><th>需要保留什么</th></tr></thead><tbody>
+<tr><td>图像分类</td><td>K 个类别 logits</td><td>类别标签、准确率等</td><td>全局语义，位置可较不敏感</td></tr>
+<tr><td>目标检测</td><td>若干框、类别、置信分数</td><td>框与类别、IoU 和 AP 协议</td><td>实例、位置与尺度</td></tr>
+<tr><td>语义 / 实例分割</td><td>像素类别 / 个体掩码</td><td>像素标注、IoU 等</td><td>边界与对象身份</td></tr>
+<tr><td>深度估计</td><td>每像素距离或相对深度</td><td>深度、尺度与误差协议</td><td>几何与遮挡关系</td></tr>
+<tr><td>关键点与描述子</td><td>位置、得分、特征向量</td><td>可重复性与对应关系</td><td>精确空间位置和可匹配性</td></tr>
+</tbody></table></div>
+<p>检测中的 IoU 是预测框与真值框的交集面积除以并集面积；AP 则依赖置信排序、匹配阈值和协议。分割里的像素准确率容易被背景占比支配。深度指标若允许每张图单独尺度对齐，就不能据此宣称输出天然具备绝对米制尺度。工程阅读要查评价过程允许模型获得了哪些额外信息。</p>
+<h3>用你的方向把网络嵌回系统</h3>
+<p>SuperPoint 输出兴趣点与描述子，描述子支持跨图像寻找对应；LightGlue 在两组局部特征之间推理匹配关系。匹配得到的 2D—3D 对应再送入 PnP/RANSAC，才能形成一种视觉定位流程。描述子相似不是几何一致性，匹配得分也不等于位姿精度。<a class="ref" href="#r-superpoint">[SuperPoint]</a> <a class="ref" href="#r-lightglue">[LightGlue]</a></p>
+<p>学习表示 + 几何求解器是一种重要工程组合。它允许学习模块处理纹理与外观难题，同时保留可解释的投影与约束求解。端到端方法可以联合优化多个环节，但也可能带来梯度接口、数据需求和诊断困难。选哪一种取决于可观测性、监督信号与部署约束。</p>
+<details class="exercise"><summary>自测：为什么图像分类网络的全局特征很强，仍不一定适合像素级匹配？</summary><p>它可能为了类别识别主动忽略精确位置，并在池化中压缩掉细节。像素匹配需要空间对应和局部可区分性，需要合适的密集特征、训练目标和评测。可以利用预训练，但必须检查特征分辨率和几何敏感性。</p></details>
+<div class="chapter-end"><label><input id="done-c12" type="checkbox"/>已完成本章阅读与自测</label><a href="#c13">下一章 →</a></div></section>
+<section data-part="三 · 网络为什么长这样" data-title="时间与状态：RNN、LSTM 和因果建模" id="c13">
+<h2>13　时间与状态：RNN、LSTM 和因果建模</h2>
+<p>一张图像很难分清“正在接近障碍物”还是“停在障碍物前”。时间序列让模型利用变化，但也引入了顺序、记忆、采样频率和延迟。把连续观测当独立图片会丢掉速度等信息；把未来帧偷渡进在线系统则会高估能力。</p>
+<div class="eq">RNN：hₜ=φ(Wₓxₜ+Wₕhₜ₋₁+b)，ŷₜ=g(hₜ)</div>
+<p>hₜ 是压缩历史的隐藏状态。每个时刻共享同一套权重，这让长度可变的序列可以使用同一模型。展开时间后，它变成一条很深的计算图；对这条图反向传播叫 BPTT。梯度不断乘上状态转移的导数，可能逐渐缩小或放大，因此长期依赖难学。</p>
+<h3>门控为什么能帮助记忆</h3>
+<p>LSTM 增加单元状态 cₜ，并学习“保留多少过去、写入多少新信息、输出多少状态”的门。用简化式表示：cₜ=fₜ⊙cₜ₋₁+iₜ⊙ĉₜ；f、i 在 0—1 之间，⊙ 表示逐元素乘法。若某维 f 接近 1，历史信息可较长时间保留。门不是由人工写的规则，而由当前输入和先前状态经过可学习变换产生。GRU 用更紧凑的门控组织状态。</p>
+<p>门控改善了部分梯度传播问题，但不创造无限记忆，也不消除训练数据偏差。截断 BPTT 限制反向传播长度以控制内存；隐藏状态跨 batch 如何传递、何时重置，都属于模型定义。把不同轨迹的状态接在一起，会制造不存在的时间连续性。</p>
+<h3>序列训练中的三种时间</h3>
+<p><b>物理时间</b>是设备采样与运动发生的时刻；<b>序列索引</b>是数组第几帧；<b>计算时间</b>是系统输出到达的时刻。它们不相同。30Hz 相机丢帧后，“相邻索引”不一定相隔 1/30 秒；使用模型预测控制时，一个准确但迟到的预测可能已经失效。</p>
+<p>自回归模型用过去预测未来。训练时若每一步总输入正确历史，部署时却输入自己的预测，就存在暴露偏差：一次误差会进入下一次输入并累积。Teacher forcing 是使用真实历史训练的策略，不能把它的单步效果直接当成闭环长期效果。双向模型可以看前后上下文，适用于离线处理；在线使用则需要说明允许的延迟或缓存。</p>
+<p>一维时间卷积、状态空间模型与 Transformer 也能处理序列。状态空间思路用紧凑状态递推，注意力显式建立远距离内容关系。比较时要看序列长度、并行性、缓存、延迟和样本效率，不是按模型发布时间排序。</p>
+<details class="exercise"><summary>自测：用整段轨迹算出的平滑位姿作为标签训练单帧网络，算数据泄漏吗？</summary><p>标签可以来自离线高精度系统，只要数据划分和标签来源合法；但部署模型不能获得被禁止的未来输入。还需说明单帧信息能否决定该标签，以及评测有没有同段轨迹进入训练。标签更精确不意味着输入的信息量足够。</p></details>
+<div class="chapter-end"><label><input id="done-c13" type="checkbox"/>已完成本章阅读与自测</label><a href="#c14">下一章 →</a></div></section>
+<section data-part="三 · 网络为什么长这样" data-title="Attention 与 Transformer：让信息按内容相互作用" id="c14">
+<h2>14　Attention 与 Transformer：让信息按内容相互作用</h2>
+<p>想判断一张照片里的某个角点对应另一张照片的哪个角点，仅看局部描述子有时会遇到重复纹理；你还想参考周围关系与对方图像的上下文。固定卷积只与预设邻居交互，循环结构则需要逐步传递远处信息。注意力提供另一种机制：<b>对一组候选内容计算相关性，再按权重汇总它们的信息。</b></p>
+<p>Transformer 最初在机器翻译中提出，以注意力为核心替代循环等结构，强化并行计算与远距离交互。它不是为点云专门发明的，也不是因为 CNN 或 MLP 完全不能处理点云。后来人们把合适的 token、位置编码和任务头接到这个框架上，用于图像、点集和机器人。<a class="ref" href="#r-attention">[Transformer]</a></p>
+<h3>先把 token 和 embedding 说清楚</h3>
+<p>token 是一次作为整体参与计算的单元：可以是子词、图像 patch、一个点或一个历史相机。embedding 是这个单元的数值表示，例如 128 维向量。输入向量经过学习的投影得到 Q、K、V：Q 是当前单元用于比较的表示，K 是候选单元用于比较的表示，V 是最终被加权汇总的内容。它们都由训练学习，不是人工查字典的固定“问题”和“答案”。</p>
+<div class="eq">Q=XW<sub>Q</sub>，K=XW<sub>K</sub>，V=XW<sub>V</sub><br/>A=softmax(QKᵀ/√d<sub>k</sub>)，O=AV</div>
+<p>若 X 是 [N,d]，Q、K 为 [N,dₖ]，V 为 [N,dᵥ]，则相关分数与 A 为 [N,N]，O 为 [N,dᵥ]。softmax 对每个查询行在候选列上归一化，<b>每一行和为 1</b>。除以 √dₖ 用于控制内积尺度；否则维度增长可能使 softmax 过早尖锐。注意力输出是新的表示，还不是类别、位姿或控制量。</p>
+<h3>手算一个查询如何聚合三个候选</h3>
+<p>取 q=[1,0]，三个 key 分别为 [1,0]、[0,1]、[−1,0]；dₖ=2，所以缩放后分数约为 [0.7071,0,−0.7071]。softmax 后权重约 [0.576,0.284,0.140]。取三个 value 为 [2,0]、[0,2]、[1,1]，加权结果约为 [1.292,0.708]。这一步做的是向量混合，不保证第一个候选在现实中就是正确对应。</p>
+<div class="lab" id="attLab"><h4>交互 9 · 相同候选，查询变化后取回什么</h4><p>保持上面的 K、V 不变，旋转 q=[cos α,sin α]。温度 τ 越低，权重通常越集中；τ 是此教学演示的额外参数。</p><div class="controls"><label>查询方向 α <input id="attAngle" max="180" min="-180" step="5" type="range" value="0"/></label><label>温度 τ <input id="attTemp" max="2" min="0.2" step="0.1" type="range" value="1"/></label></div><div id="attBars"></div><output aria-live="polite" id="attOut"></output></div>
+<h3>自注意力、交叉注意力与多头</h3>
+<p><b>自注意力</b>的 Q、K、V 来自同一组 token，让组内元素交换信息。<b>交叉注意力</b>的 Q 来自一组，K、V 来自另一组，例如图像 A 查询图像 B，或点云查询相机集合；若两边数量分别为 N、M，注意力矩阵就是 [N,M]。双向交叉注意力可分别做 A→B 和 B→A，二者并非自动互为转置。</p>
+<p>多头注意力用多组投影在不同子空间计算，再拼接并线性组合。它增加可学习的关系表达方式；不能未经检验就把某一头称为“专门看遮挡”或“专门看深度”。多头不意味着把一张图片固定切成几个地区。</p>
+<h3>完整 Transformer block 还包含什么</h3>
+<div class="flow"><span>输入表示</span><b>→</b><span>归一化</span><b>→</b><span>注意力 + 残差</span><b>→</b><span>归一化</span><b>→</b><span>逐 token MLP + 残差</span></div>
+<p>这里画的是常见的 pre-norm 组织方式，原始论文等实现的排列可能不同。注意力负责跨 token 交换，MLP 负责每个 token 内部的非线性变换。位置编码告诉模型空间位置或顺序；没有位置信息的标准自注意力对输入重排是等变的，不自动知道“左边”“第十帧”。要得到集合不变输出，还需合适的 pooling 或其他汇聚。</p>
+<p>因果 mask 禁止第 t 个位置访问未来位置；padding mask 排除补齐的假 token。二者目的不同。朴素全注意力需要 N² 个两两分数；图像切得更细、点云放得更多，显存和计算会迅速增长。窗口化、稀疏化、分层结构与高效算子从不同层面降低成本；算法复杂度减少和实现的内存优化不应混为一谈。</p>
+<p>ViT 把图像切成 patch，经线性投影和位置表示后送入 Transformer。它提供另一种视觉建模偏置，性能取决于预训练、数据规模和实现。点云中没有规则像素格不意味着完全没有结构，局部距离、视线关系和坐标对称性仍值得显式加入。<a class="ref" href="#r-vit">[ViT]</a></p>
+<details class="exercise"><summary>自测：注意力权重高，是否证明对应元素在因果上最重要？</summary><p>不能。它是模型中一次计算的权重，value 的大小、残差路径、后续层和多个头都会影响最终输出。若要讨论重要性，需要消融、干预或更具体的归因方法，不能仅凭热力图。</p></details>
+<div class="chapter-end"><label><input id="done-c14" type="checkbox"/>已完成本章阅读与自测</label><a href="#c15">下一章 →</a></div></section>
+<section data-part="三 · 网络为什么长这样" data-title="点云、图与对称性：网络应尊重哪些物理结构" id="c15">
+<h2>15　点云、图与对称性：网络应尊重哪些物理结构</h2>
+<p>同一个房间的点云，把文件中点的顺序打乱，房间没有改变。如果一个分类网络因此改变判断，它可能学了文件排列，而非几何。<b>不变性</b>要求某种变换后输出不变；<b>等变性</b>要求输出按相应规则变化。点云分类希望对点顺序不变；逐点分割希望输入重排时输出标签跟着重排，这叫排列等变。</p>
+<div class="eq">集合汇聚：z=maxᵢ φ(pᵢ) 或 z=(1/N)Σᵢ φ(pᵢ)<br/>逐点输出：ŷᵢ=ψ(pᵢ,z)</div>
+<p>这里 φ 可为对每个点共享的 MLP，max 按每个特征维在所有点上取最大值。改变点顺序不会改变 z。PointNet 以这类共享变换和对称聚合直接处理点集，启发了后续很多点云结构。局部邻域层次、稀疏卷积和图消息传递进一步处理细节与空间关系。<a class="ref" href="#r-pointnet">[PointNet]</a></p>
+<div class="lab" id="setLab"><h4>交互 10 · 换顺序，几何摘要不应变化</h4><p>三个点的共享特征 φ(x,y)=[x,y,x²+y²]。按钮改变点的排列；观察逐维 max 汇聚。</p><button id="setShuffle">循环重排输入</button><div id="setTable"></div><output aria-live="polite" id="setOut"></output></div>
+<h3>图网络为什么引入“边”</h3>
+<p>当对象之间存在重要关系，例如空间近邻、同一特征的观测、相机共视或机器人关节连接，可以用节点与边表示。一次消息传递写成 mᵢ=Σⱼ∈邻居(i) φ(hᵢ,hⱼ,eᵢⱼ)，再令 hᵢ′=ψ(hᵢ,mᵢ)。边属性 e 可以包括相对位置、距离或时间差。节点更新后，多层传播可融合更远处的信息，但过多层可能使表示过于相似。</p>
+<p>如何建边属于方法的一部分。k 近邻会随采样密度变化，固定半径可能得到不同数量邻居；如果真实观测关系已经可获得，是否保留它与重新让注意力猜测，是可检验的设计选择。把坐标填进网络并不保证它学会遮挡、投影或刚体关系。</p>
+<h3>三维姿态不能随便当作普通数</h3>
+<p>偏航角 −179° 与 +179° 仅差 2°，直接做数值差会得到 358°。角度回归可使用 [sinψ,cosψ] 表示或周期损失，再用 atan2 恢复；预测向量的范数也需处理。三维旋转矩阵满足 RᵀR=I、det R=1，不能让九个独立回归数随便充当合法旋转。四元数需归一化，q 与 −q 表示同一旋转，损失要处理等价性。</p>
+<p>平移输入坐标原点，会影响绝对坐标数值；旋转坐标系，会影响方向输出的解释。是否要不变，取决于任务：若输出是世界系方向图，就不能只旋转输入而不变换标签；若输出是局部几何类别，则可能希望整体旋转不影响类别。<b>归一化、坐标变换和对称性约束要与输出语义共同设计。</b></p>
+<details class="exercise"><summary>自测：在点云末尾补零到固定长度，再求平均，会发生什么？</summary><p>如果不加 mask，补齐点会参与平均，表示随补齐数量改变；零坐标还可能被当成真实点。要保存有效点掩码，汇聚时排除无效点，并按真实点数归一化。max 汇聚也要避免无效点压过合法的负特征。</p></details>
+<div class="chapter-end"><label><input id="done-c15" type="checkbox"/>已完成本章阅读与自测</label><a href="#c16">下一章 →</a></div></section>
+<section data-part="四 · 从任务网络到通用表示" data-title="自监督、预训练与迁移：没有人工标签怎样学习" id="c16">
+<h2>16　自监督、预训练与迁移：没有人工标签怎样学习</h2>
+<p>给每张图片标出每个对象很昂贵，但图像本身、同一视频的邻帧、多视图几何和文本描述已经含有关系。自监督学习从数据中构造目标，让模型先学可复用的表示。它不是“没有目标”，也不意味着不需要数据选择、增强、损失和评测。</p>
+<h3>对比学习：让该接近的接近</h3>
+<p>对同一图像做两种保留任务语义的增强，得到一对正样本；把其他图像的表示当作负样本，是一种常见设计。模型经编码器与投影头得到向量，对正对提高相似度，对负对降低相似度。一个常见形式是：</p>
+<div class="eq">ℓᵢ=−ln [ exp(sim(zᵢ,zᵢ⁺)/τ) / Σ<sub>j∈候选</sub> exp(sim(zᵢ,zⱼ)/τ) ]</div>
+<p>分母含正例和负例，τ 为温度。形式类似“在候选中识别正确对应”的分类。SimCLR 展示了增强、投影头和对比目标协同学习视觉表示的路线。你的几何任务必须额外检查增强：把方向敏感标签保持不变却随意旋转图像，会制造矛盾监督。<a class="ref" href="#r-simclr">[SimCLR]</a></p>
+<h3>为什么会发生表示坍塌</h3>
+<p>如果只要求同一样本的两个视图接近，所有输入都输出同一个常量也满足要求。这样表示失去了区分能力，叫坍塌。负样本是一种对策；教师—学生、自蒸馏、方差与协方差约束、特定预测结构等是另外的路线。不能把“没有负样本”直接等同于“必然坍塌”，关键看整个训练机制。</p>
+<h3>掩码重建与教师—学生</h3>
+<p>MAE 隐去图像中的部分 patch，让模型根据可见内容重建被遮盖的信息，迫使表示利用上下文。重建目标可以是像素，也可以是特征。像素重建关心低层外观，未必与最终任务完全一致，因此仍需下游验证。<a class="ref" href="#r-mae">[MAE]</a></p>
+<p>DINO 系列以自监督表示学习为路线，DINOv3 是可关注的通用视觉表示代表。对你更实际的问题是：冻结预训练骨干后，浅层头是否已经能完成语义、检索或场景结构任务？它的密集特征是否保留定位需要的细节？预训练规模大不保证对自己的相机和弱纹理场景同样可靠。<a class="ref" href="#r-dino">[DINOv3 官方资料]</a></p>
+<h3>迁移应按代价逐步推进</h3>
+<p>先做<b>线性探测</b>：冻结骨干，只训练很小的线性头，检验表示是否已包含目标信息。再尝试部分解冻或全量微调，允许表示适应任务，但增加过拟合和计算风险。蒸馏让小学生模型模仿教师的 logits、特征或关系，帮助部署；它不会自动消除教师错误。域适应试图缓解源域和目标域差异，要说明是否用了目标域无标签数据、目标域标签或测试期更新。</p>
+<p>小数据下，先比较“手工几何特征 + 简单模型”“冻结预训练表示 + 小头”“完整微调”，往往比立即从零训练大型 Transformer 更能定位瓶颈。比较必须保持训练数据与调参预算透明。预训练数据是否包含评测环境，也是研究中需要记录的外部知识来源。</p>
+<details class="exercise"><summary>自测：用同一房间两个视角当正样本，总是好主意吗？</summary><p>取决于任务。如果学习房间检索，可以希望它们相似；如果学习精确方向或局部对应，两个无重叠视角不一定应具有相同表示。正负样本定义本身就是对“什么该不变”的选择。</p></details>
+<div class="chapter-end"><label><input id="done-c16" type="checkbox"/>已完成本章阅读与自测</label><a href="#c17">下一章 →</a></div></section>
+<section data-part="四 · 从任务网络到通用表示" data-title="三维视觉：几何约束与学习表示怎样配合" id="c17">
+<h2>17　三维视觉：几何约束与学习表示怎样配合</h2>
+<p>图像是三维世界经过投影、遮挡、光照和传感器形成的观测。学习系统可以从大量数据中获得先验，但投影丢掉的信息不会凭模型名称自动恢复。单张图像里的小物体可能是近处的小物体，也可能是远处的大物体；绝对尺度需要额外测量、已知尺寸、运动信息或数据先验。</p>
+<div class="eq">相机坐标：P<sub>c</sub>=RP<sub>w</sub>+t<br/>针孔投影：u=fₓX<sub>c</sub>/Z<sub>c</sub>+cₓ，v=fᵧY<sub>c</sub>/Z<sub>c</sub>+cᵧ</div>
+<p>上式明确采用世界到相机的外参约定。K 中的焦距单位通常是像素；Z 是光轴深度，通常不等于点到相机的欧氏距离。若已有径向深度 r，需要单位射线方向 d 与 r 相乘得到三维点，而不是把 r 直接当 Z。学习深度网络、裁剪全景图、构造点云时都要守住这个区别。</p>
+<h3>三类工程路线</h3>
+<p><b>学习对应关系，几何求解位姿：</b>网络识别或匹配特征，随后通过投影约束、鲁棒估计和优化求相机状态。<b>学习几何量，再做一致性优化：</b>网络预测深度、点图或相机参数，为多视图优化提供初值和先验。<b>直接预测几何或状态：</b>缩短推理流程，但要检查坐标、尺度、置信度与跨场景稳定性。三者可以组合，不能简单按“传统/深度”二分。</p>
+<h3>从离散图像到连续场：NeRF 为什么出现</h3>
+<p>如果想在没有拍过的位置生成图像，仅存几张照片不够。NeRF 用函数表示空间位置与观察方向相关的密度、颜色，再沿相机射线采样并做体渲染；通过渲染图与训练图的误差调整场参数。原始 NeRF 把多视图重建和新视角合成连接到可微渲染。<a class="ref" href="#r-nerf">[NeRF 项目与视频]</a></p>
+<div class="eq">示意射线合成：C≈Σᵢ Tᵢαᵢcᵢ，αᵢ=1−exp(−σᵢΔᵢ)<br/>Tᵢ=∏ⱼ&lt;ᵢ(1−αⱼ)</div>
+<p>σ 是密度，Δ 是采样间距，α 表示该段贡献的不透明程度，T 是到达该段前尚未被遮挡的透射率。前面的密度会影响后面颜色的贡献，因此学习过程同时受外观和几何耦合影响。图像渲染误差小不等于恢复了唯一真实几何。</p>
+<h3>3D Gaussian Splatting 改变了什么</h3>
+<p>3DGS 用可优化的三维高斯基元表示场景，包含位置、形状、透明度与外观等参数，并通过投影与合成渲染图像。与原始 NeRF 的逐射线网络查询相比，它采用不同表示和渲染方式，追求高效的新视角合成。<b>可微优化不要求表示本身一定是一个深层网络。</b> 3DGS 的训练是场景参数估计的重要例子。<a class="ref" href="#r-3dgs">[3DGS]</a></p>
+<p>视觉质量、几何精度、可定位性和碰撞地图质量是四个不同目标。透明度与视角相关颜色可能让新视图很好看，但用于碰撞检测仍需几何与有效范围检验。你可以用这些表示提供训练/评测图像，也可以让几何地图和渲染模型分别承担不同职责。</p>
+<h3>从逐场景优化到跨场景前馈预测</h3>
+<p>VGGT 等工作研究把一组图像直接映射到相机、深度、点图与跟踪相关表示，体现了三维视觉基础模型的方向。它利用跨场景训练来摊销推理成本，但具体结果仍受输入视角、纹理、动态对象和尺度约定影响。要比较它与 SfM 的价值，应同时看精度、失败率、输入要求和后优化成本。<a class="ref" href="#r-vggt">[VGGT]</a></p>
+<details class="exercise"><summary>自测：一个渲染模型的 PSNR 更高，能否说明它更适合作为无人机避障地图？</summary><p>不能。PSNR 衡量图像误差，避障关心占据、边界距离、未知区域与危险漏检。应在独立几何真值或可验证场景上评估表面距离、自由空间错误和碰撞相关指标，再评估闭环飞行。</p></details>
+<div class="chapter-end"><label><input id="done-c17" type="checkbox"/>已完成本章阅读与自测</label><a href="#c18">下一章 →</a></div></section>
+<section data-part="四 · 从任务网络到通用表示" data-title="生成模型：为什么要学习一个分布，而不只回归答案" id="c18">
+<h2>18　生成模型：为什么要学习一个分布，而不只回归答案</h2>
+<p>面对同一段描述，可以有多张合理图片；面对同一障碍，也可以有多条可行轨迹。只预测一个平均值可能既模糊又不合理。生成建模希望学习 p(x) 或 p(x|条件)，然后从中产生可能的样本。条件可以是文本、图像、历史动作或几何约束；生成得像训练数据，并不自动等于满足物理约束。</p>
+<h3>从自动编码器到 VAE</h3>
+<p>自动编码器把 x 编码为低维 z，再解码回 x̂，通过重建误差学习压缩表示。如果 z 空间没有结构约束，随便抽一个 z 未必能生成合理样本。VAE 将编码结果组织成潜变量分布 q(z|x)，并通过重建项与接近先验的 KL 项共同训练，使潜空间更适合采样。<a class="ref" href="#r-vae">[VAE]</a></p>
+<div class="eq">常见负 ELBO：L=E<sub>q(z|x)</sub>[−log p(x|z)]+KL(q(z|x) ‖ p(z))<br/>重参数化：z=μ(x)+σ(x)⊙ε，ε∼N(0,I)</div>
+<p>KL 用于衡量两个分布的差异，通常不对称；把随机性放到 ε 中，就可以通过 μ、σ 对模型参数求导。潜变量维数、重建模型与正则强度影响细节保真和空间组织，不能简单理解为“越压缩越好”。</p>
+<h3>GAN：通过对抗反馈逼近数据分布</h3>
+<p>生成器把噪声映射成样本，判别器尝试区分真实与生成；两者交替训练。动机是不用直接写出复杂数据密度，也能提供学习信号。代价是博弈训练可能不稳定，模型可能只生成少数模式。GAN 的核心思想应掌握，但选择它或扩散模型应看数据、速度与质量需求。<a class="ref" href="#r-gan">[GAN]</a></p>
+<h3>扩散：把困难生成分成许多局部去噪问题</h3>
+<p>给干净样本 x₀逐渐加入高斯噪声，得到一系列不同噪声水平的 xₜ。训练时模型同时看到 xₜ 和噪声水平 t，预测噪声或相关等价目标。因为噪声是自己加入的，监督信号已知。生成时从噪声开始，按采样方法反复去噪，得到一个可能的样本。</p>
+<div class="eq">xₜ=√ᾱₜ x₀+√(1−ᾱₜ)ε，ε∼N(0,I)<br/>L<sub>noise</sub>=E[‖ε−ε<sub>θ</sub>(xₜ,t,condition)‖²]</div>
+<p>ᾱₜ 表示保留下来的信号比例。训练通常随机选一个噪声时刻，不必每次完整运行全部去噪步骤；生成的多步成本则需要在部署时支付。目标形式、噪声调度、采样器和引导方法都会影响质量与速度。<a class="ref" href="#r-ddpm">[DDPM]</a></p>
+<div class="lab" id="noiseLab"><h4>交互 11 · 从信号到噪声</h4><p>用固定随机噪声污染一个一维信号，观察 ᾱ 的影响。本交互只演示前向加噪，没有训练去噪网络，也不是生成模型效果评测。</p><div class="controls"><label>信号保留 ᾱ <input id="noiseAlpha" max="1" min="0" step="0.01" type="range" value="0.7"/></label></div><div class="plot" id="noisePlot"></div><output aria-live="polite" id="noiseOut"></output></div>
+<h3>Flow matching：学习连续运输的速度</h3>
+<p>另一条路线是构造噪声到数据之间的概率路径，学习沿途的向量场。以简单线性插值为教学例，xₜ=(1−t)x₀+tx₁，条件速度为 x₁−x₀，其中 x₀是噪声、x₁是数据；让网络回归该速度。推理时通过数值积分 dx/dt=v<sub>θ</sub>(x,t) 从噪声分布走向数据分布。实际 flow matching 有多种路径与耦合设计，并不保证任意方案都能一步精确生成。<a class="ref" href="#r-flow">[Flow Matching]</a></p>
+<h3>生成轨迹为什么还要验证可行性</h3>
+<p>训练数据中的轨迹可能大多合理，但新环境中的障碍、动力学和当前状态会变化。生成策略可用于提出候选动作序列，再经过约束检查或反馈修正；也可与控制器结合。比较生成模型时，除了样本逼真度，还应看模式覆盖、约束违例率、推理时延和闭环成功率。对图像可用的视觉指标不能直接代替机器人指标。</p>
+<details class="exercise"><summary>自测：扩散模型为什么训练时通常不需要人工提供“每一步正确去噪轨迹”？</summary><p>因为训练样本的干净内容已知，加入的随机噪声和噪声水平也已知，可以自动构造输入与监督目标。学习目标和采样过程有关，但训练不是逐条模仿人工去噪动画。</p></details>
+<div class="chapter-end"><label><input id="done-c18" type="checkbox"/>已完成本章阅读与自测</label><a href="#c19">下一章 →</a></div></section>
+<section data-part="四 · 从任务网络到通用表示" data-title="语言、多模态与大模型：共享表示怎样走向行动" id="c19">
+<h2>19　语言、多模态与大模型：共享表示怎样走向行动</h2>
+<p>语言序列的下一个词依赖前面的上下文。将文本拆成 token 后，用因果模型预测 p(tokenₜ|token₍₁:ₜ₋₁₎)，可以从海量文本中自动构造监督。训练时用交叉熵比较预测分布与实际下一个 token；生成时按分布选择或采样 token，再把它接回上下文。这个基本闭环能解释很多大语言模型行为，但不能保证生成内容真实。</p>
+<p><b>预训练</b>建立广泛的统计表示；<b>监督微调</b>用任务/指令样本调整行为；<b>偏好优化或强化学习</b>进一步让输出符合某类反馈目标。训练阶段名字不同，仍需追问数据是什么、反馈定义是什么、参数如何更新。较长推理、搜索或工具使用是在推理阶段投入更多计算，它与训练一个更大的模型是不同的预算分配方式。</p>
+<h3>为什么多模态需要对齐</h3>
+<p>图像和文字的原始数值形态不同。CLIP 用图文对应关系学习两种表示，使匹配的图像与描述在共享空间中更接近。这种表示适合检索和某些迁移任务，但图文语义接近不等于知道精确三维坐标，也不保证能分辨细小缺陷。<a class="ref" href="#r-clip">[CLIP]</a></p>
+<p>视觉语言模型可以把图像编码成 token，再通过投影或交叉注意力接到语言系统；输入长度、图像分辨率、视觉特征细度和训练数据都会影响能力。它可能正确描述“走廊有一扇门”，仍然不能提供足够精确的门框三维位置用于穿越。把语言规划、几何估计和控制接口分清楚，才能合理使用模型。</p>
+<h3>微调为何常用 LoRA</h3>
+<div class="eq">W′=W+ΔW，ΔW=BA<br/>W∈ℝ<sup>d<sub>out</sub>×d<sub>in</sub></sup>，B∈ℝ<sup>d<sub>out</sub>×r</sup>，A∈ℝ<sup>r×d<sub>in</sub></sup></div>
+<p>冻结原始 W，只训练低秩增量 A、B，训练参数由 d<sub>out</sub>d<sub>in</sub> 缩减为 r(d<sub>out</sub>+d<sub>in</sub>)。LoRA 在适配阶段减少可训练参数和相关优化器状态，但并不意味着基础模型的权重、前向计算和所有激活都消失。低秩约束也可能限制可适配的变化。<a class="ref" href="#r-lora">[LoRA]</a></p>
+<p>RAG 先检索外部资料再让模型生成，可以补充可更新知识；它主要改变输入上下文，不必改变参数。检索错误、证据不相关和生成误读仍可能发生。科研中可以让大模型帮助读代码、归纳假设、生成检查清单，但具体数值、引文和实验结论应回到原文或实际运行结果。</p>
+<h3>VLA：从“看与说”到“看、理解任务并输出动作”</h3>
+<p>视觉—语言—动作模型把视觉观测、任务语言和机器人状态联系到动作输出。动作可能用离散 token，也可能用连续生成头；必须明确其坐标系、控制频率、动作持续时间与执行器范围。π₀.₅ 等工作探索跨任务与新环境的泛化，是理解这一方向的代表入口。其具体任务与实验范围不能直接外推到无人机动态飞行。<a class="ref" href="#r-pi">[π₀.₅]</a></p>
+<p>“通用”描述的是覆盖范围的研究目标，不等于模型能无需适配地驾驭任何传感器和机体。对你而言，可以先学会接口适配、表示评测与系统分解，再决定是否需要训练整个大模型。</p>
+<details class="exercise"><summary>自测：把一个机器人操作视频模型直接接到无人机推力接口，主要缺什么？</summary><p>缺少动作语义与动力学匹配、正确坐标和频率、传感器域适配、状态估计接口、训练覆盖以及闭环验证。视觉表征可迁移，不意味着底层控制策略可以直接迁移。</p></details>
+<div class="chapter-end"><label><input id="done-c19" type="checkbox"/>已完成本章阅读与自测</label><a href="#c20">下一章 →</a></div></section>
+<section data-part="五 · 机器人与工程研究" data-title="学习与控制：预测、模仿、强化学习和世界模型" id="c20">
+<h2>20　学习与控制：预测、模仿、强化学习和世界模型</h2>
+<p>机器人改变动作后，会改变下一次看到的数据。这种反馈让控制问题不同于在固定测试图片上分类。状态 s 描述系统，动作 a 作用于环境，转移产生下一状态；相机通常只提供部分观测 o，真实状态未必直接可见。策略 π 根据状态估计或历史观测选动作。</p>
+<div class="flow"><span>环境与真实状态</span><b>→</b><span>传感器观测</span><b>→</b><span>估计 / 表示</span><b>→</b><span>策略或规划</span><b>→</b><span>执行器</span><b>↺</b></div>
+<h3>四种把学习放进系统的方式</h3>
+<p><b>学感知：</b>输出深度、特征或位姿观测，后面接估计与控制。<b>学代价或可行性：</b>预测哪里好定位、哪里危险，交给规划器。<b>学动力学：</b>预测给定动作后的状态变化，供模型预测控制使用。<b>学策略：</b>直接把观测映射到动作或动作序列。越靠近执行器，闭环误差、延迟和分布变化越要仔细检查。</p>
+<h3>模仿学习：从专家行为学，但会遇到分布变化</h3>
+<p>行为克隆把专家的状态—动作对当监督数据。模型在专家经过的状态上可能准确，一旦小错误把机器人带到专家没覆盖的状态，就缺少合适的示范，误差可能累积。增加恢复轨迹、交互式采集或其他方法可以缓解；单纯扩大训练轮次不能弥补缺失状态。</p>
+<p>Diffusion Policy 用条件去噪生成动作序列，并结合滚动执行的方式，是把生成模型用于行为学习的代表。它的意义在于表达多个可能动作与时序结构；学习到的动作分布仍要在具体机体上评估闭环后果。<a class="ref" href="#r-diffpolicy">[Diffusion Policy 项目与演示]</a></p>
+<h3>强化学习到底增加了什么</h3>
+<p>强化学习用奖励反馈评价行为，目标是最大化累计回报，而非逐步模仿一份正确答案。奖励 r、折扣 γ、终止条件和初始状态分布共同定义任务。价值 V<sup>π</sup>(s) 估计从状态 s 按策略 π 行动的期望回报；Q<sup>π</sup>(s,a) 还指定第一步动作。</p>
+<div class="eq">J(π)=E<sub>π</sub>[Σₜ γᵗrₜ]<br/>Q<sup>π</sup>(s,a)=E[r+γE<sub>a′∼π</sub>Q<sup>π</sup>(s′,a′)]</div>
+<p>Bellman 关系把长期价值连接到一步奖励与后续价值。基于价值的方法学习“动作值不值得”；策略梯度直接调整动作分布；Actor–Critic 同时学习策略和价值辅助估计。On-policy 主要用当前策略的数据；off-policy 可以利用其他策略产生的数据，但也要处理分布与估计偏差。<a class="ref" href="#r-rl">[RL 原理课程]</a></p>
+<p>增加“特征点数量”奖励，机器人可能学会盯着纹理墙不前进；惩罚转头过大，又可能让它不愿看必要方向。奖励只是你写的代理目标，智能体会优化它而不自动理解真实目的。评测应包含任务完成、失败方式和约束违例，不能只报累计奖励。</p>
+<h3>世界模型与模型预测控制</h3>
+<p>学一个状态或潜在表示的转移模型 zₜ₊₁≈F(zₜ,aₜ)，可以在模型里试候选动作，预测未来代价，再执行第一段动作并重新观测。这与 MPC 的滚动时域思想相通。关键问题是多步误差会累积，规划器还可能主动寻找模型错误的“漏洞”。模型生成的视频自然，不等于它对每种干预动作都物理正确。</p>
+<p>V-JEPA 2 等研究探索视频表示预测与机器人控制的连接。读这类工作时，要追问预测的是像素还是潜特征，是否以动作作为条件，控制阶段用了哪些机器人数据，泛化实验跨越了哪些环境。<a class="ref" href="#r-vjepa">[V-JEPA 2]</a></p>
+<h3>回到主动视觉定位</h3>
+<p>可以用网络预测 q(x,R)，表示位置 x 与方向 R 下的定位质量，再优化轨迹 p(t) 与偏航 ψ(t)。评分最大不一定是全局最优动作：还存在转向代价、运动模糊、飞行可行性和未来观测。固定镜头下俯仰和横滚受机体运动影响，应根据动力学与外参计算相机姿态。一个学习模块应在这些约束下被使用和评测。</p>
+<details class="exercise"><summary>自测：为什么离线动作预测误差低，闭环成功率仍可能差？</summary><p>离线数据通常来自专家轨迹，模型部署后会进入不同状态；误差随时间反馈并累积。控制时延、动作平滑和模型未覆盖的扰动也会影响成功。必须用闭环试验或可信仿真检查轨迹后果。</p></details>
+<div class="chapter-end"><label><input id="done-c20" type="checkbox"/>已完成本章阅读与自测</label><a href="#c21">下一章 →</a></div></section>
+<section data-part="五 · 机器人与工程研究" data-title="可信与部署：概率、算力和失效必须一起考虑" id="c21">
+<h2>21　可信与部署：概率、算力和失效必须一起考虑</h2>
+<p>假设模型每次都给一个方向 0.9 的成功概率。在所有类似预测为 0.9 的样本中，约 90% 成功，才说明这个分数在该数据条件下具有良好校准。分类正确率高并不保证置信度准确；排序正确也不保证绝对概率可用。</p>
+<h3>数据噪声与模型未知</h3>
+<p><b>偶然不确定性</b>通常来自观测噪声或输入无法唯一确定结果；<b>认知不确定性</b>来自数据不足或模型知识有限。这是有用的概念划分，但实践中并非总能精确分离。异方差回归、模型集成、贝叶斯近似等提供不同估计手段，各有假设和成本。</p>
+<p>温度缩放等方法可以用独立验证数据校准 logits。校准器也不能在测试集上挑最优参数；分布改变后，旧校准可能失效。域外检测和拒绝决策可以帮助限制错误使用，但没有通用指标能保证识别所有未知情况。<a class="ref" href="#r-calibration">[校准研究]</a></p>
+<div class="lab" id="calLab"><h4>交互 12 · 准确排序与可靠概率是两件事</h4><p>给定三组固定的教学频率：成功率分别为 0.2、0.5、0.8。调节预测 logits 的温度，看预测概率如何靠近或偏离这些频率。这只是三组聚合示意，不是实际校准器训练。</p><div class="controls"><label>温度 T <input id="calT" max="3" min="0.3" step="0.1" type="range" value="0.5"/></label></div><div class="plot" id="calPlot"></div><output aria-live="polite" id="calOut"></output></div>
+<h3>速度报告要与系统预算对应</h3>
+<p>单次网络前向 10ms，不代表系统每 10ms 都能提供可靠动作。图像传输、预处理、地图检索、特征匹配、数据拷贝、规划和执行队列都在时间链上。报告硬件、输入尺寸、batch size、精度类型、预热方式与统计分位数。实时系统通常还关心 p95/p99 尾延迟和截止期违约，平均吞吐不足以表达。</p>
+<p>显存包含参数、梯度、优化器状态、激活和临时缓存。FP32 一个数通常 4 字节，但训练总显存远大于参数文件大小。混合精度减少部分存储与计算，仍需处理数值范围；梯度累积让多个小 batch 合成一次更新，却不完全等价于大 batch 的 BatchNorm 统计。梯度 checkpointing 用重算换显存。</p>
+<h3>压缩方法各自牺牲什么</h3>
+<p>量化减少表示位宽，需要检查精度和算子支持；剪枝删除部分连接或结构，理论参数减少不一定转化为硬件加速；蒸馏让小模型学习大模型输出；缓存避免重复计算，但要考虑地图和场景变化使缓存失效。所有优化都应在目标硬件和实际输入上重新测量。</p>
+<p>端侧部署还要规定异常输入处理：空点云、无有效深度、相机时间戳跳变、地图查询失败、网络输出 NaN。给这些情况写出明确接口行为，比在正常样例上再涨一点精度更能体现工程成熟度。研究原型可以简化，但简化内容必须显式记录。</p>
+<details class="exercise"><summary>自测：给所有 logits 除以一个正温度，会改变二分类的 0.5 阈值分类吗？</summary><p>不会改变 logit 的正负，因此在固定 0.5 阈值下分类不变；概率和交叉熵会变化。多类 softmax 在所有类别共用正温度时也不改变 argmax。这解释了校准与分类准确率可以相对独立。</p></details>
+<div class="chapter-end"><label><input id="done-c21" type="checkbox"/>已完成本章阅读与自测</label><a href="#c22">下一章 →</a></div></section>
+<section data-part="五 · 机器人与工程研究" data-title="研究方法：从读论文到能站得住的结论" id="c22">
+<h2>22　研究方法：从读论文到能站得住的结论</h2>
+<p>会搭模型之后，真正困难的问题变成：你观察到的改进来自提出的机制，还是更多数据、更大模型、更长调参、不同实现甚至测试泄漏？科研训练就是把一个看似有用的想法改写成能被证据支持、也能被证据推翻的命题。</p>
+<h3>精读一篇论文的六次落笔</h3>
+<ol><li><b>任务卡：</b>输入、输出、运行阶段、可用先验、目标场景；标出训练时与部署时的信息差。</li><li><b>瓶颈卡：</b>前人在哪个条件下失败？作者用什么证据说明该瓶颈重要？</li><li><b>方法卡：</b>画出数据流，标注张量形状、参数共享、损失和不可微接口。</li><li><b>证据卡：</b>每个核心论断对应哪张表、哪种对照？它实际测到的是什么？</li><li><b>边界卡：</b>哪些数据、算力、初始化或外部模型是必需的？失败条件是什么？</li><li><b>迁移卡：</b>换到自己的传感器和机器人，哪些前提保留，哪些必须重做实验？</li></ol>
+<p>先看摘要、图与结论形成假设，再读方法和实验核对，最后查补充材料与代码。公式没有对应变量来源就先停下来；一处维数算不通，不要靠猜一个预处理步骤填平。记录“原文明确写出”“代码证实”“自己的推断”三种证据级别，可以防止解释越讲越像事实。</p>
+<h3>如何设计有解释力的消融</h3>
+<p>假设你认为历史观测方向有助于避免不可靠视角。保持其他条件一致，比对不使用该信息与使用该信息的模型；再做方向信息打乱、只增加同等参数量但不给有效信息等诊断。单次删除模块得到的性能差异，是在当前组合条件下的边际影响；不能把多个差异直接相加当作各模块独立贡献。</p>
+<p>消融的公平性有多个维度：相同数据、相同标签、相同训练预算、相同推理预算、相同参数量和相同调参投入不一定能同时满足。应根据要回答的问题设置一主多辅的比较。例如“每步固定 100ms 谁更好”和“每个方法充分计算时谁更好”是两个不同问题，都有价值。不要把论文的特定硬件耗时当作算法恒定属性。</p>
+<h3>一个与方向相关、但尚待验证的研究练习</h3>
+<div class="note"><b>待检验假设：</b>在固定路径和相同可定位性分数下，相比逐点独立选最高分方向，带角速度约束的序列优化能减少急转和低分过渡；这不保证最终定位一定改善，必须运行相同定位后端验证。</div>
+<p>先冻结评分模型，让规划层成为唯一变量。比较固定朝向、逐点 top-1、带前一帧平滑项的贪心、全序列动态规划。控制相同地图、时间间隔、候选方向与起始朝向；记录定位成功率、方向变化、不可行转向、耗时和失败轨迹。若再联合优化路径，应单独增加实验，避免同时改动评分与路径造成归因混乱。</p>
+<p>LWL 和 ActLoc 可以作为阅读“学习几何评分如何服务视点选择”的材料：前者关注基于几何信息学习视点质量，后者进一步研究运动中的主动视点选择。这里不沿用旧对话中未经核实的维数解释、固定排名或性能数字，精确实现应以相应版本原文与代码为准。<a class="ref" href="#r-lwl">[LWL]</a> <a class="ref" href="#r-actloc">[ActLoc]</a></p>
+<h3>一份最小实验记录应该长什么样</h3>
+<pre><code>问题：增加观测方向信息，是否改善跨场景视点排序？
+唯一主改动：____
+训练 / 验证 / 测试场景与轨迹 ID：____
+标签生成器版本、误差阈值、失败处理：____
+骨干与预训练权重、参数量、训练预算：____
+硬件、种子、推理输入与端到端耗时：____
+主指标、分组结果、失败样例：____
+结论支持范围：____
+仍无法排除的解释：____
+下一次用于区分解释的实验：____</code></pre>
+<details class="exercise"><summary>自测：原文没解释一个数，但你能想出一种合理计算过程，应怎样写？</summary><p>明确写“这是可能的解释，尚未从原文或代码确认”，并列出需要检查的实现位置。不能把猜测写成作者的方法。若该细节不影响当前学习目标，可以先保留未知，而不是制造确定性。</p></details>
+<div class="chapter-end"><label><input id="done-c22" type="checkbox"/>已完成本章阅读与自测</label><a href="#c23">下一章 →</a></div></section>
+<section data-part="六 · 实践与发展" data-title="从学习到成果：六个可交付项目和一学期路线" id="c23">
+<h2>23　从学习到成果：六个可交付项目和一学期路线</h2>
+<p>下面的安排以每周约 6—10 小时为参考，需要按课程和实验进度调整。完成标准是产出可以检查的结果。若某周基础薄弱，就延长该阶段；没有必要为了按时进入前沿而跳过梯度和数据划分。</p>
+<div class="table-wrap"><table><thead><tr><th>阶段</th><th>章节</th><th>交付物</th><th>验收问题</th></tr></thead><tbody>
+<tr><td>第 1—2 周</td><td>01—04</td><td>传感器标定、单位与形状表、梯度手算</td><td>能解释每个参数的作用和误差来源吗？</td></tr>
+<tr><td>第 3—4 周</td><td>05—10</td><td>NumPy MLP、梯度检查、PyTorch 训练闭环</td><td>能在不复制模板的情况下写出训练与验证流程吗？</td></tr>
+<tr><td>第 5—6 周</td><td>11—12</td><td>小图像任务的 CNN 与简单基线对照</td><td>能算每层形状、参数量，并解释失败样例吗？</td></tr>
+<tr><td>第 7—8 周</td><td>13—15</td><td>小注意力计算、集合不变性与时序因果检查</td><td>能说明何时需要位置、何时应忽略顺序吗？</td></tr>
+<tr><td>第 9—10 周</td><td>16—17</td><td>冻结视觉表示评测、三维数据接口记录</td><td>能分清语义、几何、可定位性和渲染质量吗？</td></tr>
+<tr><td>第 11—12 周</td><td>18—20</td><td>一个生成或模仿学习小实验、闭环/离线差异记录</td><td>能说清模型学的是分布、代价、动力学还是策略吗？</td></tr>
+<tr><td>第 13—16 周</td><td>21—24</td><td>你的定位方向小研究：基线、对照、消融与失败分析</td><td>结论能被别人复算，且边界清楚吗？</td></tr>
+</tbody></table></div>
+<h3>项目 A · 从零实现一个小网络</h3>
+<p>运行两份 NumPy 脚本，先复核标定的一步更新，再检查二层网络解析梯度与数值差分，最后训练 XOR。改动隐藏宽度、学习率、初始化与标签，记录哪类改变导致表达不足、优化困难或不可学。交付一页数据流图、梯度检查误差和四个样本的预测。合成数据可完全已知，适合建立对工具的信任。</p>
+<h3>项目 B · 图像网络的第一个可靠实验</h3>
+<p>选一个许可证和划分清楚的小图像数据集；若用自己的巡检图片，按采集序列或场景分组。比较线性模型、两层 MLP 和小 CNN，在相同训练验证划分下选择超参数。保存混淆矩阵、十个典型错误和端到端时间。不要只交一个 accuracy：解释错例是否来自遮挡、相似背景、错误标签或不足分辨率。</p>
+<h3>项目 C · 冻结预训练骨干是否已经足够</h3>
+<p>选官方发布、许可适用的视觉骨干，固定权重，仅训练小头；再与有限微调比较。记录是否存在目标域数据参与预训练的不确定性，分别评价域内与域外表现。目标不是追逐最好榜单，而是判断你自己的数据瓶颈和表示需求。</p>
+<h3>项目 D · 学一个定位质量评分器</h3>
+<p>先定义标签：例如某定位后端的平移与旋转误差都低于给定阈值，完全失败计入负例。输入从少量可解释几何量开始，比如有效点数、像片占据格比例、深度统计、与历史观测的方向差。比较常量/规则分数、逻辑回归、小 MLP；再考虑点集网络。所有归一化和阈值选择仅用训练/验证资料。交付分场景排序、校准与定位结果，明确标签生成成本。</p>
+<h3>项目 E · 分数怎样真正改善飞行</h3>
+<p>冻结项目 D 的评分，按 22 章做固定路径方向优化。先用离散动态规划建立可解释的参考，再考虑连续轨迹与动力学耦合。要记录采样间隔与最大角速度之间的关系：相邻允许转角应与 Δt 相乘，不能把角速度直接当角度。对曲线插值后的连续运动也应检查，离散节点可行不保证节点之间可行。</p>
+<h3>项目 F · 形成一份可审阅的小论文式报告</h3>
+<p>用“问题—假设—方法—协议—结果—失败与局限”六段写报告。主张范围不要超过实验：如果只在三个静态仿真场景验证，就写清楚；如果没有真实闭环执行，就不要称为实飞证明。将最重要的失败案例放进正文，而不是只挑漂亮图。这样的报告比堆砌模型名更能展示研究能力。</p>
+<h3>遇到问题时怎样向导师或 AI 提问</h3>
+<pre><code>我想完成的任务：____
+这个模块位于训练 / 推理 / 估计 / 规划的哪一步：____
+输入的形状、单位和来源：____
+预期输出与当前实际输出：____
+我已验证的最小例子：____
+我推测的两个原因及各自证据：____
+希望帮助区分的问题：____</code></pre>
+<p>这份模板强迫你把未知定位到具体环节，也让别人能提供有效帮助。你不需要先懂所有名词才开始研究，但应逐步能把“我不懂”缩小为一个可以检验的问题。</p>
+<div class="chapter-end"><label><input id="done-c23" type="checkbox"/>已完成本章阅读与自测</label><a href="#c24">下一章 →</a></div></section>
+<section data-part="六 · 实践与发展" data-title="前沿发展地图：用问题组织新论文" id="c24">
+<h2>24　前沿发展地图：用问题组织新论文</h2>
+<p>前沿发展不只有模型越来越大。一条路线改善通用表示，一条路线把学习接入几何和物理，一条路线学习生成和决策，还有一条路线压缩推理成本并改善可靠性。阅读新论文时先把它放到这些问题中，才不会被缩写牵着走。</p>
+<div class="table-wrap"><table><thead><tr><th>研究问题</th><th>代表入口</th><th>值得学习的变化</th><th>你该检查的边界</th></tr></thead><tbody>
+<tr><td>少人工标签，获得可迁移视觉表示</td><td>SimCLR、MAE、DINOv3（2025）</td><td>从单任务标签转向数据自身的关系与大规模预训练</td><td>增强是否保留几何？小目标与局部匹配是否受益？</td></tr>
+<tr><td>多视图几何怎样减少逐场景求解成本</td><td>VGGT（2025）、VGGT-Ω 官方更新（2026）</td><td>跨场景学习与几何前馈系统持续发展</td><td>尺度、输入数量、显存、动态场景与后优化</td></tr>
+<tr><td>让观测位置与方向服务定位</td><td>LWL（2024）、ActLoc（2025）</td><td>从描述环境走向评价观测与主动决策</td><td>先验地图、标签后端、运动约束与推理预算</td></tr>
+<tr><td>表达多种合理动作</td><td>Diffusion Policy、flow matching 路线</td><td>从单值回归走向条件动作分布</td><td>采样延迟、多步误差、约束满足与闭环效果</td></tr>
+<tr><td>从视频学可预测世界</td><td>V-JEPA 2（2025）</td><td>在表示空间预测，并探索与行动连接</td><td>动作干预、对象运动与真正物理泛化</td></tr>
+<tr><td>共享视觉、语言与动作能力</td><td>CLIP、VLA、π₀.₅（2025）</td><td>用多源数据连接语义与行为</td><td>机体差异、精确几何、频率与数据覆盖</td></tr>
+</tbody></table></div>
+<p>上述入口分别对应前文原始资料；2026 的 VGGT-Ω 仅作为官方后续工作入口列出，不在这里未经复现地宣称对你任务优于其他方法。<a class="ref" href="#r-omega">[VGGT-Ω 官方项目]</a> 前沿章节的作用是教你问出正确问题，而非给出一个永不过时的最佳模型名单。</p>
+<h3>工科视野还应延伸到科学机器学习</h3>
+<p>有些问题既有数据又有物理方程。可以在损失中加入微分方程残差、边界条件或守恒关系，形成物理约束学习；也可以学习从输入场到输出场的算子，帮助重复求解参数化问题。Fourier Neural Operator 是算子学习的代表入口。它学习的是函数之间的映射，不只是一个固定维向量的普通回归。<a class="ref" href="#r-fno">[FNO]</a></p>
+<p>“加入物理损失”并不等于精确满足物理：配点覆盖、项间权重、数值误差与优化都影响结果。学习代理模型应与高保真求解器对照，检查边界、外推、守恒误差和实际加速，而不是只看训练残差。对无人机，残差动力学学习可以补充理想模型未覆盖的效应，但不应无依据地替代所有已知结构。</p>
+<h3>前沿论文的四层阅读深度</h3>
+<p><b>认识层：</b>能用一段话说明问题与输入输出。<b>机制层：</b>能画结构、算形状、推关键损失。<b>复现层：</b>能跑通、重算指标、找到失败边界。<b>研究层：</b>能提出可反驳假设并设计区分性实验。不是每篇论文都值得四层全做；对与你研究主线紧密相关的少数工作深入，对周边方向保持认识和机制层即可。</p>
+<details class="exercise"><summary>自测：读到一个“世界模型”或“基础模型”，首先应该问哪三件事？</summary><p>它具体预测什么、用什么数据训练、在什么评测协议下被证明有效。随后再问是否能接受动作条件、是否需要目标域数据、成本是否适合自己的系统，以及哪些失败没有被展示。</p></details>
+<div class="chapter-end"><label><input id="done-c24" type="checkbox"/>已完成本章阅读与自测</label><a href="#c25">下一章 →</a></div></section>
+<section data-part="附录" data-title="术语、视频、原始资料与自检" id="c25">
+<h2>25　术语、视频、原始资料与自检</h2>
+<p>术语索引用于回查，完整的“为什么”请回到对应章节。点击词条旁的章节链接可以返回它首次被系统解释的位置。英文缩写是阅读论文的接口，不需要把背缩写当作学习进度。</p>
+<div class="table-wrap"><table class="glossary"><thead><tr><th>术语</th><th>在本讲义里的含义</th><th>回读</th></tr></thead><tbody>
+<tr><td>Model / Parameter / Hyperparameter</td><td>计算映射 / 训练调整的数 / 实验选择的规则</td><td><a href="#c01">01</a></td></tr>
+<tr><td>Inductive bias · 归纳偏置</td><td>结构、目标或规则预先偏好的解</td><td><a href="#c01">01</a></td></tr>
+<tr><td>Training / Inference</td><td>更新参数 / 固定参数计算输出</td><td><a href="#c01">01</a></td></tr>
+<tr><td>Tensor / Shape / Axis</td><td>多维数组 / 各维长度 / 每个维度的语义</td><td><a href="#c02">02</a></td></tr>
+<tr><td>Broadcasting · 广播</td><td>按兼容规则隐式扩展维度</td><td><a href="#c02">02</a></td></tr>
+<tr><td>Dot product / Norm / Rank</td><td>向量内积 / 大小度量 / 线性独立维度数量</td><td><a href="#c02">02</a></td></tr>
+<tr><td>Feature / Representation / Embedding</td><td>任务使用的信息表达；embedding 常指向量化表示</td><td><a href="#c05">05</a> · <a href="#c14">14</a></td></tr>
+<tr><td>Likelihood / Expectation / Variance</td><td>参数对观测的解释程度 / 概率加权平均 / 波动尺度</td><td><a href="#c03">03</a></td></tr>
+<tr><td>Distribution shift / OOD</td><td>数据分布变化 / 超出所定义训练或部署分布</td><td><a href="#c09">09</a></td></tr>
+<tr><td>Loss / Metric / Objective</td><td>样本误差量 / 评价指标 / 优化所用总体目标</td><td><a href="#c06">06</a></td></tr>
+<tr><td>Gradient / Jacobian / Hessian</td><td>标量函数的一阶偏导向量 / 向量函数偏导矩阵 / 二阶偏导矩阵</td><td><a href="#c04">04</a> · <a href="#c07">07</a></td></tr>
+<tr><td>Learning rate / Optimizer</td><td>更新尺度参数 / 利用梯度更新参数的算法</td><td><a href="#c08">08</a></td></tr>
+<tr><td>Backpropagation / Autograd</td><td>沿图反传梯度 / 框架的自动微分机制</td><td><a href="#c07">07</a></td></tr>
+<tr><td>Finite difference</td><td>通过小扰动近似导数，用于检查梯度</td><td><a href="#c07">07</a></td></tr>
+<tr><td>MLP / Activation</td><td>多层全连接网络 / 层间非线性变换</td><td><a href="#c05">05</a></td></tr>
+<tr><td>Logit / Sigmoid / Softmax</td><td>未归一化分数 / 二元概率映射 / 互斥候选的归一化映射</td><td><a href="#c06">06</a></td></tr>
+<tr><td>BCE / Cross entropy</td><td>二元交叉熵 / 比较标签与预测分布的损失</td><td><a href="#c06">06</a></td></tr>
+<tr><td>Batch / Step / Epoch</td><td>一次处理的数据组 / 一次更新 / 一轮数据遍历</td><td><a href="#c08">08</a></td></tr>
+<tr><td>Momentum / Adam / AdamW</td><td>平滑梯度 / 自适应更新 / 解耦权重衰减的 Adam 路线</td><td><a href="#c08">08</a></td></tr>
+<tr><td>Dropout / Weight decay</td><td>训练时随机屏蔽激活 / 抑制权重幅度</td><td><a href="#c08">08</a></td></tr>
+<tr><td>BN / LN</td><td>Batch Normalization / Layer Normalization</td><td><a href="#c08">08</a></td></tr>
+<tr><td>Checkpoint / Early stopping</td><td>保存的训练状态 / 依据验证表现选择停止或最佳模型</td><td><a href="#c10">10</a></td></tr>
+<tr><td>Overfitting / Underfitting</td><td>训练拟合不能泛化 / 对目标规律拟合不足</td><td><a href="#c09">09</a></td></tr>
+<tr><td>Leakage / Split</td><td>不允许的信息进入建模选择 / 数据划分</td><td><a href="#c09">09</a></td></tr>
+<tr><td>Precision / Recall / F1</td><td>预测正例的可信比例 / 正例找回比例 / 两者调和平均</td><td><a href="#c09">09</a></td></tr>
+<tr><td>CNN / Kernel / Channel</td><td>卷积网络 / 共享局部权重 / 表示维度之一</td><td><a href="#c11">11</a></td></tr>
+<tr><td>Stride / Padding / Dilation</td><td>窗口步长 / 边缘填充 / 核元素间隔</td><td><a href="#c11">11</a></td></tr>
+<tr><td>Receptive field</td><td>一个输出理论上可以依赖的输入区域</td><td><a href="#c11">11</a></td></tr>
+<tr><td>Residual / Skip connection</td><td>学习相对输入的修正 / 跨层信息路径</td><td><a href="#c12">12</a></td></tr>
+<tr><td>Backbone / Neck / Head</td><td>骨干特征提取 / 特征融合 / 面向具体任务的输出部分</td><td><a href="#c12">12</a></td></tr>
+<tr><td>Encoder / Decoder</td><td>编码成表示 / 从表示恢复或产生任务输出</td><td><a href="#c12">12</a></td></tr>
+<tr><td>RNN / LSTM / GRU / BPTT</td><td>循环模型 / 两类门控结构 / 沿时间展开反向传播</td><td><a href="#c13">13</a></td></tr>
+<tr><td>Token / Q / K / V</td><td>参与计算的单元 / 查询表示 / 键表示 / 聚合内容</td><td><a href="#c14">14</a></td></tr>
+<tr><td>Self-attention / Cross-attention</td><td>同一集合内部 / 两个集合之间的信息聚合</td><td><a href="#c14">14</a></td></tr>
+<tr><td>Mask / Positional encoding</td><td>排除不允许访问的元素 / 提供空间或序列位置</td><td><a href="#c14">14</a></td></tr>
+<tr><td>Equivariance / Invariance</td><td>变换后输出相应变化 / 变换后输出不变</td><td><a href="#c15">15</a></td></tr>
+<tr><td>Pooling / Message passing</td><td>汇聚元素 / 沿图关系传递与更新表示</td><td><a href="#c15">15</a></td></tr>
+<tr><td>SSL / Contrastive / MAE</td><td>自监督 / 利用正负关系塑造表示 / 掩码自编码器</td><td><a href="#c16">16</a></td></tr>
+<tr><td>Collapse / Distillation</td><td>不同输入丧失区分表示 / 学生学习教师输出或表示</td><td><a href="#c16">16</a></td></tr>
+<tr><td>Linear probe / Fine-tuning</td><td>冻结表示只训练线性头 / 微调已有参数</td><td><a href="#c16">16</a></td></tr>
+<tr><td>SfM / PnP / RANSAC / BA</td><td>多视图恢复结构与运动 / 已知三维点求相机姿态 / 鲁棒采样估计 / 联合重投影优化</td><td><a href="#c12">12</a> · <a href="#c17">17</a></td></tr>
+<tr><td>NeRF / 3DGS</td><td>神经辐射场 / 三维高斯场景表示与渲染路线</td><td><a href="#c17">17</a></td></tr>
+<tr><td>Latent / VAE / GAN</td><td>潜变量 / 变分自编码器 / 生成对抗网络</td><td><a href="#c18">18</a></td></tr>
+<tr><td>Diffusion / Flow matching</td><td>通过加噪与去噪建模 / 学习概率路径向量场</td><td><a href="#c18">18</a></td></tr>
+<tr><td>Autoregressive / VLM / VLA</td><td>按历史逐步生成 / 视觉语言模型 / 视觉语言动作模型</td><td><a href="#c19">19</a></td></tr>
+<tr><td>LoRA / RAG</td><td>低秩参数适配 / 检索增强生成</td><td><a href="#c19">19</a></td></tr>
+<tr><td>Policy / Reward / Value</td><td>动作选择规则 / 单步反馈 / 未来累计回报估计</td><td><a href="#c20">20</a></td></tr>
+<tr><td>Imitation / RL / MPC</td><td>模仿示范 / 按奖励学习行为 / 滚动预测并执行控制</td><td><a href="#c20">20</a></td></tr>
+<tr><td>World model / Sim-to-real</td><td>预测环境演化的模型 / 仿真到真实系统的迁移</td><td><a href="#c20">20</a></td></tr>
+<tr><td>Calibration / Uncertainty</td><td>概率与实际频率的符合程度 / 对结果或模型知识的不确定</td><td><a href="#c21">21</a></td></tr>
+<tr><td>Quantization / Mixed precision</td><td>减少数值表示位宽 / 不同运算使用不同精度</td><td><a href="#c21">21</a></td></tr>
+<tr><td>Latency / Throughput</td><td>单次响应时间 / 单位时间完成量</td><td><a href="#c21">21</a></td></tr>
+<tr><td>Ablation / Baseline / Oracle</td><td>受控改变模块 / 比较基线 / 使用理想或额外信息的参考</td><td><a href="#c22">22</a></td></tr>
+</tbody></table></div>
+<h3>按“看完要回答什么”选择视频</h3>
+<p>正文和 12 个交互实验可离线使用。下面是原作者或课程官方的视频入口，需要联网；没有把第三方视频复制进文件。即使暂时不能访问视频，也不影响正文中的核心推导。</p>
+<div class="resource-grid">
+<a class="resource" href="https://www.3blue1brown.com/lessons/gradient-descent/" rel="noopener noreferrer" target="_blank"><span>04—08 章后看 · 3Blue1Brown</span><b>Gradient descent, how neural networks learn</b><p>看完画出“参数空间里的一点”怎样对应一个完整网络，并区分梯度与更新。</p></a>
+<a class="resource" href="https://www.3blue1brown.com/lessons/backpropagation/" rel="noopener noreferrer" target="_blank"><span>07 章后看 · 3Blue1Brown</span><b>Backpropagation, intuitively</b><p>看完解释一个共享权重收到多条路径反馈时为什么要把梯度相加。</p></a>
+<a class="resource" href="https://www.youtube.com/watch?v=2fq9wYslV0A" rel="noopener noreferrer" target="_blank"><span>视觉全景 · Stanford Online</span><b>CS231n 2025 · Lecture 1</b><p>用它补充视觉任务版图；按自己的问题选择后续课，不必从头照搬整套课程顺序。</p></a>
+<a class="resource" href="https://www.matthewtancik.com/nerf" rel="noopener noreferrer" target="_blank"><span>17 章后看 · 原作者项目</span><b>NeRF 的新视角合成演示</b><p>观察输入图像、可渲染视角与已知几何之间的差别；思考哪里可能出现歧义。</p></a>
+<a class="resource" href="https://diffusion-policy.cs.columbia.edu/" rel="noopener noreferrer" target="_blank"><span>18—20 章后看 · 原作者项目</span><b>Diffusion Policy 的动作与扰动实验</b><p>关注动作序列如何执行、怎样响应扰动，以及视频没有提供哪些统计证据。</p></a>
+<a class="resource" href="https://www.youtube.com/watch?v=fdY7dt3ijgY" rel="noopener noreferrer" target="_blank"><span>20 章扩展 · 官方课程</span><b>Spinning Up in Deep RL Workshop</b><p>从介绍部分理解状态、策略、价值和奖励；之后再结合具体算法代码。</p></a>
+</div>
+<h3>原始资料与后续精读入口</h3>
+<p>下面链接用于支持对应章节中对方法来源和机制的简要介绍。教学数值、交互演示、课程组织与练习由本讲义构造；它们不冒充论文实验。对于具体 API、论文版本和许可，继续实施时以链接中的当前说明为准。</p>
+<div id="references"><div class="reference" id="r-pytorch"><b><a href="https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html" rel="noopener noreferrer" target="_blank">PyTorch 官方教程：Optimizing Model Parameters</a></b>训练循环、梯度清空、反向传播与参数更新。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-pytorch-loss"><b><a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.BCEWithLogitsLoss.html" rel="noopener noreferrer" target="_blank">PyTorch 官方接口：BCEWithLogitsLoss / CrossEntropyLoss</a></b>二元损失的稳定实现、logits 输入和多类标签约定。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-pytorch-ce"><b><a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html" rel="noopener noreferrer" target="_blank">PyTorch 官方接口：CrossEntropyLoss</a></b>核对多类分类的形状与目标类型。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-adam"><b><a href="https://arxiv.org/abs/1412.6980" rel="noopener noreferrer" target="_blank">Kingma &amp; Ba · Adam: A Method for Stochastic Optimization</a></b>从动量与逐参数缩放理解更新规则。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-adamw"><b><a href="https://arxiv.org/abs/1711.05101" rel="noopener noreferrer" target="_blank">Loshchilov &amp; Hutter · Decoupled Weight Decay Regularization</a></b>理解 L2 正则与自适应优化中解耦衰减的区别。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-resnet"><b><a href="https://arxiv.org/abs/1512.03385" rel="noopener noreferrer" target="_blank">He et al. · Deep Residual Learning for Image Recognition</a></b>残差映射为什么有助于优化深层网络。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-unet"><b><a href="https://arxiv.org/abs/1505.04597" rel="noopener noreferrer" target="_blank">Ronneberger et al. · U-Net</a></b>下采样、上采样与跳跃连接如何服务密集预测。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-attention"><b><a href="https://arxiv.org/abs/1706.03762" rel="noopener noreferrer" target="_blank">Vaswani et al. · Attention Is All You Need</a></b>原始 Transformer 的动机、缩放点积注意力与结构。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-vit"><b><a href="https://arxiv.org/abs/2010.11929" rel="noopener noreferrer" target="_blank">Dosovitskiy et al. · An Image is Worth 16x16 Words</a></b>把图像 patch 组织为 Transformer token。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-pointnet"><b><a href="https://arxiv.org/abs/1612.00593" rel="noopener noreferrer" target="_blank">Qi et al. · PointNet</a></b>共享逐点变换与对称集合聚合。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-simclr"><b><a href="https://arxiv.org/abs/2002.05709" rel="noopener noreferrer" target="_blank">Chen et al. · A Simple Framework for Contrastive Learning of Visual Representations</a></b>正负关系、增强与投影头。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-mae"><b><a href="https://arxiv.org/abs/2111.06377" rel="noopener noreferrer" target="_blank">He et al. · Masked Autoencoders Are Scalable Vision Learners</a></b>从掩码恢复理解表示学习。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-dino"><b><a href="https://ai.meta.com/research/publications/dinov3/" rel="noopener noreferrer" target="_blank">Meta AI · DINOv3 官方研究页</a></b>2025 年的视觉自监督表示代表；检查任务迁移而非只看规模。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-superpoint"><b><a href="https://arxiv.org/abs/1712.07629" rel="noopener noreferrer" target="_blank">DeTone et al. · SuperPoint</a></b>兴趣点检测与描述子联合学习。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-lightglue"><b><a href="https://arxiv.org/abs/2306.13643" rel="noopener noreferrer" target="_blank">Lindenberger et al. · LightGlue</a></b>局部特征匹配的学习式关系推理。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-nerf"><b><a href="https://www.matthewtancik.com/nerf" rel="noopener noreferrer" target="_blank">Mildenhall et al. · NeRF 原作者项目</a></b>多视图监督、连续辐射场与体渲染；含演示。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-3dgs"><b><a href="https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/" rel="noopener noreferrer" target="_blank">Kerbl et al. · 3D Gaussian Splatting 原作者项目</a></b>显式可优化基元与高效渲染。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-vggt"><b><a href="https://vgg-t.github.io/" rel="noopener noreferrer" target="_blank">Wang et al. · VGGT 原作者项目</a></b>2025 年的前馈三维视觉模型。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-omega"><b><a href="https://vggt-omega.github.io/" rel="noopener noreferrer" target="_blank">VGGT-Ω 官方项目</a></b>2026 年后续工作入口；本讲义未复现其性能。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-vae"><b><a href="https://arxiv.org/abs/1312.6114" rel="noopener noreferrer" target="_blank">Kingma &amp; Welling · Auto-Encoding Variational Bayes</a></b>潜变量、变分目标与重参数化。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-gan"><b><a href="https://arxiv.org/abs/1406.2661" rel="noopener noreferrer" target="_blank">Goodfellow et al. · Generative Adversarial Networks</a></b>通过生成器与判别器的对抗反馈学习。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-ddpm"><b><a href="https://arxiv.org/abs/2006.11239" rel="noopener noreferrer" target="_blank">Ho et al. · Denoising Diffusion Probabilistic Models</a></b>噪声构造、去噪目标与生成采样。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-flow"><b><a href="https://arxiv.org/abs/2210.02747" rel="noopener noreferrer" target="_blank">Lipman et al. · Flow Matching for Generative Modeling</a></b>概率路径与向量场回归。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-clip"><b><a href="https://arxiv.org/abs/2103.00020" rel="noopener noreferrer" target="_blank">Radford et al. · Learning Transferable Visual Models From Natural Language Supervision</a></b>图文对齐与可迁移表示。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-lora"><b><a href="https://arxiv.org/abs/2106.09685" rel="noopener noreferrer" target="_blank">Hu et al. · LoRA</a></b>冻结权重与低秩增量适配。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-pi"><b><a href="https://www.pi.website/blog/pi05" rel="noopener noreferrer" target="_blank">Physical Intelligence · π₀.₅: a VLA with Open-World Generalization</a></b>2025 年视觉—语言—动作泛化研究的官方介绍。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-diffpolicy"><b><a href="https://diffusion-policy.cs.columbia.edu/" rel="noopener noreferrer" target="_blank">Chi et al. · Diffusion Policy 原作者项目</a></b>用动作扩散表达策略，包含机器人演示。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-rl"><b><a href="https://spinningup.openai.com/en/latest/spinningup/rl_intro.html" rel="noopener noreferrer" target="_blank">Spinning Up · Part 1: Key Concepts in RL</a></b>状态、策略、回报、价值与 Bellman 关系的教学入口。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-vjepa"><b><a href="https://ai.meta.com/research/vjepa/" rel="noopener noreferrer" target="_blank">Meta AI · V-JEPA 2 官方项目</a></b>视频表示预测与行动的研究入口。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-calibration"><b><a href="https://arxiv.org/abs/1706.04599" rel="noopener noreferrer" target="_blank">Guo et al. · On Calibration of Modern Neural Networks</a></b>概率校准与温度缩放。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-lwl"><b><a href="https://arxiv.org/abs/2407.15593" rel="noopener noreferrer" target="_blank">Learning Where to Look · ECCV 2024</a></b>几何信息驱动的主动定位视点选择。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-actloc"><b><a href="https://arxiv.org/abs/2508.20981" rel="noopener noreferrer" target="_blank">ActLoc · CoRL 2025</a></b>运动中主动视点选择；精确接口和协议应读原文及官方代码。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-actloc-code"><b><a href="https://github.com/cvg/ActLoc" rel="noopener noreferrer" target="_blank">cvg/ActLoc · 官方代码</a></b>连接论文描述与可运行实现，核对数据、权重与配置。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-fno"><b><a href="https://arxiv.org/abs/2010.08895" rel="noopener noreferrer" target="_blank">Li et al. · Fourier Neural Operator for Parametric Partial Differential Equations</a></b>函数空间映射与科学机器学习。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div><div class="reference" id="r-cs231n"><b><a href="https://cs231n.stanford.edu/" rel="noopener noreferrer" target="_blank">Stanford CS231n · 官方课程与讲义</a></b>按需求补充视觉网络、训练与任务资料。<small>原始论文 / 作者或机构官方资料 · 链接核验：2026-12-04</small></div></div>
+<h3>本地实验状态</h3>
+<div id="verification"><div class="note"><b>已执行的检查：</b>NumPy 标定示例的一步损失从 2.333333 降到 0.470370；二层小网络梯度检查的最大绝对差为 6.75×10⁻¹¹；NumPy MLP 在完整四点 XOR 真值表上正确分类 4/4。这里的 4/4 是拟合验证，不是泛化结论。<br/><b>PyTorch 示例：</b>提供完整训练/验证/测试与保存流程，已进行 Python 语法检查；当前环境没有 PyTorch，未执行该脚本，不报告它的训练结果。正文交互不依赖 Python 或联网。</div><p>若已有 NumPy，下载前两份脚本后在终端运行 <code>python3 文件名.py</code> 即可。第三份请先按 <a href="https://pytorch.org/get-started/locally/" rel="noopener noreferrer" target="_blank">PyTorch 官方安装选择器</a> 配置适合自己硬件的环境。建议独立环境，不改已有研究项目依赖。</p><details class="exercise"><summary>查看完整源码：calibration_and_gradcheck.py</summary><pre><code>"""CPU/NumPy: linear calibration + analytic gradient verification.
+Run: python3 calibration_and_gradcheck.py
+Synthetic teaching data; no research-performance claim.
+"""
+import json
+import numpy as np
+
+x = np.array([1., 2., 3.])
+y = 2 * x
+w, b, lr = 1., 0., .1
+err = w * x + b - y
+loss_before = float(np.mean(err ** 2) / 2)
+gw, gb = np.mean(err * x), np.mean(err)
+w, b = w - lr * gw, b - lr * gb
+loss_after = float(np.mean((w * x + b - y) ** 2) / 2)
+assert loss_after &lt; loss_before
+
+# theta = [w1, b1, w2, b2]; x=2; y=1; no ReLU kink nearby.
+def forward_and_grad(theta):
+    w1, b1, w2, b2 = theta
+    a = w1 * 2 + b1
+    h = max(a, 0.)
+    z = w2 * h + b2
+    loss = np.logaddexp(0., z) - z
+    p = 1 / (1 + np.exp(-z))
+    gz = p - 1
+    ga = gz * w2 * float(a &gt; 0)
+    grad = np.array([ga * 2, ga, gz * h, gz])
+    return float(loss), grad
+
+theta = np.array([.5, 0., -1., 0.])
+loss, analytical = forward_and_grad(theta)
+eps = 1e-6
+numerical = np.zeros_like(theta)
+for j in range(theta.size):
+    delta = np.zeros_like(theta)
+    delta[j] = eps
+    numerical[j] = (forward_and_grad(theta + delta)[0] -
+                    forward_and_grad(theta - delta)[0]) / (2 * eps)
+max_error = float(np.max(np.abs(analytical - numerical)))
+assert max_error &lt; 1e-7, (analytical, numerical)
+new_loss, _ = forward_and_grad(theta - .1 * analytical)
+assert new_loss &lt; loss
+print(json.dumps({
+    "linear": {"loss_before": loss_before, "w_after": w,
+               "b_after": b, "loss_after": loss_after},
+    "backprop": {"loss_before": loss, "gradient": analytical.tolist(),
+                 "numerical_gradient": numerical.tolist(),
+                 "max_abs_error": max_error, "loss_after": new_loss}
+}, indent=2))
+</code></pre><button data-code="calibration_and_gradcheck.py">下载此脚本</button></details><details class="exercise"><summary>查看完整源码：numpy_mlp_xor.py</summary><pre><code>"""A complete 2-&gt;8-&gt;1 MLP, learned using full-batch gradient descent.
+Run: python3 numpy_mlp_xor.py
+This fits the full 4-point XOR truth table; it is NOT a generalization test.
+"""
+import json
+import numpy as np
+
+rng = np.random.default_rng(17)
+X = np.array([[0., 0.], [0., 1.], [1., 0.], [1., 1.]])
+y = np.array([[0.], [1.], [1.], [0.]])
+W1 = rng.normal(0, .7, (2, 8))
+b1 = np.zeros((1, 8))
+W2 = rng.normal(0, .7, (8, 1))
+b2 = np.zeros((1, 1))
+lr = .15
+history = []
+for step in range(4000):
+    H = np.tanh(X @ W1 + b1)
+    z = H @ W2 + b2
+    loss = np.mean(np.logaddexp(0., z) - y * z)
+    p = 1 / (1 + np.exp(-z))
+    dz = (p - y) / len(X)
+    # All gradients use the same forward pass and the old weights.
+    gW2, gb2 = H.T @ dz, dz.sum(axis=0, keepdims=True)
+    da = (dz @ W2.T) * (1 - H ** 2)
+    gW1, gb1 = X.T @ da, da.sum(axis=0, keepdims=True)
+    W1 -= lr * gW1
+    b1 -= lr * gb1
+    W2 -= lr * gW2
+    b2 -= lr * gb2
+    if step % 500 == 0:
+        history.append({"step": step, "loss_before_update": float(loss)})
+p = 1 / (1 + np.exp(-(np.tanh(X @ W1 + b1) @ W2 + b2)))
+acc = float(np.mean((p &gt;= .5) == y))
+assert acc == 1.0
+print(json.dumps({"seed": 17, "truth_table_accuracy": acc,
+                  "probabilities": p.ravel().tolist(), "history": history}, indent=2))
+</code></pre><button data-code="numpy_mlp_xor.py">下载此脚本</button></details><details class="exercise"><summary>查看完整源码：torch_training_demo.py</summary><pre><code>"""Complete CPU PyTorch teaching pipeline; no external dataset download.
+Dependency: PyTorch (choose the install command from https://pytorch.org/get-started/locally/).
+Run: python3 torch_training_demo.py --out ./torch_demo_output
+Synthetic independent samples demonstrate train/validation/test separation.
+For real video/robotics data, replace the split with appropriate scene/sequence groups.
+"""
+import argparse
+import copy
+import json
+from pathlib import Path
+import torch
+from torch import nn
+from torch.utils.data import DataLoader, TensorDataset
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--out', type=Path, default=Path('torch_demo_output'))
+    args = parser.parse_args()
+    torch.manual_seed(23)
+    torch.set_num_threads(1)
+    # Deterministic labels for a nonlinear task; all samples from same distribution.
+    raw = torch.rand(1000, 3) * 4 - 2
+    labels = (raw[:, 0] * raw[:, 1] + .25 * raw[:, 2] &gt; 0).float()
+    ids = torch.randperm(len(raw))
+    train_id, val_id, test_id = ids[:700], ids[700:850], ids[850:]
+    mean = raw[train_id].mean(0)
+    std = raw[train_id].std(0, unbiased=False).clamp_min(1e-6)
+    features = (raw - mean) / std  # use training statistics for every partition
+    assert not set(train_id.tolist()) &amp; set(test_id.tolist())
+    loader = DataLoader(TensorDataset(features[train_id], labels[train_id]),
+                        batch_size=64, shuffle=True,
+                        generator=torch.Generator().manual_seed(24))
+    model = nn.Sequential(nn.Linear(3, 32), nn.ReLU(),
+                          nn.Linear(32, 32), nn.ReLU(), nn.Linear(32, 1))
+    criterion = nn.BCEWithLogitsLoss()
+    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
+    best_loss = float('inf')
+    best_state, best_epoch = None, None
+    history = []
+    for epoch in range(100):
+        model.train()
+        total_loss = 0.
+        for x, y in loader:
+            optimizer.zero_grad(set_to_none=True)
+            logits = model(x).squeeze(-1)
+            assert logits.shape == y.shape
+            loss = criterion(logits, y)
+            loss.backward()
+            optimizer.step()
+            total_loss += loss.item() * len(x)
+        model.eval()
+        with torch.no_grad():
+            val_logits = model(features[val_id]).squeeze(-1)
+            val_loss = criterion(val_logits, labels[val_id]).item()
+        history.append({'epoch': epoch + 1, 'train_bce': total_loss / len(train_id),
+                        'validation_bce': val_loss})
+        if val_loss &lt; best_loss:
+            best_loss = val_loss
+            best_epoch = epoch + 1
+            best_state = copy.deepcopy(model.state_dict())
+    assert best_state is not None
+    model.load_state_dict(best_state)  # selected using validation, never test
+    model.eval()
+    with torch.no_grad():
+        test_logits = model(features[test_id]).squeeze(-1)
+        test_bce = criterion(test_logits, labels[test_id]).item()
+        test_acc = ((test_logits &gt;= 0).float() == labels[test_id]).float().mean().item()
+    args.out.mkdir(parents=True, exist_ok=True)
+    torch.save({'model': model.state_dict(), 'mean': mean, 'std': std,
+                'train_indices': train_id, 'validation_indices': val_id,
+                'test_indices': test_id}, args.out / 'checkpoint.pt')
+    report = {'seed': 23, 'torch_version': str(torch.__version__),
+              'device': 'cpu', 'split_sizes': [700, 150, 150],
+              'architecture': [3, 32, 32, 1], 'best_epoch': best_epoch,
+              'test_bce': test_bce, 'test_accuracy': test_acc, 'history': history}
+    (args.out / 'report.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
+    print(json.dumps({k: v for k, v in report.items() if k != 'history'}, indent=2))
+
+
+if __name__ == '__main__':
+    main()
+</code></pre><button data-code="torch_training_demo.py">下载此脚本</button></details></div>
+<h3>给未来自己的三段笔记</h3>
+<p>下方笔记保存在当前浏览器本地；不同浏览器、文件副本或清理浏览器数据后可能不共享。重要内容请用“导出笔记”另存文本。</p>
+<label class="note-label" for="learningNotes">我已经能解释什么；还卡在哪一步；下一次要检验什么</label>
+<textarea id="learningNotes" placeholder="例如：我能手算 BCE 对 logit 的梯度，但还不能解释两个相机集合交叉注意力的输出怎样进入定位后端。下一步先画出输入输出表。" rows="7"></textarea>
+<div class="controls"><button id="saveNotes">保存到本地</button><button id="exportNotes">导出笔记</button><output aria-live="polite" id="notesStatus"></output></div>
+<div class="chapter-end"><label><input id="done-c25" type="checkbox"/>已完成本章阅读与自测</label><a href="#top">回到开篇 ↑</a></div></section>
+<footer class="footer">正文与附录约 26 千汉字 · 图解为本讲义教学构造 · 正文与实验离线可用，外部论文与视频需要联网<br>讲义用于持续学习；每个研究结论都应回到原文、代码和实际实验。</footer></main></div>
+<script type="application/json" id="codeData">{"calibration_and_gradcheck.py": "\"\"\"CPU/NumPy: linear calibration + analytic gradient verification.\nRun: python3 calibration_and_gradcheck.py\nSynthetic teaching data; no research-performance claim.\n\"\"\"\nimport json\nimport numpy as np\n\nx = np.array([1., 2., 3.])\ny = 2 * x\nw, b, lr = 1., 0., .1\nerr = w * x + b - y\nloss_before = float(np.mean(err ** 2) / 2)\ngw, gb = np.mean(err * x), np.mean(err)\nw, b = w - lr * gw, b - lr * gb\nloss_after = float(np.mean((w * x + b - y) ** 2) / 2)\nassert loss_after < loss_before\n\n# theta = [w1, b1, w2, b2]; x=2; y=1; no ReLU kink nearby.\ndef forward_and_grad(theta):\n    w1, b1, w2, b2 = theta\n    a = w1 * 2 + b1\n    h = max(a, 0.)\n    z = w2 * h + b2\n    loss = np.logaddexp(0., z) - z\n    p = 1 / (1 + np.exp(-z))\n    gz = p - 1\n    ga = gz * w2 * float(a > 0)\n    grad = np.array([ga * 2, ga, gz * h, gz])\n    return float(loss), grad\n\ntheta = np.array([.5, 0., -1., 0.])\nloss, analytical = forward_and_grad(theta)\neps = 1e-6\nnumerical = np.zeros_like(theta)\nfor j in range(theta.size):\n    delta = np.zeros_like(theta)\n    delta[j] = eps\n    numerical[j] = (forward_and_grad(theta + delta)[0] -\n                    forward_and_grad(theta - delta)[0]) / (2 * eps)\nmax_error = float(np.max(np.abs(analytical - numerical)))\nassert max_error < 1e-7, (analytical, numerical)\nnew_loss, _ = forward_and_grad(theta - .1 * analytical)\nassert new_loss < loss\nprint(json.dumps({\n    \"linear\": {\"loss_before\": loss_before, \"w_after\": w,\n               \"b_after\": b, \"loss_after\": loss_after},\n    \"backprop\": {\"loss_before\": loss, \"gradient\": analytical.tolist(),\n                 \"numerical_gradient\": numerical.tolist(),\n                 \"max_abs_error\": max_error, \"loss_after\": new_loss}\n}, indent=2))\n", "numpy_mlp_xor.py": "\"\"\"A complete 2->8->1 MLP, learned using full-batch gradient descent.\nRun: python3 numpy_mlp_xor.py\nThis fits the full 4-point XOR truth table; it is NOT a generalization test.\n\"\"\"\nimport json\nimport numpy as np\n\nrng = np.random.default_rng(17)\nX = np.array([[0., 0.], [0., 1.], [1., 0.], [1., 1.]])\ny = np.array([[0.], [1.], [1.], [0.]])\nW1 = rng.normal(0, .7, (2, 8))\nb1 = np.zeros((1, 8))\nW2 = rng.normal(0, .7, (8, 1))\nb2 = np.zeros((1, 1))\nlr = .15\nhistory = []\nfor step in range(4000):\n    H = np.tanh(X @ W1 + b1)\n    z = H @ W2 + b2\n    loss = np.mean(np.logaddexp(0., z) - y * z)\n    p = 1 / (1 + np.exp(-z))\n    dz = (p - y) / len(X)\n    # All gradients use the same forward pass and the old weights.\n    gW2, gb2 = H.T @ dz, dz.sum(axis=0, keepdims=True)\n    da = (dz @ W2.T) * (1 - H ** 2)\n    gW1, gb1 = X.T @ da, da.sum(axis=0, keepdims=True)\n    W1 -= lr * gW1\n    b1 -= lr * gb1\n    W2 -= lr * gW2\n    b2 -= lr * gb2\n    if step % 500 == 0:\n        history.append({\"step\": step, \"loss_before_update\": float(loss)})\np = 1 / (1 + np.exp(-(np.tanh(X @ W1 + b1) @ W2 + b2)))\nacc = float(np.mean((p >= .5) == y))\nassert acc == 1.0\nprint(json.dumps({\"seed\": 17, \"truth_table_accuracy\": acc,\n                  \"probabilities\": p.ravel().tolist(), \"history\": history}, indent=2))\n", "torch_training_demo.py": "\"\"\"Complete CPU PyTorch teaching pipeline; no external dataset download.\nDependency: PyTorch (choose the install command from https://pytorch.org/get-started/locally/).\nRun: python3 torch_training_demo.py --out ./torch_demo_output\nSynthetic independent samples demonstrate train/validation/test separation.\nFor real video/robotics data, replace the split with appropriate scene/sequence groups.\n\"\"\"\nimport argparse\nimport copy\nimport json\nfrom pathlib import Path\nimport torch\nfrom torch import nn\nfrom torch.utils.data import DataLoader, TensorDataset\n\n\ndef main():\n    parser = argparse.ArgumentParser()\n    parser.add_argument('--out', type=Path, default=Path('torch_demo_output'))\n    args = parser.parse_args()\n    torch.manual_seed(23)\n    torch.set_num_threads(1)\n    # Deterministic labels for a nonlinear task; all samples from same distribution.\n    raw = torch.rand(1000, 3) * 4 - 2\n    labels = (raw[:, 0] * raw[:, 1] + .25 * raw[:, 2] > 0).float()\n    ids = torch.randperm(len(raw))\n    train_id, val_id, test_id = ids[:700], ids[700:850], ids[850:]\n    mean = raw[train_id].mean(0)\n    std = raw[train_id].std(0, unbiased=False).clamp_min(1e-6)\n    features = (raw - mean) / std  # use training statistics for every partition\n    assert not set(train_id.tolist()) & set(test_id.tolist())\n    loader = DataLoader(TensorDataset(features[train_id], labels[train_id]),\n                        batch_size=64, shuffle=True,\n                        generator=torch.Generator().manual_seed(24))\n    model = nn.Sequential(nn.Linear(3, 32), nn.ReLU(),\n                          nn.Linear(32, 32), nn.ReLU(), nn.Linear(32, 1))\n    criterion = nn.BCEWithLogitsLoss()\n    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)\n    best_loss = float('inf')\n    best_state, best_epoch = None, None\n    history = []\n    for epoch in range(100):\n        model.train()\n        total_loss = 0.\n        for x, y in loader:\n            optimizer.zero_grad(set_to_none=True)\n            logits = model(x).squeeze(-1)\n            assert logits.shape == y.shape\n            loss = criterion(logits, y)\n            loss.backward()\n            optimizer.step()\n            total_loss += loss.item() * len(x)\n        model.eval()\n        with torch.no_grad():\n            val_logits = model(features[val_id]).squeeze(-1)\n            val_loss = criterion(val_logits, labels[val_id]).item()\n        history.append({'epoch': epoch + 1, 'train_bce': total_loss / len(train_id),\n                        'validation_bce': val_loss})\n        if val_loss < best_loss:\n            best_loss = val_loss\n            best_epoch = epoch + 1\n            best_state = copy.deepcopy(model.state_dict())\n    assert best_state is not None\n    model.load_state_dict(best_state)  # selected using validation, never test\n    model.eval()\n    with torch.no_grad():\n        test_logits = model(features[test_id]).squeeze(-1)\n        test_bce = criterion(test_logits, labels[test_id]).item()\n        test_acc = ((test_logits >= 0).float() == labels[test_id]).float().mean().item()\n    args.out.mkdir(parents=True, exist_ok=True)\n    torch.save({'model': model.state_dict(), 'mean': mean, 'std': std,\n                'train_indices': train_id, 'validation_indices': val_id,\n                'test_indices': test_id}, args.out / 'checkpoint.pt')\n    report = {'seed': 23, 'torch_version': str(torch.__version__),\n              'device': 'cpu', 'split_sizes': [700, 150, 150],\n              'architecture': [3, 32, 32, 1], 'best_epoch': best_epoch,\n              'test_bce': test_bce, 'test_accuracy': test_acc, 'history': history}\n    (args.out / 'report.json').write_text(json.dumps(report, indent=2), encoding='utf-8')\n    print(json.dumps({k: v for k, v in report.items() if k != 'history'}, indent=2))\n\n\nif __name__ == '__main__':\n    main()\n"}</script><script>'use strict';
+const $ = id => document.getElementById(id);
+const num = id => Number($(id).value);
+const fmt = (v,n=4) => Math.abs(v)>=1e5 || (Math.abs(v)>0 && Math.abs(v)<1e-4) ? v.toExponential(3) : Number(v.toFixed(n)).toString();
+const sigmoid = z => z>=0 ? 1/(1+Math.exp(-z)) : Math.exp(z)/(1+Math.exp(z));
+const mse = (a,b) => a.reduce((s,x,i)=>s+(x-b[i])**2,0)/a.length;
+const linspace = (a,b,n) => Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1));
+const bind = (ids,fn,event='input') => ids.forEach(id=>$(id).addEventListener(event,fn));
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function plot(id,series,opt={}){
+ const host=$(id),w=Math.max(180,host.clientWidth||600),h=260;
+ let L=60;const R=w<360?12:18,T=14,B=48;
+ const all=series.flatMap(s=>s.data).filter(p=>p.every(Number.isFinite));
+ let xmin=opt.xmin??Math.min(...all.map(p=>p[0])), xmax=opt.xmax??Math.max(...all.map(p=>p[0]));
+ let ymin=opt.ymin??Math.min(...all.map(p=>p[1])), ymax=opt.ymax??Math.max(...all.map(p=>p[1]));
+ if(xmax===xmin)xmax=xmin+1;
+ if(ymax===ymin)ymax=ymin+1;
+ if(opt.ymin===undefined){let pad=(ymax-ymin)*.12;ymin-=pad;ymax+=pad;}
+ const tick=v=>Math.abs(v)>9999?v.toExponential(1):fmt(v,2);
+ const yLabelLength=Math.max(...linspace(ymin,ymax,5).map(v=>tick(v).length));
+ L=Math.max(60,7*yLabelLength+25);
+ const sx=x=>L+(x-xmin)/(xmax-xmin)*(w-L-R),sy=y=>h-B-(y-ymin)/(ymax-ymin)*(h-T-B);
+ let out=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(opt.title||'教学数值图')}"><title>${esc(opt.title||'教学数值图')}</title><desc>${esc(opt.desc||'数据由当前控制项计算，具体数值见图后的说明。')}</desc>`;
+ const ticks=w<360?3:4;
+ for(let i=0;i<=ticks;i++){
+  let xv=xmin+(xmax-xmin)*i/ticks,yv=ymin+(ymax-ymin)*i/ticks;
+  out+=`<line class="axis" x1="${sx(xv)}" y1="${T}" x2="${sx(xv)}" y2="${h-B}"/><line class="axis" x1="${L}" y1="${sy(yv)}" x2="${w-R}" y2="${sy(yv)}"/>`;
+  out+=`<text x="${sx(xv)}" y="${h-B+20}" text-anchor="middle">${tick(xv)}</text><text x="${L-8}" y="${sy(yv)+4}" text-anchor="end">${tick(yv)}</text>`;
+ }
+ series.forEach((s,i)=>{
+  const cls=s.cls||`s${i+1}`,data=s.data.filter(p=>p.every(Number.isFinite));
+  if(!s.dots)out+=`<path class="${cls}" d="${data.map((p,j)=>(j?'L':'M')+sx(p[0]).toFixed(2)+','+sy(p[1]).toFixed(2)).join(' ')}"/>`;
+  if(s.dots||s.markers) data.forEach(p=>{out+=`<circle class="${s.focus?'focus':'dot'}" cx="${sx(p[0])}" cy="${sy(p[1])}" r="${s.focus?6:4.5}"/>`;});
+ });
+ out+=`<text x="${(w+L-R)/2}" y="${h-5}" text-anchor="middle">${esc(opt.xlabel||'x')}</text><text transform="translate(13,${(h-B+T)/2}) rotate(-90)" text-anchor="middle">${esc(opt.ylabel||'y')}</text></svg>`;
+ out+=`<div class="legend">${series.filter(s=>s.label).map(s=>`<span><i class="${s.dots?'dotkey':'l'+(series.indexOf(s)+1)}"></i>${esc(s.label)}</span>`).join('')}</div>`;
+ host.innerHTML=out;
+ return {xmin,xmax,ymin,ymax};
+}
+function shape(){let d=num('shapeD'),m=num('shapeM');$('shapeOut').textContent=`X：[32, ${d}]　W：[${m}, ${d}]　b：[${m}]　输出：[32, ${m}]。总参数量 D×M+M = ${d*m+m}。批次 32 不会使共享参数量乘 32。`;}
+bind(['shapeD','shapeM'],shape);shape();
+function linear(){
+ let w=num('linW'),b=num('linB'),xs=[1,2,3],ys=[2,4,6],e=xs.map((x,i)=>w*x+b-ys[i]);
+ let loss=e.reduce((s,v)=>s+v*v,0)/6,gw=e.reduce((s,v,i)=>s+v*xs[i],0)/3,gb=e.reduce((s,v)=>s+v,0)/3;
+ plot('linPlot',[{data:[[0,b],[3.5,3.5*w+b]],label:'当前直线'},{data:xs.map((x,i)=>[x,ys[i]]),dots:true,label:'标定样本'}],{xmin:0,xmax:3.5,xlabel:'传感器读数 x',ylabel:'参考距离 / 预测',title:'线性标定：预测线与三个样本'});
+ $('linOut').textContent=`w=${fmt(w)}，b=${fmt(b)}；L=${fmt(loss,6)}；∂L/∂w=${fmt(gw)}，∂L/∂b=${fmt(gb)}。`;
+ return {w,b,loss,gw,gb};
+}
+function setRangeValue(id,val){let el=$(id);if(val<+el.min)el.min=Math.floor(val)-1;if(val>+el.max)el.max=Math.ceil(val)+1;el.value=val;}
+bind(['linW','linB'],linear);
+$('linStep').addEventListener('click',()=>{
+ const s=linear(),lr=num('linLR');if(!Number.isFinite(lr)||lr<=0||lr>.5){$('linOut').textContent='请把 η 设在 (0, 0.5] 内。';return;}
+ const w=s.w-lr*s.gw,b=s.b-lr*s.gb;if(Math.max(Math.abs(w),Math.abs(b))>1e6){$('linOut').textContent='数值已过大，请恢复初值并减小学习率。';return;}
+ // Range controls have a 0.01 display grid; retain actual values with any step.
+ $('linW').step='any';$('linB').step='any';setRangeValue('linW',w);setRangeValue('linB',b);linear();
+});
+$('linReset').addEventListener('click',()=>{$('linW').min=-1;$('linW').max=4;$('linB').min=-2;$('linB').max=2;$('linW').value=1;$('linB').value=0;$('linLR').value=.1;linear();});linear();
+function xor(){let x1=num('xorX1'),x2=num('xorX2'),h1=Math.max(0,x1+x2),h2=Math.max(0,x1+x2-1),y=h1-2*h2;$('xorFlow').innerHTML=`<span>输入 (${x1},${x2})</span><b>→</b><span>h₁=${h1}，h₂=${h2}</span><b>→</b><span>h₁−2h₂=${y}</span>`;$('xorOut').textContent=`真值=${x1!==x2?1:0}，网络输出=${y}。这组权重是人为构造，下一步的训练实验会从随机权重出发学习。`;}
+bind(['xorX1','xorX2'],xor,'change');xor();
+function bce(){let z=num('bceZ'),y=num('bceY'),p=sigmoid(z),loss=Math.max(z,0)-z*y+Math.log1p(Math.exp(-Math.abs(z)));plot('bcePlot',[{data:linspace(-6,6,100).map(x=>[x,sigmoid(x)]),label:'sigmoid(z)'},{data:[[z,p]],dots:true,focus:true}],{xmin:-6,xmax:6,ymin:0,ymax:1,xlabel:'logit z',ylabel:'预测成功概率 p',title:'从 logit 到概率'});$('bceOut').textContent=`z=${fmt(z)}，y=${y}，p=${fmt(p,6)}，BCE=${fmt(loss,6)}，∂L/∂z=p−y=${fmt(p-y,6)}。${p-y<0?'更新倾向于增大 z。':'更新倾向于减小 z。'}`;}
+bind(['bceZ','bceY'],bce);bce();
+const backSteps=[['1 / 6 · 前向确定当前工作点','x=2 → a=0.5×2=1 → h=ReLU(1)=1 → z=−1 → p=0.26894；y=1，L=1.31326。'],['2 / 6 · 从损失到 logit','∂L/∂z = p−y = −0.73106。增大 z 会让正例损失下降。'],['3 / 6 · 第二层参数与隐藏表示','∂L/∂w₂=(p−y)h=−0.73106；∂L/∂b₂=−0.73106；∂L/∂h=(p−y)w₂=+0.73106。'],['4 / 6 · 穿过非线性','当前 a=1>0，ReLU 局部导数为 1。因此 ∂L/∂a=0.73106。若 a<0，该分支局部导数为 0。'],['5 / 6 · 第一层参数','∂L/∂w₁=(∂L/∂a)x=1.46212；∂L/∂b₁=0.73106。所有导数均来自同一次前向。'],['6 / 6 · 统一更新，再重新计算','η=0.1：w₁≈0.35379，b₁≈−0.07311，w₂≈−0.92689，b₂≈0.07311。重新前向 L≈0.98343。反传负责导数，优化器负责更新。']];let backIndex=0;
+function back(){$('backText').innerHTML=`<b>${backSteps[backIndex][0]}</b>${backSteps[backIndex][1]}`;$('backPrev').disabled=backIndex===0;$('backNext').disabled=backIndex===5;}
+$('backPrev').addEventListener('click',()=>{backIndex=Math.max(0,backIndex-1);back();});$('backNext').addEventListener('click',()=>{backIndex=Math.min(5,backIndex+1);back();});back();
+function opt(){let lr=num('optLR'),w=-3,data=[[0,w]];for(let i=1;i<=20;i++){w-=lr*(w-3);data.push([i,w]);}plot('optPlot',[{data,label:'梯度下降的 w'},{data:[[0,3],[20,3]],label:'最优 w=3'}],{xmin:0,xmax:20,xlabel:'更新次数',ylabel:'参数 w',title:'二次损失上的学习率与收敛'});$('optOut').textContent=`η=${fmt(lr)}；初始损失=18，第 20 步损失=${fmt(.5*(w-3)**2,6)}。${lr<1?'单调靠近最优点。':lr===1?'一步到达最优点。':lr<2?'围绕最优点振荡收敛。':lr===2?'等幅振荡，不收敛。':'振幅增大，发散。'}`;}
+bind(['optLR'],opt);$('optRun').addEventListener('click',opt);opt();
+function solve(A,b){let n=b.length,m=A.map((r,i)=>[...r,b[i]]);for(let k=0;k<n;k++){let best=k;for(let j=k+1;j<n;j++)if(Math.abs(m[j][k])>Math.abs(m[best][k]))best=j;[m[k],m[best]]=[m[best],m[k]];if(Math.abs(m[k][k])<1e-14)throw Error('Teaching regression matrix nearly singular');let t=m[k][k];for(let j=k;j<=n;j++)m[k][j]/=t;for(let i=0;i<n;i++)if(i!==k){let q=m[i][k];for(let j=k;j<=n;j++)m[i][j]-=q*m[k][j];}}return m.map(r=>r[n]);}
+const fitX=linspace(-1,1,12),noiseFixed=[.08,-.19,.15,-.11,.22,-.12,.16,-.2,.1,.2,-.18,.09],fitY=fitX.map((x,i)=>Math.sin(Math.PI*x)+noiseFixed[i]);
+function fit(){let degree=num('fitDegree'),lambda=num('fitReg'),n=degree+1,phi=x=>Array.from({length:n},(_,i)=>x**i),P=fitX.map(phi),A=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>P.reduce((s,r)=>s+r[i]*r[j],0)+(i===j&&i>0?lambda:0))),b=Array.from({length:n},(_,i)=>P.reduce((s,r,j)=>s+r[i]*fitY[j],0)),c=solve(A,b),pred=x=>phi(x).reduce((s,v,i)=>s+v*c[i],0),xt=linspace(-1,1,161),yt=xt.map(x=>Math.sin(Math.PI*x));plot('fitPlot',[{data:xt.map(x=>[x,pred(x)]),label:`${degree} 次拟合`},{data:xt.map((x,i)=>[x,yt[i]]),label:'无噪真函数'},{data:fitX.map((x,i)=>[x,fitY[i]]),dots:true,label:'12 个训练点'}],{xmin:-1,xmax:1,xlabel:'新位置 x',ylabel:'预测值',title:'多项式拟合复杂度与泛化'});$('fitOut').textContent=`次数=${degree}，λ=${lambda}；带噪训练 MSE=${fmt(mse(fitX.map(pred),fitY),6)}；新位置对无噪真函数 MSE=${fmt(mse(xt.map(pred),yt),6)}。数值来自当前重新求解；不保证每次增加次数都会单调变差。`;}
+bind(['fitDegree','fitReg'],fit);fit();
+const convX=Array.from({length:5},()=>[0,0,1,1,1]),kernel=[[-1,0,1],[-1,0,1],[-1,0,1]];
+function conv(){let pos=num('convPos'),r=Math.floor(pos/3),c=pos%3,values=Array.from({length:3},(_,i)=>Array.from({length:3},(_,j)=>kernel.reduce((s,row,u)=>s+row.reduce((q,k,v)=>q+k*convX[i+u][j+v],0),0)));function table(data,caption,select){return `<table><caption>${caption}</caption><tbody>${data.map((row,i)=>`<tr>${row.map((v,j)=>`<td class="${select(i,j)?'selected':''}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;} $('convGrid').innerHTML=table(convX,'5×5 输入；高亮是当前窗口',(i,j)=>i>=r&&i<r+3&&j>=c&&j<c+3)+table(kernel,'3×3 共享核',()=>false)+table(values,'3×3 输出；高亮是当前结果',(i,j)=>i===r&&j===c);let terms=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)terms.push(`${convX[r+i][c+j]}×(${kernel[i][j]})`);$('convOut').textContent=`输出索引 (行 ${r}, 列 ${c})：${terms.join(' + ')} = ${values[r][c]}。同一组 9 个权重用于所有位置。`;}
+bind(['convPos'],conv);conv();
+function attention(){let angle=num('attAngle')*Math.PI/180,temp=num('attTemp'),q=[Math.cos(angle),Math.sin(angle)],K=[[1,0],[0,1],[-1,0]],V=[[2,0],[0,2],[1,1]],s=K.map(k=>(q[0]*k[0]+q[1]*k[1])/Math.sqrt(2)/temp),mx=Math.max(...s),ex=s.map(v=>Math.exp(v-mx)),den=ex.reduce((a,b)=>a+b),a=ex.map(v=>v/den),out=[0,1].map(j=>a.reduce((sum,w,i)=>sum+w*V[i][j],0));$('attBars').innerHTML=a.map((w,i)=>`<div class="barrow"><span>候选 ${i+1}</span><div class="bartrack"><div class="barfill" style="width:${w*100}%"></div></div><span>${(w*100).toFixed(1)}%</span></div>`).join('');$('attOut').textContent=`q=[${fmt(q[0],3)}, ${fmt(q[1],3)}]，τ=${fmt(temp)}；缩放分数=[${s.map(v=>fmt(v,3)).join(', ')}]；权重和=${fmt(a.reduce((x,y)=>x+y),6)}；输出 O=[${out.map(v=>fmt(v,4)).join(', ')}]。`;}
+bind(['attAngle','attTemp'],attention);attention();
+const setPoints=[[1,0],[-1,2],[.5,-1]];let setShift=0;
+function pointSet(){let points=setPoints.map((_,i)=>setPoints[(i+setShift)%3]),features=points.map(([x,y])=>[x,y,x*x+y*y]),max=[0,1,2].map(j=>Math.max(...features.map(f=>f[j])));$('setTable').innerHTML=`<div class="table-wrap"><table><thead><tr><th>当前位置</th><th>点 (x,y)</th><th>共享特征 φ</th></tr></thead><tbody>${points.map((p,i)=>`<tr><td>${i+1}</td><td>(${p.join(', ')})</td><td>[${features[i].join(', ')}]</td></tr>`).join('')}</tbody></table></div>`;$('setOut').textContent=`逐维 max=[${max.join(', ')}]。重排改变数组顺序，但没有改变这个集合摘要。`;}
+$('setShuffle').addEventListener('click',()=>{setShift=(setShift+1)%3;pointSet();});pointSet();
+let seed=83;function rand(){seed=(1664525*seed+1013904223)>>>0;return (seed+1)/4294967297;}function randn(){return Math.sqrt(-2*Math.log(rand()))*Math.cos(2*Math.PI*rand());}const noiseX=linspace(0,1,61),clean=noiseX.map(x=>Math.sin(2*Math.PI*x)+.3*Math.sin(6*Math.PI*x)),eps=noiseX.map(()=>randn());
+function noise(){let a=num('noiseAlpha'),noisy=clean.map((v,i)=>Math.sqrt(a)*v+Math.sqrt(1-a)*eps[i]);plot('noisePlot',[{data:noiseX.map((x,i)=>[x,noisy[i]]),label:'当前加噪信号 xₜ'},{data:noiseX.map((x,i)=>[x,clean[i]]),label:'干净信号 x₀'}],{xmin:0,xmax:1,xlabel:'信号位置',ylabel:'信号值',title:'前向扩散的加噪演示'});$('noiseOut').textContent=`ᾱ=${fmt(a)}，信号系数 √ᾱ=${fmt(Math.sqrt(a))}，噪声系数 √(1−ᾱ)=${fmt(Math.sqrt(1-a))}。噪声固定，可直接比较滑块前后变化。`;}
+bind(['noiseAlpha'],noise);noise();
+function calibration(){let t=num('calT'),truth=[.2,.5,.8],p=truth.map(v=>sigmoid(Math.log(v/(1-v))/t)),gap=p.reduce((s,v,i)=>s+Math.abs(v-truth[i]),0)/3;plot('calPlot',[{data:p.map((v,i)=>[v,truth[i]]),markers:true,label:'三组预测与成功频率'},{data:[[0,0],[1,1]],label:'理想校准线'}],{xmin:0,xmax:1,ymin:0,ymax:1,xlabel:'预测成功概率',ylabel:'实际成功频率',title:'温度与概率校准'});$('calOut').textContent=`T=${fmt(t)}；预测=[${p.map(v=>fmt(v,3)).join(', ')}]，固定成功频率=[0.2,0.5,0.8]；三组等权平均绝对校准差=${fmt(gap,4)}。T=1 时本例恰好匹配。`;}
+bind(['calT'],calibration);calibration();
+// Reading controls: local only, no network requests.
+const storageKey='engineering-dl-guide-v1';let state={done:{},theme:'light',size:'18',notes:''};
+try{const stored=JSON.parse(localStorage.getItem(storageKey)||'null');if(stored&&typeof stored==='object')state={...state,...stored,done:stored.done||{}};}catch(e){}
+function persist(){try{localStorage.setItem(storageKey,JSON.stringify(state));return true;}catch(e){return false;}}
+function applyTheme(){document.documentElement.dataset.theme=state.theme;$('themeBtn').textContent=state.theme==='dark'?'浅色阅读':'深色阅读';}
+applyTheme();$('themeBtn').addEventListener('click',()=>{state.theme=state.theme==='dark'?'light':'dark';applyTheme();persist();});
+$('fontSize').value=state.size;document.documentElement.style.setProperty('--body-size',state.size+'px');$('fontSize').addEventListener('change',()=>{state.size=$('fontSize').value;document.documentElement.style.setProperty('--body-size',state.size+'px');persist();});
+$('menuBtn').addEventListener('click',()=>{let open=$('sidebar').classList.toggle('open');$('menuBtn').setAttribute('aria-expanded',String(open));if(open)$('chapterSearch').focus();});
+const sections=[...document.querySelectorAll('main>section')],navlinks=[...document.querySelectorAll('.toc-link')];
+function progress(){let count=sections.filter(s=>state.done[s.id]).length;$('progressText').textContent=`已自检 ${count} / ${sections.length} 章`;$('progressFill').style.width=count/sections.length*100+'%';sections.forEach(s=>{const checked=!!state.done[s.id];$(`done-${s.id}`).checked=checked;document.querySelector(`.toc-link[href="#${s.id}"]`).classList.toggle('done',checked);});}
+sections.forEach(s=>{$(`done-${s.id}`).addEventListener('change',e=>{state.done[s.id]=e.target.checked;persist();progress();});});progress();
+navlinks.forEach(a=>a.addEventListener('click',()=>{if(window.innerWidth<=800){$('sidebar').classList.remove('open');$('menuBtn').setAttribute('aria-expanded','false');}}));
+const searchCorpus=sections.map(s=>(s.dataset.title+' '+s.textContent).toLowerCase());
+$('chapterSearch').addEventListener('input',()=>{let q=$('chapterSearch').value.trim().toLowerCase(),count=0;navlinks.forEach((a,i)=>{let match=!q||searchCorpus[i].includes(q);a.hidden=!match;if(match)count++;});document.querySelectorAll('.nav-group').forEach(g=>{let n=g.nextElementSibling,any=false;while(n&&!n.classList.contains('nav-group')){if(!n.hidden)any=true;n=n.nextElementSibling;}g.hidden=!any;});$('searchInfo').textContent=q?`${count} 个章节包含此关键词`:'检索正文关键词，定位到章节';});
+const observer=new IntersectionObserver(entries=>{const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top);if(visible.length){navlinks.forEach(a=>a.classList.toggle('active',a.hash==='#'+visible[0].target.id));}}, {rootMargin:'-5% 0px -70% 0px'});sections.forEach(s=>observer.observe(s));
+$('learningNotes').value=state.notes;
+$('saveNotes').addEventListener('click',()=>{state.notes=$('learningNotes').value;$('notesStatus').textContent=persist()?'笔记已保存在当前浏览器。':'浏览器未允许本地保存，请导出笔记。';});
+function download(filename,text,type='text/plain;charset=utf-8'){let blob=new Blob([text],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+$('exportNotes').addEventListener('click',()=>{state.notes=$('learningNotes').value;const completed=sections.filter(s=>state.done[s.id]).map(s=>s.querySelector('h2').textContent);download('深度学习笔记.txt',`工科研究者的深度学习讲义\n已自检章节：\n${completed.join('\n')}\n\n学习笔记：\n${state.notes}`);});
+const codeFiles=JSON.parse($('codeData').textContent);document.querySelectorAll('[data-code]').forEach(b=>b.addEventListener('click',()=>download(b.dataset.code,codeFiles[b.dataset.code],'text/x-python;charset=utf-8')));
+$('printBtn').addEventListener('click',()=>window.print());let printDetails=[];window.addEventListener('beforeprint',()=>{printDetails=[...document.querySelectorAll('details')].filter(d=>!d.open);printDetails.forEach(d=>d.open=true);});window.addEventListener('afterprint',()=>{printDetails.forEach(d=>d.open=false);});
+let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{linear();bce();opt();fit();noise();calibration();},160);});
+// Small read-only diagnostics for reproducible QA.
+window.guideDiagnostics=()=>({sections:sections.length,labs:document.querySelectorAll('.lab').length,codeFiles:Object.keys(codeFiles),linear:linear(),completed:Object.values(state.done).filter(Boolean).length});
+</script></body></html>
