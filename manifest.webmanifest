@@ -1,0 +1,22 @@
+{
+  "name": "FuMeng 讲义库",
+  "short_name": "FuMeng 讲义",
+  "description": "仿 Notability 风格的 iPad 原生 HTML 讲义阅读与切换中心",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "icons": [
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
