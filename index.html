@@ -7,10 +7,10 @@
   <meta name="description" content="仿 Notability 设计的 iPad 原生 HTML 讲义书库与阅读器，支持快速切换讲义、收起左侧目录与全屏专注阅读。" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="FuMeng 讲义" />
-  <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
-  <meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
@@ -18,15 +18,15 @@
     :root {
       --bg: #0b1120;
       --sidebar-bg: #11192c;
-      --topbar-bg: rgba(15, 23, 42, 0.90);
-      --surface: #152038;
-      --surface-hover: #1b2947;
+      --topbar-bg: #0f172a;
+      --surface: #18233c;
+      --surface-hover: #213052;
       --surface-elevated: #18243f;
-      --border: rgba(71, 95, 145, 0.42);
-      --border-strong: rgba(56, 189, 248, 0.55);
-      --text: #eaf0fc;
-      --text-muted: #98a9c7;
-      --text-dim: #6f82a3;
+      --border: #2c3e66;
+      --border-strong: #38bdf8;
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-dim: #94a3b8;
       --accent: #38bdf8;
       --accent-soft: rgba(56, 189, 248, 0.15);
       --emerald: #34d399;
@@ -46,12 +46,12 @@
     html[data-theme="light"] {
       --bg: #f3f5f9;
       --sidebar-bg: #ebeef5;
-      --topbar-bg: rgba(248, 250, 252, 0.92);
+      --topbar-bg: #ffffff;
       --surface: #ffffff;
-      --surface-hover: #f8fbff;
+      --surface-hover: #f1f5f9;
       --surface-elevated: #ffffff;
-      --border: rgba(148, 163, 184, 0.36);
-      --border-strong: rgba(2, 132, 199, 0.52);
+      --border: #cbd5e1;
+      --border-strong: #0284c7;
       --text: #0f172a;
       --text-muted: #475569;
       --text-dim: #64748b;
@@ -602,15 +602,65 @@
       padding: 0 14px;
       background: var(--topbar-bg);
       border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      transition: height 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
       z-index: 45;
     }
 
     .reader-view.zen-mode .reader-topbar,
-    .reader-view.zen-mode .ink-toolbar {
+    .reader-view.zen-mode .ink-toolbar,
+    .reader-view.zen-mode .ink-quick-pill {
       display: none;
+    }
+
+    /* Floating Bottom-Right Quick Switch Pill (Pen <-> Eraser + Undo) */
+    .ink-quick-pill {
+      position: fixed;
+      right: max(18px, env(safe-area-inset-right));
+      bottom: max(20px, env(safe-area-inset-bottom));
+      z-index: 58;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: var(--topbar-bg);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+    }
+
+    .ink-quick-pill.hidden {
+      display: none;
+    }
+
+    .quick-pill-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .quick-pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .quick-pill-btn.eraser-active {
+      background: rgba(251, 113, 133, 0.18);
+      border-color: var(--rose);
+      color: #fda4af;
+    }
+
+    .quick-pill-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
     }
 
     /* ==================== NOTABILITY INK ANNOTATION TOOLBAR ==================== */
@@ -753,16 +803,14 @@
       border: 1px solid var(--border-strong);
       background: var(--topbar-bg);
       color: var(--text);
-      padding: 7px 13px;
+      padding: 7px 14px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       box-shadow: var(--shadow);
-      opacity: 0.78;
-      transition: opacity 0.16s ease, transform 0.16s ease;
+      opacity: 1;
+      transition: transform 0.14s ease;
       display: none;
     }
 
@@ -1097,6 +1145,11 @@
     </div>
 
     <button class="zen-restore-btn" id="zenRestoreBtn">⌄ 显示工具栏</button>
+
+    <div class="ink-quick-pill hidden" id="inkQuickPill" aria-label="快速切换笔与橡皮">
+      <button class="quick-pill-btn" id="quickToggleEraserBtn" title="一键切换钢笔 / 橡皮">🧹 切橡皮</button>
+      <button class="quick-pill-btn" id="quickUndoBtn" title="撤销上一笔">↶ 撤销</button>
+    </div>
 
     <div class="reader-frame-wrap">
       <iframe class="reader-iframe" id="readerIframe" title="讲义阅读器"></iframe>
@@ -1639,6 +1692,7 @@
     const ink = {
       enabled: false,
       tool: "pen",       // 'pen' | 'highlighter' | 'eraser'
+      prevDrawTool: "pen",
       color: "#ef4444",
       size: "md",        // 'sm' | 'md' | 'lg'
       penOnly: true,     // Palm rejection: Apple Pencil draws, finger scrolls
@@ -1647,7 +1701,7 @@
       doc: null,
       win: null,
       svg: null,
-      strokes: [],       // [{ id, tool, color, width, opacity, pts: [[x,y], ...] }]
+      strokes: [],       // [{ id, tool, color, width, opacity, pts: [[x,y,p], ...] }]
       undoStack: [],
       redoStack: [],
       drawing: false,
@@ -1655,6 +1709,7 @@
       activePointerId: null,
       currentStroke: null,
       currentPathEl: null,
+      lastPressure: 0.5,
       resizeObs: null
     };
 
@@ -1679,8 +1734,25 @@
       updateInkButtons();
     }
 
+    function setInkTool(newTool) {
+      if (newTool !== "eraser") ink.prevDrawTool = newTool;
+      ink.tool = newTool;
+      document.querySelectorAll("#inkToolbar [data-tool]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tool === ink.tool);
+      });
+      if (ink.tool === "highlighter" && (ink.color === "#1e293b" || ink.color === "#f8fafc")) {
+        ink.color = "#facc15";
+        document.querySelectorAll("#inkColors .color-dot").forEach((d) => {
+          d.classList.toggle("active", d.dataset.color === ink.color);
+        });
+      }
+      updateInkButtons();
+    }
+
     function updateInkButtons() {
-      $("inkUndoBtn").disabled = ink.undoStack.length === 0;
+      const canUndo = ink.undoStack.length > 0;
+      $("inkUndoBtn").disabled = !canUndo;
+      $("quickUndoBtn").disabled = !canUndo;
       $("inkRedoBtn").disabled = ink.redoStack.length === 0;
       $("inkVisBtn").classList.toggle("active", !ink.visible);
       $("inkVisBtn").textContent = ink.visible ? "👁️ 显隐" : "🙈 已隐藏";
@@ -1688,6 +1760,12 @@
       $("inkPalmBtn").textContent = ink.penOnly ? "✍️ 仅笔书写" : "👆 笔+手指";
       $("toggleInkBtn").classList.toggle("active", ink.enabled);
       $("inkToolbar").classList.toggle("hidden", !ink.enabled);
+      $("inkQuickPill").classList.toggle("hidden", !ink.enabled);
+
+      const qBtn = $("quickToggleEraserBtn");
+      const isEraser = ink.tool === "eraser";
+      qBtn.classList.toggle("eraser-active", isEraser);
+      qBtn.textContent = isEraser ? "🖊️ 切回笔" : "🧹 切橡皮";
     }
 
     function buildSmoothPath(pts) {
@@ -1707,15 +1785,88 @@
       return d;
     }
 
+    // Real Apple Pencil pressure-sensitive calligraphy ribbon (filled SVG polygon)
+    function buildPressureRibbonPath(pts, baseWidth) {
+      const n = pts.length;
+      if (n === 0) return "";
+      const radiusAt = (p, i) => {
+        const pr = Math.max(0.05, Math.min(1, p == null ? 0.5 : p));
+        // Subtle start/end taper + strong pressure curve
+        let taper = 1;
+        if (n > 4) {
+          if (i === 0) taper = 0.65;
+          else if (i === n - 1) taper = 0.45;
+          else if (i === n - 2) taper = 0.72;
+        }
+        return Math.max(0.45, baseWidth * (0.22 + 1.35 * Math.pow(pr, 0.85)) * 0.5 * taper);
+      };
+
+      if (n === 1) {
+        const [x, y, p] = pts[0];
+        const r = radiusAt(p, 0);
+        return `M ${(x - r).toFixed(1)} ${y.toFixed(1)} A ${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(x + r).toFixed(1)} ${y.toFixed(1)} A ${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(x - r).toFixed(1)} ${y.toFixed(1)} Z`;
+      }
+
+      const left = [];
+      const right = [];
+      let prevNx = 0, prevNy = 1;
+
+      for (let i = 0; i < n; i++) {
+        const prev = pts[Math.max(0, i - 1)];
+        const next = pts[Math.min(n - 1, i + 1)];
+        let dx = next[0] - prev[0];
+        let dy = next[1] - prev[1];
+        const len = Math.hypot(dx, dy);
+        let nx, ny;
+        if (len > 0.001) {
+          nx = -dy / len;
+          ny = dx / len;
+          prevNx = nx;
+          prevNy = ny;
+        } else {
+          nx = prevNx;
+          ny = prevNy;
+        }
+        const r = radiusAt(pts[i][2], i);
+        left.push([pts[i][0] + nx * r, pts[i][1] + ny * r]);
+        right.push([pts[i][0] - nx * r, pts[i][1] - ny * r]);
+      }
+
+      const f = (v) => v.toFixed(1);
+      let d = `M ${f(left[0][0])} ${f(left[0][1])}`;
+      for (let i = 1; i < n - 1; i++) {
+        const mx = (left[i][0] + left[i + 1][0]) / 2;
+        const my = (left[i][1] + left[i + 1][1]) / 2;
+        d += ` Q ${f(left[i][0])} ${f(left[i][1])}, ${f(mx)} ${f(my)}`;
+      }
+      d += ` L ${f(left[n - 1][0])} ${f(left[n - 1][1])}`;
+      d += ` L ${f(right[n - 1][0])} ${f(right[n - 1][1])}`;
+      for (let i = n - 2; i >= 1; i--) {
+        const mx = (right[i][0] + right[i - 1][0]) / 2;
+        const my = (right[i][1] + right[i - 1][1]) / 2;
+        d += ` Q ${f(right[i][0])} ${f(right[i][1])}, ${f(mx)} ${f(my)}`;
+      }
+      d += ` L ${f(right[0][0])} ${f(right[0][1])} Z`;
+      return d;
+    }
+
     function createStrokeEl(stroke) {
       const path = ink.doc.createElementNS(SVG_NS, "path");
-      path.setAttribute("d", buildSmoothPath(stroke.pts));
-      path.setAttribute("fill", "none");
-      path.setAttribute("stroke", stroke.color);
-      path.setAttribute("stroke-width", stroke.width);
-      path.setAttribute("stroke-linecap", "round");
-      path.setAttribute("stroke-linejoin", "round");
-      path.setAttribute("stroke-opacity", stroke.opacity);
+      const useRibbon = stroke.tool === "pen" && stroke.pts && stroke.pts.length > 0 && stroke.pts[0].length >= 3;
+      if (useRibbon) {
+        path.setAttribute("d", buildPressureRibbonPath(stroke.pts, stroke.width));
+        path.setAttribute("fill", stroke.color);
+        path.setAttribute("fill-opacity", stroke.opacity);
+        path.setAttribute("stroke", "none");
+      } else {
+        path.setAttribute("d", buildSmoothPath(stroke.pts));
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", stroke.color);
+        path.setAttribute("stroke-width", stroke.width);
+        path.setAttribute("stroke-linecap", "round");
+        path.setAttribute("stroke-linejoin", "round");
+        path.setAttribute("stroke-opacity", stroke.opacity);
+      }
       path.dataset.sid = stroke.id;
       return path;
     }
@@ -1757,10 +1908,19 @@
       return true;
     }
 
-    function getDocPoint(e) {
+    function getDocPoint(e, isStart = false) {
+      let rawP = (typeof e.pressure === "number" && e.pressure > 0 && e.pressure !== 0.5)
+        ? e.pressure
+        : (e.pointerType === "pen" && typeof e.pressure === "number" ? e.pressure : 0.48);
+      if (isStart) {
+        ink.lastPressure = rawP;
+      } else {
+        ink.lastPressure = ink.lastPressure * 0.62 + rawP * 0.38;
+      }
       return [
         Math.round((e.clientX + ink.win.scrollX) * 10) / 10,
-        Math.round((e.clientY + ink.win.scrollY) * 10) / 10
+        Math.round((e.clientY + ink.win.scrollY) * 10) / 10,
+        Math.round(ink.lastPressure * 1000) / 1000
       ];
     }
 
@@ -1902,7 +2062,7 @@
           e.preventDefault();
           ink.activePointerId = e.pointerId;
           syncInkLayerSize();
-          const pt = getDocPoint(e);
+          const pt = getDocPoint(e, true);
 
           if (ink.tool === "eraser") {
             ink.erasing = true;
@@ -1930,20 +2090,37 @@
           if (ink.activePointerId !== e.pointerId) return;
           if (!ink.drawing && !ink.erasing) return;
           e.preventDefault();
-          const pt = getDocPoint(e);
+
+          const events = (typeof e.getCoalescedEvents === "function" && e.getCoalescedEvents().length > 0)
+            ? e.getCoalescedEvents()
+            : [e];
 
           if (ink.erasing) {
-            eraseAtPoint(pt[0], pt[1]);
+            for (const ce of events) {
+              const pt = getDocPoint(ce, false);
+              eraseAtPoint(pt[0], pt[1]);
+            }
             return;
           }
 
           const pts = ink.currentStroke.pts;
-          const prev = pts[pts.length - 1];
-          const dx = pt[0] - prev[0];
-          const dy = pt[1] - prev[1];
-          if (dx * dx + dy * dy < 3.5) return; // Tiny jitter filter
-          pts.push(pt);
-          ink.currentPathEl.setAttribute("d", buildSmoothPath(pts));
+          let added = false;
+          for (const ce of events) {
+            const pt = getDocPoint(ce, false);
+            const prev = pts[pts.length - 1];
+            const dx = pt[0] - prev[0];
+            const dy = pt[1] - prev[1];
+            if (dx * dx + dy * dy < 2.2) continue;
+            pts.push(pt);
+            added = true;
+          }
+          if (added) {
+            if (ink.currentStroke.tool === "pen") {
+              ink.currentPathEl.setAttribute("d", buildPressureRibbonPath(pts, ink.currentStroke.width));
+            } else {
+              ink.currentPathEl.setAttribute("d", buildSmoothPath(pts));
+            }
+          }
         }, { passive: false });
 
         const finishPointer = (e) => {
@@ -1980,23 +2157,33 @@
     });
 
     document.querySelectorAll("#inkToolbar [data-tool]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        ink.tool = btn.dataset.tool;
-        document.querySelectorAll("#inkToolbar [data-tool]").forEach((b) => b.classList.toggle("active", b === btn));
-        if (ink.tool === "highlighter" && (ink.color === "#1e293b" || ink.color === "#f8fafc")) {
-          ink.color = "#facc15";
-          document.querySelectorAll("#inkColors .color-dot").forEach((d) => d.classList.toggle("active", d.dataset.color === ink.color));
-        }
-      });
+      btn.addEventListener("click", () => setInkTool(btn.dataset.tool));
     });
+
+    $("quickToggleEraserBtn").addEventListener("click", () => {
+      if (ink.tool === "eraser") {
+        setInkTool(ink.prevDrawTool || "pen");
+      } else {
+        setInkTool("eraser");
+      }
+    });
+
+    function doInkUndo() {
+      if (ink.undoStack.length === 0) return;
+      ink.redoStack.push(JSON.stringify(ink.strokes));
+      ink.strokes = JSON.parse(ink.undoStack.pop());
+      renderAllStrokes();
+      saveInkStrokes();
+    }
+
+    $("quickUndoBtn").addEventListener("click", doInkUndo);
 
     document.querySelectorAll("#inkColors .color-dot").forEach((dot) => {
       dot.addEventListener("click", () => {
         ink.color = dot.dataset.color;
         document.querySelectorAll("#inkColors .color-dot").forEach((d) => d.classList.toggle("active", d === dot));
         if (ink.tool === "eraser") {
-          ink.tool = "pen";
-          document.querySelectorAll("#inkToolbar [data-tool]").forEach((b) => b.classList.toggle("active", b.dataset.tool === "pen"));
+          setInkTool("pen");
         }
       });
     });
@@ -2015,13 +2202,7 @@
       showToast(ink.penOnly ? "防误触已开：仅 Apple Pencil 书写，手指滑动" : "已切换为笔+手指皆可书写");
     });
 
-    $("inkUndoBtn").addEventListener("click", () => {
-      if (ink.undoStack.length === 0) return;
-      ink.redoStack.push(JSON.stringify(ink.strokes));
-      ink.strokes = JSON.parse(ink.undoStack.pop());
-      renderAllStrokes();
-      saveInkStrokes();
-    });
+    $("inkUndoBtn").addEventListener("click", doInkUndo);
 
     $("inkRedoBtn").addEventListener("click", () => {
       if (ink.redoStack.length === 0) return;
