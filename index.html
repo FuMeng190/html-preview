@@ -285,8 +285,6 @@
       padding: 0 20px;
       border-bottom: 1px solid var(--border);
       background: var(--topbar-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
     }
 
     .lib-topbar-left {
@@ -305,15 +303,16 @@
       min-width: 36px;
       padding: 0 11px;
       border-radius: 10px;
-      font-size: 0.86rem;
-      font-weight: 500;
+      font-size: 0.88rem;
+      font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: all 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
       white-space: nowrap;
+      -webkit-font-smoothing: antialiased;
     }
 
     .icon-btn:hover {
@@ -606,17 +605,16 @@
     }
 
     .reader-view.zen-mode .reader-topbar,
-    .reader-view.zen-mode .ink-toolbar,
-    .reader-view.zen-mode .ink-quick-pill {
+    .reader-view.zen-mode .ink-toolbar {
       display: none;
     }
 
-    /* Floating Bottom-Right Quick Switch Pill (Pen <-> Eraser + Undo) */
+    /* Floating Bottom-Right Quick Pen Dock (works in BOTH normal & Fullscreen zen mode!) */
     .ink-quick-pill {
       position: fixed;
       right: max(18px, env(safe-area-inset-right));
       bottom: max(20px, env(safe-area-inset-bottom));
-      z-index: 58;
+      z-index: 62;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -624,7 +622,7 @@
       border-radius: 999px;
       background: var(--topbar-bg);
       border: 1px solid var(--border-strong);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
     }
 
     .ink-quick-pill.hidden {
@@ -637,30 +635,86 @@
       background: var(--surface);
       color: var(--text);
       height: 36px;
-      padding: 0 13px;
+      min-width: 36px;
+      padding: 0 11px;
       border-radius: 999px;
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
       transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease;
     }
 
     .quick-pill-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.94);
+    }
+
+    .quick-pill-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     .quick-pill-btn.eraser-active {
-      background: rgba(251, 113, 133, 0.18);
+      background: rgba(251, 113, 133, 0.22);
       border-color: var(--rose);
       color: #fda4af;
     }
 
     .quick-pill-btn:disabled {
-      opacity: 0.4;
+      opacity: 0.38;
       cursor: default;
+    }
+
+    .quick-color-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    /* Floating Top-Right Bar in Zen Fullscreen Mode */
+    .zen-controls {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      right: max(14px, env(safe-area-inset-right));
+      z-index: 62;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reader-view.zen-mode .zen-controls {
+      display: inline-flex;
+    }
+
+    .zen-pill-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--topbar-bg);
+      color: var(--text);
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .zen-pill-btn.active {
+      background: #0369a1;
+      border-color: #38bdf8;
+      color: #ffffff;
     }
 
     /* ==================== NOTABILITY INK ANNOTATION TOOLBAR ==================== */
@@ -1144,11 +1198,17 @@
       </div>
     </div>
 
-    <button class="zen-restore-btn" id="zenRestoreBtn">⌄ 显示工具栏</button>
+    <div class="zen-controls" id="zenControls">
+      <button class="zen-pill-btn" id="zenInkBtn" title="在全屏模式下开关 Apple Pencil 批注">✏️ 批注</button>
+      <button class="zen-pill-btn" id="zenRestoreBtn" title="退出全屏并显示顶部栏">⌄ 退出全屏</button>
+    </div>
 
-    <div class="ink-quick-pill hidden" id="inkQuickPill" aria-label="快速切换笔与橡皮">
-      <button class="quick-pill-btn" id="quickToggleEraserBtn" title="一键切换钢笔 / 橡皮">🧹 切橡皮</button>
-      <button class="quick-pill-btn" id="quickUndoBtn" title="撤销上一笔">↶ 撤销</button>
+    <div class="ink-quick-pill hidden" id="inkQuickPill" aria-label="快捷批注悬浮栏">
+      <button class="quick-pill-btn active" id="quickPenBtn" title="压感钢笔">🖊️</button>
+      <button class="quick-pill-btn" id="quickHlBtn" title="荧光笔">🖍️</button>
+      <button class="quick-pill-btn" id="quickToggleEraserBtn" title="橡皮擦">🧹</button>
+      <button class="quick-color-swatch" id="quickColorBtn" style="background:#ef4444" title="点击切换颜色"></button>
+      <button class="quick-pill-btn" id="quickUndoBtn" title="撤销上一笔">↶</button>
     </div>
 
     <div class="reader-frame-wrap">
@@ -1750,7 +1810,7 @@
     }
 
     function updateInkButtons() {
-      const canUndo = ink.undoStack.length > 0;
+      const canUndo = ink.undoStack.length === 0 ? false : true;
       $("inkUndoBtn").disabled = !canUndo;
       $("quickUndoBtn").disabled = !canUndo;
       $("inkRedoBtn").disabled = ink.redoStack.length === 0;
@@ -1759,13 +1819,15 @@
       $("inkPalmBtn").classList.toggle("active", ink.penOnly);
       $("inkPalmBtn").textContent = ink.penOnly ? "✍️ 仅笔书写" : "👆 笔+手指";
       $("toggleInkBtn").classList.toggle("active", ink.enabled);
+      $("zenInkBtn").classList.toggle("active", ink.enabled);
+      $("zenInkBtn").textContent = ink.enabled ? "✏️ 批注中" : "✏️ 批注";
       $("inkToolbar").classList.toggle("hidden", !ink.enabled);
       $("inkQuickPill").classList.toggle("hidden", !ink.enabled);
 
-      const qBtn = $("quickToggleEraserBtn");
-      const isEraser = ink.tool === "eraser";
-      qBtn.classList.toggle("eraser-active", isEraser);
-      qBtn.textContent = isEraser ? "🖊️ 切回笔" : "🧹 切橡皮";
+      $("quickPenBtn").classList.toggle("active", ink.tool === "pen");
+      $("quickHlBtn").classList.toggle("active", ink.tool === "highlighter");
+      $("quickToggleEraserBtn").classList.toggle("eraser-active", ink.tool === "eraser");
+      $("quickColorBtn").style.background = ink.color;
     }
 
     function buildSmoothPath(pts) {
@@ -2148,24 +2210,40 @@
       }
     }
 
-    /* Wire Ink Toolbar Controls */
-    $("toggleInkBtn").addEventListener("click", () => {
+    function toggleInkMode() {
       ink.enabled = !ink.enabled;
       applyInkBodyMode();
       updateInkButtons();
       showToast(ink.enabled ? "已开启批注（Apple Pencil 写字，手指正常滑动）" : "已退出批注模式（笔迹已自动保存）");
-    });
+    }
+
+    /* Wire Ink Toolbar Controls */
+    $("toggleInkBtn").addEventListener("click", toggleInkMode);
+    $("zenInkBtn").addEventListener("click", toggleInkMode);
 
     document.querySelectorAll("#inkToolbar [data-tool]").forEach((btn) => {
       btn.addEventListener("click", () => setInkTool(btn.dataset.tool));
     });
 
+    $("quickPenBtn").addEventListener("click", () => setInkTool("pen"));
+    $("quickHlBtn").addEventListener("click", () => setInkTool("highlighter"));
     $("quickToggleEraserBtn").addEventListener("click", () => {
       if (ink.tool === "eraser") {
         setInkTool(ink.prevDrawTool || "pen");
       } else {
         setInkTool("eraser");
       }
+    });
+
+    const QUICK_COLORS = ["#ef4444", "#38bdf8", "#facc15", "#34d399", "#f8fafc", "#1e293b"];
+    $("quickColorBtn").addEventListener("click", () => {
+      const idx = QUICK_COLORS.indexOf(ink.color);
+      ink.color = QUICK_COLORS[(idx + 1) % QUICK_COLORS.length];
+      document.querySelectorAll("#inkColors .color-dot").forEach((d) => {
+        d.classList.toggle("active", d.dataset.color === ink.color);
+      });
+      if (ink.tool === "eraser") setInkTool("pen");
+      else updateInkButtons();
     });
 
     function doInkUndo() {
@@ -2270,7 +2348,7 @@
 
     $("zenBtn").addEventListener("click", () => {
       $("readerView").classList.add("zen-mode");
-      showToast("已进入全屏专注模式，点右上角可恢复工具栏");
+      showToast("已进入全屏模式，右上角可随时开关批注或退出全屏");
     });
 
     $("zenRestoreBtn").addEventListener("click", () => {
