@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Scan HTML files in this repo and update pages.json automatically."""
+"""Scan HTML files in this repo, verify all local assets exist, and update pages.json."""
 
 import datetime
 import html
 import json
-import os
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -14,6 +14,10 @@ TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
 DESC_RE = re.compile(
     r'<meta[^>]+name=["\']description["\'][^>]+content=["\'](.*?)["\']',
     re.IGNORECASE | re.DOTALL,
+)
+LOCAL_REF_RE = re.compile(
+    r'(?:src|href)=["\'](?!https?://|data:|#|mailto:|javascript:)([^"\'?#]+)',
+    re.IGNORECASE,
 )
 
 
@@ -26,6 +30,18 @@ def extract_meta(path: Path):
     return title, desc
 
 
+def check_local_assets(path: Path):
+    text = path.read_text(encoding="utf-8", errors="ignore")
+    missing = []
+    for ref in sorted(set(LOCAL_REF_RE.findall(text))):
+        if not ref or ref.startswith("/"):
+            continue
+        target = (path.parent / ref).resolve()
+        if not target.exists():
+            missing.append(ref)
+    return missing
+
+
 def main():
     existing = {}
     if PAGES_JSON.exists():
@@ -34,10 +50,15 @@ def main():
             existing[item["file"]] = item
 
     pages = []
+    all_missing = {}
     for path in sorted(ROOT.rglob("*.html")):
         rel = path.relative_to(ROOT).as_posix()
         if rel == "index.html" or rel.startswith("."):
             continue
+
+        missing = check_local_assets(path)
+        if missing:
+            all_missing[rel] = missing
 
         title, desc = extract_meta(path)
         stat = path.stat()
@@ -57,6 +78,13 @@ def main():
             }
         )
 
+    if all_missing:
+        print("ERROR: Missing local assets detected!", file=sys.stderr)
+        for rel, refs in all_missing.items():
+            for r in refs:
+                print(f"  - {rel} -> MISSING: {r}", file=sys.stderr)
+        sys.exit(1)
+
     pages.sort(key=lambda x: (x.get("updated", ""), x["file"]), reverse=True)
     out = {
         "generated_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
@@ -64,7 +92,7 @@ def main():
         "pages": pages,
     }
     PAGES_JSON.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Updated {PAGES_JSON} with {len(pages)} page(s).")
+    print(f"Asset check passed (0 missing). Updated {PAGES_JSON} with {len(pages)} page(s).")
 
 
 if __name__ == "__main__":

@@ -608,8 +608,97 @@
       z-index: 45;
     }
 
-    .reader-view.zen-mode .reader-topbar {
+    .reader-view.zen-mode .reader-topbar,
+    .reader-view.zen-mode .ink-toolbar {
       display: none;
+    }
+
+    /* ==================== NOTABILITY INK ANNOTATION TOOLBAR ==================== */
+    .ink-toolbar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px;
+      background: var(--sidebar-bg);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      z-index: 44;
+    }
+
+    .ink-toolbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ink-toolbar.hidden {
+      display: none;
+    }
+
+    .ink-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 10px;
+      border-right: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .ink-group:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .ink-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .ink-btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    .ink-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .ink-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .color-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .color-dot.active {
+      transform: scale(1.18);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
     }
 
     .reader-left, .reader-right {
@@ -956,6 +1045,10 @@
       </div>
 
       <div class="reader-right">
+        <button class="icon-btn" id="toggleInkBtn" title="开启 / 关闭 Apple Pencil 手写批注">
+          <span>✏️</span>
+          <span class="btn-label-sm">批注</span>
+        </button>
         <button class="icon-btn" id="toggleDocTocBtn" title="收起 / 展开当前讲义的左侧目录" style="display:none;">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="2"/>
@@ -972,6 +1065,36 @@
         </a>
       </div>
     </header>
+
+    <div class="ink-toolbar hidden" id="inkToolbar" aria-label="手写批注工具栏">
+      <div class="ink-group">
+        <button class="ink-btn active" data-tool="pen">🖊️ 钢笔</button>
+        <button class="ink-btn" data-tool="highlighter">🖍️ 荧光笔</button>
+        <button class="ink-btn" data-tool="eraser">🧹 橡皮</button>
+      </div>
+      <div class="ink-group" id="inkColors">
+        <button class="color-dot active" data-color="#ef4444" style="background:#ef4444" title="朱红"></button>
+        <button class="color-dot" data-color="#38bdf8" style="background:#38bdf8" title="天蓝"></button>
+        <button class="color-dot" data-color="#facc15" style="background:#facc15" title="荧光黄"></button>
+        <button class="color-dot" data-color="#34d399" style="background:#34d399" title="翠绿"></button>
+        <button class="color-dot" data-color="#f8fafc" style="background:#f8fafc" title="亮白"></button>
+        <button class="color-dot" data-color="#1e293b" style="background:#1e293b" title="墨黑"></button>
+      </div>
+      <div class="ink-group">
+        <button class="ink-btn" data-size="sm">细</button>
+        <button class="ink-btn active" data-size="md">中</button>
+        <button class="ink-btn" data-size="lg">粗</button>
+      </div>
+      <div class="ink-group">
+        <button class="ink-btn active" id="inkPalmBtn" title="防误触：Apple Pencil 写字，手指正常滑动翻页">✍️ 仅笔书写</button>
+      </div>
+      <div class="ink-group">
+        <button class="ink-btn" id="inkUndoBtn" title="撤销上一笔">↶ 撤销</button>
+        <button class="ink-btn" id="inkRedoBtn" title="重做">↷ 重做</button>
+        <button class="ink-btn" id="inkVisBtn" title="隐藏或显示当前讲义的笔迹">👁️ 显隐</button>
+        <button class="ink-btn" id="inkClearBtn" title="清空当前讲义的全部笔迹">🗑️ 清空</button>
+      </div>
+    </div>
 
     <button class="zen-restore-btn" id="zenRestoreBtn">⌄ 显示工具栏</button>
 
@@ -1344,7 +1467,10 @@
 
       const iframe = $("readerIframe");
       $("toggleDocTocBtn").style.display = "none";
-      iframe.onload = () => injectDocTocSupport(iframe);
+      iframe.onload = () => {
+        injectDocTocSupport(iframe);
+        initInkLayer(iframe, page.file);
+      };
       iframe.src = encodeURI(page.file);
 
       if (pushHistory) {
@@ -1501,6 +1627,428 @@
         $("syncBtn").classList.remove("spinning");
       }
     }
+
+    /* ---------- Notability-style Apple Pencil / Handwriting Ink Engine ---------- */
+    const INK_PREFIX = "fumeng_nb_ink_v1:";
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const SIZE_MAP = {
+      pen: { sm: 2, md: 3.5, lg: 6 },
+      highlighter: { sm: 14, md: 22, lg: 32 }
+    };
+
+    const ink = {
+      enabled: false,
+      tool: "pen",       // 'pen' | 'highlighter' | 'eraser'
+      color: "#ef4444",
+      size: "md",        // 'sm' | 'md' | 'lg'
+      penOnly: true,     // Palm rejection: Apple Pencil draws, finger scrolls
+      visible: true,
+      file: null,
+      doc: null,
+      win: null,
+      svg: null,
+      strokes: [],       // [{ id, tool, color, width, opacity, pts: [[x,y], ...] }]
+      undoStack: [],
+      redoStack: [],
+      drawing: false,
+      erasing: false,
+      activePointerId: null,
+      currentStroke: null,
+      currentPathEl: null,
+      resizeObs: null
+    };
+
+    function inkStorageKey(file) {
+      return INK_PREFIX + file;
+    }
+
+    function saveInkStrokes() {
+      if (!ink.file) return;
+      try {
+        localStorage.setItem(inkStorageKey(ink.file), JSON.stringify(ink.strokes));
+      } catch (e) {
+        showToast("笔迹较多，本地存储空间不足");
+      }
+      updateInkButtons();
+    }
+
+    function pushUndoSnapshot() {
+      ink.undoStack.push(JSON.stringify(ink.strokes));
+      if (ink.undoStack.length > 40) ink.undoStack.shift();
+      ink.redoStack = [];
+      updateInkButtons();
+    }
+
+    function updateInkButtons() {
+      $("inkUndoBtn").disabled = ink.undoStack.length === 0;
+      $("inkRedoBtn").disabled = ink.redoStack.length === 0;
+      $("inkVisBtn").classList.toggle("active", !ink.visible);
+      $("inkVisBtn").textContent = ink.visible ? "👁️ 显隐" : "🙈 已隐藏";
+      $("inkPalmBtn").classList.toggle("active", ink.penOnly);
+      $("inkPalmBtn").textContent = ink.penOnly ? "✍️ 仅笔书写" : "👆 笔+手指";
+      $("toggleInkBtn").classList.toggle("active", ink.enabled);
+      $("inkToolbar").classList.toggle("hidden", !ink.enabled);
+    }
+
+    function buildSmoothPath(pts) {
+      if (!pts || pts.length === 0) return "";
+      if (pts.length === 1) {
+        const [x, y] = pts[0];
+        return `M ${x} ${y} L ${x + 0.1} ${y + 0.1}`;
+      }
+      let d = `M ${pts[0][0]} ${pts[0][1]}`;
+      for (let i = 1; i < pts.length - 1; i++) {
+        const mx = ((pts[i][0] + pts[i + 1][0]) / 2).toFixed(1);
+        const my = ((pts[i][1] + pts[i + 1][1]) / 2).toFixed(1);
+        d += ` Q ${pts[i][0]} ${pts[i][1]}, ${mx} ${my}`;
+      }
+      const last = pts[pts.length - 1];
+      d += ` L ${last[0]} ${last[1]}`;
+      return d;
+    }
+
+    function createStrokeEl(stroke) {
+      const path = ink.doc.createElementNS(SVG_NS, "path");
+      path.setAttribute("d", buildSmoothPath(stroke.pts));
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", stroke.color);
+      path.setAttribute("stroke-width", stroke.width);
+      path.setAttribute("stroke-linecap", "round");
+      path.setAttribute("stroke-linejoin", "round");
+      path.setAttribute("stroke-opacity", stroke.opacity);
+      path.dataset.sid = stroke.id;
+      return path;
+    }
+
+    function renderAllStrokes() {
+      if (!ink.svg || !ink.doc) return;
+      ink.svg.innerHTML = "";
+      ink.svg.style.display = ink.visible ? "block" : "none";
+      ink.strokes.forEach((st) => {
+        ink.svg.appendChild(createStrokeEl(st));
+      });
+    }
+
+    function syncInkLayerSize() {
+      if (!ink.svg || !ink.doc) return;
+      const w = Math.max(ink.doc.documentElement.scrollWidth, ink.doc.body.scrollWidth);
+      const h = Math.max(ink.doc.documentElement.scrollHeight, ink.doc.body.scrollHeight);
+      ink.svg.setAttribute("width", w);
+      ink.svg.setAttribute("height", h);
+      ink.svg.style.width = w + "px";
+      ink.svg.style.height = h + "px";
+    }
+
+    function applyInkBodyMode() {
+      if (!ink.doc || !ink.doc.documentElement) return;
+      const drawAll = ink.enabled && !ink.penOnly;
+      const drawPen = ink.enabled && ink.penOnly;
+      ink.doc.documentElement.classList.toggle("__nb-ink-all", drawAll);
+      ink.doc.documentElement.classList.toggle("__nb-ink-pen", drawPen);
+    }
+
+    function shouldAcceptPointer(e) {
+      if (!ink.enabled) return false;
+      if (e.pointerType === "mouse" && e.button !== 0 && e.buttons === 0) return false;
+      if (ink.penOnly) {
+        // Apple Pencil (pen) + Desktop mouse draw; Finger (touch) scrolls naturally!
+        return e.pointerType === "pen" || e.pointerType === "mouse";
+      }
+      return true;
+    }
+
+    function getDocPoint(e) {
+      return [
+        Math.round((e.clientX + ink.win.scrollX) * 10) / 10,
+        Math.round((e.clientY + ink.win.scrollY) * 10) / 10
+      ];
+    }
+
+    function eraseAtPoint(x, y) {
+      const thresh = 16;
+      const threshSq = thresh * thresh;
+      let removedAny = false;
+      const kept = [];
+      for (const st of ink.strokes) {
+        let hit = false;
+        const pad = thresh + (st.width || 4) * 0.6;
+        const padSq = pad * pad;
+        for (let i = 0; i < st.pts.length; i++) {
+          const dx = st.pts[i][0] - x;
+          const dy = st.pts[i][1] - y;
+          if (dx * dx + dy * dy <= padSq) {
+            hit = true;
+            break;
+          }
+        }
+        if (hit) removedAny = true;
+        else kept.push(st);
+      }
+      if (removedAny) {
+        if (!ink._erasedInDrag) {
+          pushUndoSnapshot();
+          ink._erasedInDrag = true;
+        }
+        ink.strokes = kept;
+        renderAllStrokes();
+        saveInkStrokes();
+      }
+    }
+
+    function initInkLayer(iframe, file) {
+      if (ink.resizeObs) {
+        try { ink.resizeObs.disconnect(); } catch {}
+        ink.resizeObs = null;
+      }
+      ink.file = file;
+      ink.undoStack = [];
+      ink.redoStack = [];
+      ink.drawing = false;
+      ink.erasing = false;
+      ink.activePointerId = null;
+      ink.currentStroke = null;
+      ink.currentPathEl = null;
+
+      try {
+        const doc = iframe.contentDocument;
+        const win = iframe.contentWindow;
+        if (!doc || !doc.body) return;
+        ink.doc = doc;
+        ink.win = win;
+
+        // Ensure body is positioned so absolute SVG anchors to full document
+        if (win.getComputedStyle(doc.body).position === "static") {
+          doc.body.style.position = "relative";
+        }
+
+        // Inject helper CSS for ink modes
+        if (!doc.getElementById("__nb-ink-style")) {
+          const style = doc.createElement("style");
+          style.id = "__nb-ink-style";
+          style.textContent = `
+            html.__nb-ink-all, html.__nb-ink-all body {
+              touch-action: none !important;
+              user-select: none !important;
+              -webkit-user-select: none !important;
+              cursor: crosshair !important;
+            }
+            html.__nb-ink-pen body {
+              -webkit-touch-callout: none;
+            }
+            #__nb-ink-layer {
+              position: absolute;
+              top: 0;
+              left: 0;
+              z-index: 9999;
+              pointer-events: none;
+              overflow: visible;
+            }
+          `;
+          doc.head.appendChild(style);
+        }
+
+        // Create SVG overlay
+        let svg = doc.getElementById("__nb-ink-layer");
+        if (!svg) {
+          svg = doc.createElementNS(SVG_NS, "svg");
+          svg.id = "__nb-ink-layer";
+          doc.body.appendChild(svg);
+        }
+        ink.svg = svg;
+
+        // Load saved strokes for this handout
+        try {
+          const raw = localStorage.getItem(inkStorageKey(file));
+          ink.strokes = raw ? JSON.parse(raw) : [];
+        } catch {
+          ink.strokes = [];
+        }
+
+        syncInkLayerSize();
+        renderAllStrokes();
+        applyInkBodyMode();
+        updateInkButtons();
+
+        if (win.ResizeObserver) {
+          ink.resizeObs = new win.ResizeObserver(() => syncInkLayerSize());
+          ink.resizeObs.observe(doc.body);
+        }
+        win.addEventListener("resize", syncInkLayerSize);
+
+        // Prevent Safari scroll/selection when Apple Pencil touches the screen in pen-only mode
+        const blockStylusTouch = (e) => {
+          if (!ink.enabled) return;
+          if (!ink.penOnly) {
+            e.preventDefault();
+            return;
+          }
+          for (let i = 0; i < e.changedTouches.length; i++) {
+            if (e.changedTouches[i].touchType === "stylus") {
+              e.preventDefault();
+              return;
+            }
+          }
+        };
+        doc.addEventListener("touchstart", blockStylusTouch, { passive: false });
+        doc.addEventListener("touchmove", blockStylusTouch, { passive: false });
+
+        doc.addEventListener("pointerdown", (e) => {
+          if (!shouldAcceptPointer(e)) return;
+          if (!ink.visible) {
+            ink.visible = true;
+            renderAllStrokes();
+            updateInkButtons();
+          }
+          e.preventDefault();
+          ink.activePointerId = e.pointerId;
+          syncInkLayerSize();
+          const pt = getDocPoint(e);
+
+          if (ink.tool === "eraser") {
+            ink.erasing = true;
+            ink._erasedInDrag = false;
+            eraseAtPoint(pt[0], pt[1]);
+            return;
+          }
+
+          ink.drawing = true;
+          const isHL = ink.tool === "highlighter";
+          const width = SIZE_MAP[isHL ? "highlighter" : "pen"][ink.size] || 3.5;
+          ink.currentStroke = {
+            id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+            tool: ink.tool,
+            color: ink.color,
+            width,
+            opacity: isHL ? 0.34 : 0.96,
+            pts: [pt]
+          };
+          ink.currentPathEl = createStrokeEl(ink.currentStroke);
+          ink.svg.appendChild(ink.currentPathEl);
+        }, { passive: false });
+
+        doc.addEventListener("pointermove", (e) => {
+          if (ink.activePointerId !== e.pointerId) return;
+          if (!ink.drawing && !ink.erasing) return;
+          e.preventDefault();
+          const pt = getDocPoint(e);
+
+          if (ink.erasing) {
+            eraseAtPoint(pt[0], pt[1]);
+            return;
+          }
+
+          const pts = ink.currentStroke.pts;
+          const prev = pts[pts.length - 1];
+          const dx = pt[0] - prev[0];
+          const dy = pt[1] - prev[1];
+          if (dx * dx + dy * dy < 3.5) return; // Tiny jitter filter
+          pts.push(pt);
+          ink.currentPathEl.setAttribute("d", buildSmoothPath(pts));
+        }, { passive: false });
+
+        const finishPointer = (e) => {
+          if (ink.activePointerId !== e.pointerId) return;
+          ink.activePointerId = null;
+          if (ink.erasing) {
+            ink.erasing = false;
+            ink._erasedInDrag = false;
+            return;
+          }
+          if (ink.drawing && ink.currentStroke) {
+            pushUndoSnapshot();
+            ink.strokes.push(ink.currentStroke);
+            saveInkStrokes();
+          }
+          ink.drawing = false;
+          ink.currentStroke = null;
+          ink.currentPathEl = null;
+        };
+
+        doc.addEventListener("pointerup", finishPointer);
+        doc.addEventListener("pointercancel", finishPointer);
+      } catch (err) {
+        console.warn("Unable to initialize ink layer:", err);
+      }
+    }
+
+    /* Wire Ink Toolbar Controls */
+    $("toggleInkBtn").addEventListener("click", () => {
+      ink.enabled = !ink.enabled;
+      applyInkBodyMode();
+      updateInkButtons();
+      showToast(ink.enabled ? "已开启批注（Apple Pencil 写字，手指正常滑动）" : "已退出批注模式（笔迹已自动保存）");
+    });
+
+    document.querySelectorAll("#inkToolbar [data-tool]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ink.tool = btn.dataset.tool;
+        document.querySelectorAll("#inkToolbar [data-tool]").forEach((b) => b.classList.toggle("active", b === btn));
+        if (ink.tool === "highlighter" && (ink.color === "#1e293b" || ink.color === "#f8fafc")) {
+          ink.color = "#facc15";
+          document.querySelectorAll("#inkColors .color-dot").forEach((d) => d.classList.toggle("active", d.dataset.color === ink.color));
+        }
+      });
+    });
+
+    document.querySelectorAll("#inkColors .color-dot").forEach((dot) => {
+      dot.addEventListener("click", () => {
+        ink.color = dot.dataset.color;
+        document.querySelectorAll("#inkColors .color-dot").forEach((d) => d.classList.toggle("active", d === dot));
+        if (ink.tool === "eraser") {
+          ink.tool = "pen";
+          document.querySelectorAll("#inkToolbar [data-tool]").forEach((b) => b.classList.toggle("active", b.dataset.tool === "pen"));
+        }
+      });
+    });
+
+    document.querySelectorAll("#inkToolbar [data-size]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ink.size = btn.dataset.size;
+        document.querySelectorAll("#inkToolbar [data-size]").forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    $("inkPalmBtn").addEventListener("click", () => {
+      ink.penOnly = !ink.penOnly;
+      applyInkBodyMode();
+      updateInkButtons();
+      showToast(ink.penOnly ? "防误触已开：仅 Apple Pencil 书写，手指滑动" : "已切换为笔+手指皆可书写");
+    });
+
+    $("inkUndoBtn").addEventListener("click", () => {
+      if (ink.undoStack.length === 0) return;
+      ink.redoStack.push(JSON.stringify(ink.strokes));
+      ink.strokes = JSON.parse(ink.undoStack.pop());
+      renderAllStrokes();
+      saveInkStrokes();
+    });
+
+    $("inkRedoBtn").addEventListener("click", () => {
+      if (ink.redoStack.length === 0) return;
+      ink.undoStack.push(JSON.stringify(ink.strokes));
+      ink.strokes = JSON.parse(ink.redoStack.pop());
+      renderAllStrokes();
+      saveInkStrokes();
+    });
+
+    $("inkVisBtn").addEventListener("click", () => {
+      ink.visible = !ink.visible;
+      renderAllStrokes();
+      updateInkButtons();
+    });
+
+    $("inkClearBtn").addEventListener("click", () => {
+      if (ink.strokes.length === 0) {
+        showToast("当前讲义没有笔迹");
+        return;
+      }
+      if (!confirm("确定要清空当前讲义的全部手写批注吗？（可通过撤销恢复）")) return;
+      pushUndoSnapshot();
+      ink.strokes = [];
+      renderAllStrokes();
+      saveInkStrokes();
+      showToast("已清空当前讲义笔迹");
+    });
 
     /* ---------- Wire Events ---------- */
     initTheme();
