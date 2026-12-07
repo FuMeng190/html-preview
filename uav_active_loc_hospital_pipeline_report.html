@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>无人机主动视觉定位系统 · 从零看懂全流程、方法原理与结果分析手册（新版）</title>
+  <title>无人机主动视觉定位系统 · 从零看懂全流程、方法原理与结果分析手册（含 Step 4 实测）</title>
   <meta name="description" content="按「先看全局大框架，再逐层拆解每一步的为什么做、怎么做、产出怎么读、结果好不好、对下一步有什么用」编写的医院场景全流程深度讲解手册，附预判疑问解答与真实实验图。" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
@@ -674,6 +674,27 @@
             <li><strong>震撼发现 ②：初版白盒场为什么拉胯（AUC 0.534、热图发黑），却立了一个奇功？</strong> 初版白盒场把几乎所有走廊分数压到了 <code>0.0001 ~ 0.04</code>，整体排序能力弱于 FIF 和 ActLoc，<strong>不能直接拿它去驱动第 5–6 步规划</strong>。但在“纯白墙失败（<code>F02_V02_000671 @ 280°</code>）”专项案例里，<strong>白盒场靠轻量遮挡网格把它精准排在 <code>17/18</code>（0.0004 分）</strong>，而没有遮挡网格的 ActLoc 却被薄墙后的点骗到了 <code>5/18</code>（0.94 分）——说明<strong>两者的优势正好互补</strong>！</li>
             <li><strong>黄金架构升级（只需 75 秒！）</strong>：既然 ActLoc 跑完 1 个点只要 <code>19.17 ms</code>，跑完医院全部 <code>3,921</code> 个 <code>0.5 m</code> 安全格点总共只需要 <strong><code>3,921 × 0.019 s ≈ 75 秒</code></strong>！我们直接把 <strong>ActLoc（再叠加轻量遮挡安全门控，补齐它的薄墙短板！）</strong> 烘焙进第 4C 步这套 <code>0.49 MB</code> 的光滑样条可微代理场里，瞬间同时获得：<strong>ActLoc 级顶级准度（Top-1 100%）+ 不到 1 微秒（0.001 ms）的超高速前端搜路 + <code>10⁻⁹</code> 精度解析梯度（后端联合轨迹优化）</strong>！</li>
           </ul>
+
+          <details class="qa">
+            <summary>读到这里你可能会问：“白盒排 17/18、ActLoc 排 5/18，两者正好互补”具体是什么意思？</summary>
+            <div class="qa-body">
+              先把“排第几名（<code>x/18</code>）”翻译成人话：在同一个位置有 <strong>18 个候选朝向</strong>（每隔 20° 一个），算法会给这 18 个方向从高到低排个名——<strong>第 <code>1/18</code> 名</strong>代表“算法最推荐看这个方向”，<strong>第 <code>18/18</code> 名</strong>代表“算法觉得这个方向最差、千万别看”。<br />
+              • 在 <code>F02_V02_000671</code> 这个位置，朝向 <code>280°</code> 实际正对着一面 <strong>100% 纯白墙（定位必死！）</strong>，所以靠谱的算法应该把它排在倒数（<code>17/18</code> 或 <code>18/18</code>）。<br />
+              • <strong>为什么白盒场抓准了（排 <code>17/18</code>，仅 0.0004 分）？</strong> 因为白盒场手握 <code>5.23 MB</code> 实体墙面遮挡网格，射线一发射就被白墙物理挡死了，一眼看出“墙面上几乎没 3D 点 → 极差！”。<br />
+              • <strong>为什么 ActLoc 被骗了（排 <code>5/18</code>，打了 0.94 分）？</strong> 因为 ActLoc 没有实体墙面网格，全靠神经网络自己猜哪里有墙；这面医院隔墙很薄、墙背面紧挨着走廊的 3D 点和建图相机，导致神经网络误以为“穿过薄墙能看到那些点”，给了一个虚高分。<br />
+              • <strong>互补的价值</strong>：面对大玻璃窗（<code>F05_V01_000780 @ 260°</code>），ActLoc 准确把它排在倒数第一 <strong><code>18/18</code></strong>；面对纯白薄墙，轻量遮挡网格准确把它压到 <strong><code>17/18</code></strong>。把两者合体（<strong>ActLoc 分数 × 轻量遮挡门控</strong>），窗外和白墙两类死穴就全被封死了！
+            </div>
+          </details>
+
+          <details class="qa">
+            <summary>读到这里你可能会问：4C“可微代理场”到底是什么、用来干什么、怎么建的？ActLoc 原文里有这一步吗？</summary>
+            <div class="qa-body">
+              <strong>① ActLoc 原文里没有这一步！</strong> ActLoc 原文只会在一条定死的路径上，每隔 20 cm 离散查一次 18 个格子的分数，既不能求导，也不用来优化连续轨迹。<strong>可微代理场正是我们超越 ActLoc、把可定位性塞进连续轨迹优化器的核心创新桥梁。</strong><br />
+              <strong>② 它是什么？（打个比方）</strong> ActLoc 原来吐出来的是一张“<strong>离散台阶表</strong>”（只在每隔 0.5 m 的格点、每隔 20° 的整数角度上有分，往左挪 3 厘米或偏转 5° 分数涨还是跌，它没法直接算导数）。可微代理场就是用光滑连续的三次样条曲面，把全楼 3,921 个格点 × 18 朝向的离散台阶<strong>平滑连成一座“连绵光滑的山坡地形图”</strong>（存在仅 <code>0.49 MB</code> 的 <code>surrogate_z150.npz</code> 里）。<br />
+              <strong>③ 怎么建的？</strong> 三步：① 在全楼 <code>Z=1.50 m</code> 可飞区域按 <code>0.5 m</code> 铺出 3,921 个安全节点，用 ActLoc + 轻量遮挡跑出所有 18 朝向分数（只需约 75 秒）；② 先对概率做 <code>logit</code> 变换，再用 XY 三次 B 样条 + 周期 yaw 三次样条（确保 0° 和 360° 接缝处 100% 光滑不断裂）拟合出连续函数；③ 随机抽 200 个点核验样条公式算出的解析梯度与微小步长有限差分，误差仅 <code>10⁻⁹</code>！<br />
+              <strong>④ 用来干什么？</strong> 两大绝杀：① <strong>极速</strong>：CPU 查一次只要 <code>0.001 ms</code>（比调神经网络快 2 万倍），第 5 步前端搜路查几千个点零卡顿；② <strong>带爬坡方向（梯度 ∇L）</strong>：就像 ESDF 告诉优化器“往哪边躲墙（∇d）”，可微代理场告诉第 6 步优化器“往哪边微挪位置、往哪边柔和转头，定位分涨得最快”，从而实现平滑无抖动的全时域联合优化！
+            </div>
+          </details>
         </div>
 
         <div class="subcard p-4 block-next">
