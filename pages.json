@@ -1,20 +1,20 @@
 {
-  "generated_at": "2026-12-07T18:30:20+08:00",
+  "generated_at": "2026-12-07T23:45:25+08:00",
   "repo": "FuMeng190/html-preview",
   "pages": [
     {
       "file": "uav_active_loc_hospital_pipeline_report.html",
-      "title": "无人机主动视觉定位与感知轨迹规划 · Hospital 全流程实验记录（Step 1–3 完成 & Step 4–8 路线图）",
-      "description": "从 Step 0 数据与存储架构、Step 1 几何对齐切图、Step 2 底图 A/B/C 构建与质检，到 Step 3 被动基线与 1,440 条真实 18 朝向标签及 Step 4–8 创新路线图的完整工程与科研流程报告。",
+      "title": "无人机主动视觉定位系统 · 从零看懂全流程、方法原理与结果分析手册",
+      "description": "按「先看全局大框架，再逐层拆解每一步的为什么做、怎么做、产出怎么读、结果好不好、对下一步有什么用」编写的医院场景全流程深度讲解手册。",
       "category": "主动视觉定位",
       "tags": [
         "全流程实录",
+        "先大后小",
         "Hospital",
-        "Step 1-4",
-        "实验报告"
+        "Step 1-4"
       ],
       "updated": "2026-12-07",
-      "size_kb": 1673
+      "size_kb": 1679
     },
     {
       "file": "uav_active_localization_handout.html",
