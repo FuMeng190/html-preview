@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>无人机主动视觉定位系统 · 从零看懂全流程、方法原理与结果分析手册（含 Step 4 实测）</title>
+  <title>无人机主动视觉定位系统 · 从零看懂全流程、方法原理与结果分析手册（Step 1~6 实测）</title>
   <meta name="description" content="按「先看全局大框架，再逐层拆解每一步的为什么做、怎么做、产出怎么读、结果好不好、对下一步有什么用」编写的医院场景全流程深度讲解手册，附预判疑问解答与真实实验图。" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
@@ -260,6 +260,21 @@
             产出的 4,908 张普通照片和精确位姿，直接作为原料喂给第 2 步去建<strong>底图 A（视觉定位点云）</strong>和<strong>底图 C（3DGS 渲染器）</strong>。
           </p>
         </div>
+
+        <details class="qa">
+          <summary>概念大白话定义：什么是“中位重叠误差 0.99 cm”与“径向重投影 1.06 mm”？</summary>
+          <div class="qa-body">
+            • <strong>中位重叠误差 <code>0.99 cm</code></strong>：我们把连续 5 帧全景图，各自用自带的深度图和位姿还原成 5 团 3D 点云，直接叠到同一个世界坐标系里。如果坐标系、旋转角、单位全都解析正确，这 5 帧拍到的同一面墙应该严丝合缝地贴在一起（不能出现重影或两堵墙错开）。算一下重叠区域里，第 <em>i</em> 帧的每个点到相邻帧最近点的距离，所有距离排个序取中位数，结果只有 <strong><code>0.99 cm</code></strong>——说明几何解析 100% 没写错。<br />
+            • <strong>径向重投影 <code>1.06 mm</code></strong>：全景深度图里存的不是“垂直平面深度”，而是每个像素到相机中心的<strong>直线距离（径向距离）</strong>。把第 <em>i</em> 帧还原出的 3D 点再投影回第 <em>j</em> 帧全景图上，对比“几何算出来的直线距离”和“第 <em>j</em> 帧深度图记录的距离”，中位差值只有 <strong><code>1.06 mm</code></strong>——再次铁证深度定义和外参矩阵完全一致。
+          </div>
+        </details>
+
+        <details class="qa">
+          <summary>概念大白话定义：<code>erp_valid</code> 掩码是干什么的？</summary>
+          <div class="qa-body">
+            它是一张和全景图同样大小的 <strong>0/1 黑白标记图</strong>（1 = 有效，0 = 无效）。全景深度图里有些像素是没有合法测距值的（比如透过窗户看到无限远的天空、超出传感器最大量程或渲染死区）。反投影和建图时必须用 <code>erp_valid</code> 把标记为 0 的像素过滤掉，防止把无效数值当成假墙或飞点建进地图里。
+          </div>
+        </details>
       </div>
     </section>
 
@@ -318,6 +333,14 @@
             ① 给第 3 步和第 7 步的 <code>hloc</code> 定位器当<strong>参考地图库</strong>；② 给第 4 步的 FIF、ActLoc 和我们的白盒场提供 <strong>3D 路标点与观测方向输入</strong>。
           </p>
         </div>
+
+        <details class="qa">
+          <summary>读到这里你可能会问：什么叫“随后锁定真值位姿执行 COLMAP 三角化”？“20 帧自定位质检”怎么做的、为什么选 20 帧？</summary>
+          <div class="qa-body">
+            • <strong>“随后锁定真值位姿三角化”</strong>：普通 COLMAP 是“两件事一起猜”——既猜每张照片的相机位置，又猜墙上特征点的 3D 坐标，容易越建越漂移。我们的做法分两步：① 先只对 2D 照片上的特征点做亚像素位置精修（不动相机）；② <strong>随后把全部 4,908 张照片的仿真真值位姿彻底锁死（禁止改动）</strong>，只让 COLMAP 根据这些固定相机射出的视线交点，把 3D 点三角化算出来，保证点云和世界系零漂移对齐。<br />
+            • <strong>“20 帧自定位质检”</strong>：从 4,908 张建图图按顺序每隔约 245 张均匀抽 20 张（扫遍 8 条轨迹），捂住它们的真值位姿，<strong>强制禁止自己匹配自己</strong>，逼着它们只能靠周围其他视角的建图照片做匹配 + PnP 解算位姿，再和真值比误差。之所以选 20 帧，是因为它是工程上的<strong>快速冒烟测试（Smoke Test）</strong>——跑一遍只要 9 秒，既能立刻揪出坐标系或特征库 Bug，又不浪费几十分钟（真正的全量独立大考留给第 3 步的 <code>query_rgb</code>）。
+          </div>
+        </details>
 
         <details class="qa">
           <summary>读到这里你可能会问：为什么定位时是“2D 照片先配 2D 参考图，再查表转 3D”，而不直接 2D 配 3D 点云？</summary>
@@ -382,6 +405,15 @@
         </div>
 
         <details class="qa">
+          <summary>概念大白话定义：TSDF 和 ESDF 区别是什么？“悬停梯度箭头 ∇d”代表什么？是不是只有薄墙用了 TSDF？</summary>
+          <div class="qa-body">
+            • <strong>TSDF（精细建模师）</strong>：只关心墙面附近极薄一层（<code>±4 cm</code>），专门用来糊出高精度的三维实体表面三角网格（Mesh）；<strong>ESDF（避障导航员）</strong>：记录三维空间里<strong>每一个格子</strong>到最近墙面的真实直线米数（自由空间为正，墙体内部为负），专门给路径规划器毫秒级查避障距离。<br />
+            • <strong>梯度箭头 <code>∇d</code></strong>：指向“离最近墙面变远最快”的<strong>垂直推斥方向</strong>。当规划出的路线太贴墙（如 <code>&lt; 0.35 m</code>）时，优化器沿着这个箭头把轨迹往走廊中央平滑推开。<br />
+            • <strong>不是“薄墙用 TSDF、其他用 ESDF”的拼凑！</strong> 医院 <code>6 cm</code> 薄隔墙只是暴露粗体素虚胖问题的导火索；Codex 是对<strong>全楼所有表面</strong>统一用 <code>2 cm</code> TSDF 建出全局三角网格，再对全楼全部 3,743 万个 <code>10 cm</code> 格点一视同仁地算到这张全局三角表面的真实最短距离，最终得到一张全场景统一的高精度 3D ESDF。
+          </div>
+        </details>
+
+        <details class="qa">
           <summary>读到这里你可能会问：为什么在 Z=1.20 m 切片的大厅里，ESDF 到处都是 +1.25 m 不变，水平梯度也是 (0, 0)？</summary>
           <div class="qa-body">
             这不是 Bug，恰恰证明它是<strong>真三维（3D）ESDF</strong>！医院地板在 <code>Z = 0.00 m</code>，天花板在 <code>Z = 3.00 m</code>。当你在开阔大厅中央 <code>Z = 1.25 m</code> 时，离四周墙壁都有 2~5 米远，<strong>三维空间里离你最近的障碍物其实是脚下平整的地板（距离正好 1.25 m）</strong>！所以大厅里每个点到最近障碍物的距离都被地板“封顶”在 <code>+1.25 m</code>，真正的 3D 推斥梯度是垂直朝上指 <code>(0, 0, +1)</code>，水平方向自然是 <code>(0, 0)</code>。
@@ -438,6 +470,15 @@
             第 3–6 步暂时用不到它；到了<strong>第 7 步端到端闭环大考</strong>时，它就是全场所有规划算法的“实时机载摄像头”。
           </p>
         </div>
+
+        <details class="qa">
+          <summary>概念大白话定义：3DGS 和 USD 有什么区别？“32.52 dB”与“全集 18/20 vs 去源图 16/20”是什么意思？</summary>
+          <div class="qa-body">
+            • <strong>3DGS vs USD</strong>：两者都是三维场景模型。USD 存的是手工三角网格与材质灯光，必须启动笨重的 Isaac Sim 才能出图；3DGS（<code>checkpoint.pt</code>）存的是 <strong>799,923 个三维彩色半透明椭球（高斯球）</strong>，后续飞到任意新位姿时，用 <code>gsplat</code> 渲染流程几毫秒就能把它们投影光栅化成一张逼真的 RGB 照片，既极快轻便，将来换成真实无人机拍的照片（现实世界没有 USD）也能直接复用。<br />
+            • <strong>PSNR = <code>32.52 dB</code></strong>：峰值信噪比，衡量 3DGS 渲染图和未参与训练的真图有多像（对数刻度，每涨 3 dB 均方误差减半）：<code>&lt;22 dB</code> 发糊、<code>25~28 dB</code> 有伪影、<code>&gt;28 dB</code> 工程及格、<code>30~35 dB</code> 肉眼几乎分不清真假。<br />
+            • <strong>全集 vs 去源图（<code>exclude_source</code>）</strong>：拿 3DGS 渲染图去跟底图 A 做 <code>hloc</code> 匹配定位时，“全集”保留底图 A 里同一位置拍过的原始真图；“去源图”则是为了<strong>防作弊</strong>，故意把同一位置那张原始真图从底图 A 里藏起来，逼着渲染图只能去和旁边其他角度的建图照片跨视角匹配，难度更贴近真实飞行新视角！
+          </div>
+        </details>
       </div>
     </section>
 
@@ -532,6 +573,14 @@
             <code>query_multiyaw_gt_labels.json</code> 里的 <strong>1,440 条真实 0/1 标签</strong>，立刻就是第 4 步给 <strong>FIF、ActLoc、我们的白盒场</strong>批卷打分的唯一裁判！
           </p>
         </div>
+
+        <details class="qa">
+          <summary>读到这里你可能会问：为什么只用 <code>test</code> 集不用 <code>train / dev</code>？这套验收规则在 ActLoc 论文里有吗？</summary>
+          <div class="qa-body">
+            • <strong>官方划分是谁给的</strong>：是师兄打包 <code>isaac_sim_3scenes</code> 时在 <code>query_rgb</code> 里提前分好的（<code>train</code> 24 条留给以后可能微调模型、<code>dev</code> 6 条留给调超参数、<code>test</code> 6 条严禁参与任何训练或调参，专用于出论文最终客观成绩单）。<br />
+            • <strong>ActLoc 论文里有这套验收流程吗？</strong> 没有！ActLoc 论文直接用现成仿真器拿地图；这套“5 帧对齐 / 20 帧自检 / 净空 0.35 m / PSNR &gt; 28 dB”是我们自己定的<strong>工程体检单元测试</strong>，目的是确保在自定义数据上拼出的底图零 Bug，避免后面跑 ActLoc 时分不清是算法错了还是底图建歪了。
+          </div>
+        </details>
       </div>
     </section>
 
@@ -677,6 +726,15 @@
             <li><strong>震撼发现 ②：初版白盒场为什么拉胯（AUC 0.534、热图发黑），却立了一个奇功？</strong> 初版白盒场把几乎所有走廊分数压到了 <code>0.0001 ~ 0.04</code>，整体排序能力弱于 FIF 和 ActLoc，<strong>不能直接拿它去驱动第 5–6 步规划</strong>。但在“纯白墙失败（<code>F02_V02_000671 @ 280°</code>）”专项案例里，<strong>白盒场靠轻量遮挡网格把它精准排在 <code>17/18</code>（0.0004 分）</strong>，而没有遮挡网格的 ActLoc 却被薄墙后的点骗到了 <code>5/18</code>（0.94 分）——说明<strong>两者的优势正好互补</strong>！</li>
             <li><strong>黄金架构升级（只需 75 秒！）</strong>：既然 ActLoc 跑完 1 个点只要 <code>19.17 ms</code>，跑完医院全部 <code>3,921</code> 个 <code>0.5 m</code> 安全格点总共只需要 <strong><code>3,921 × 0.019 s ≈ 75 秒</code></strong>！我们直接把 <strong>ActLoc（再叠加轻量遮挡安全门控，补齐它的薄墙短板！）</strong> 烘焙进第 4C 步这套 <code>0.49 MB</code> 的光滑样条可微代理场里，瞬间同时获得：<strong>ActLoc 级顶级准度（Top-1 100%）+ 不到 1 微秒（0.001 ms）的超高速前端搜路 + <code>10⁻⁹</code> 精度解析梯度（后端联合轨迹优化）</strong>！</li>
           </ul>
+
+          <details class="qa">
+            <summary>概念大白话定义：什么是全局 ROC-AUC、PR-AUC，以及“44 个正负混合位置 Top-1 选角命中率”？</summary>
+            <div class="qa-body">
+              • <strong>ROC-AUC（0.5 ~ 1.0）</strong>：衡量“区分好坏视角的整体排序眼光”——从 1,440 题里随机抽 1 个真实成功视角（1）和 1 个真实失败视角（0），模型给成功视角打分比失败视角更高的概率（<code>0.50</code> = 瞎蒙，<code>0.85+</code> 很准，<code>1.00</code> 满分）。<br />
+              • <strong>PR-AUC</strong>：因为 1,440 题里 90% 都是成功（类别不平衡），只看 ROC-AUC 容易虚高；PR-AUC 专门对少数“失败/危险视角”更敏感，防“见谁都打高分”蒙混过关。<br />
+              • <strong>44 个正负混合位置 Top-1 命中率</strong>：80 个测试位置里，有 36 个是“朝哪看全成功或全失败”（考不出选角水平），只有 <strong>44 个既有成功朝向又有失败朝向的混合位置</strong>才是真考场！Top-1 命中率 = 在这 44 个位置，无人机完全听模型指挥转去<strong>得分第 1 名</strong>的朝向，实际 <code>hloc</code> 真成功的比例（<code>44/44 = 100%</code> 意味着指路零失误！）。
+            </div>
+          </details>
 
           <details class="qa">
             <summary>读到这里你可能会问：“白盒排 17/18、ActLoc 排 5/18，两者正好互补”具体是什么意思？</summary>
