@@ -1,7 +1,18 @@
 {
-  "generated_at": "2026-12-09T12:21:56+08:00",
+  "generated_at": "2026-12-10T15:08:45+08:00",
   "repo": "FuMeng190/html-preview",
   "pages": [
+    {
+      "file": "uav_active_loc_improvements_guide.html",
+      "title": "从零看懂：我们的主动视觉定位系统相比前人的完整改进图解",
+      "description": "原生 HTML 文档（uav_active_loc_improvements_guide.html）",
+      "category": "讲义与文档",
+      "tags": [
+        "HTML"
+      ],
+      "updated": "2026-12-10",
+      "size_kb": 1392
+    },
     {
       "file": "uav_active_loc_hospital_pipeline_report.html",
       "title": "无人机主动视觉定位系统 · 从零看懂全流程、方法原理与结果分析手册",
@@ -14,7 +25,7 @@
         "Step 1-7闭环"
       ],
       "updated": "2026-12-09",
-      "size_kb": 3261
+      "size_kb": 4521
     },
     {
       "file": "uav_active_localization_handout.html",
