@@ -1,7 +1,18 @@
 {
-  "generated_at": "2026-12-11T00:10:14+08:00",
+  "generated_at": "2026-12-12T17:23:10+08:00",
   "repo": "FuMeng190/html-preview",
   "pages": [
+    {
+      "file": "uav_active_loc_field_probe.html",
+      "title": "交互式可微场探针：FIF vs Ours (Hybrid) — 输入任意 (x, y, ψ)",
+      "description": "原生 HTML 文档（uav_active_loc_field_probe.html）",
+      "category": "讲义与文档",
+      "tags": [
+        "HTML"
+      ],
+      "updated": "2026-12-12",
+      "size_kb": 1463
+    },
     {
       "file": "uav_active_loc_improvements_guide.html",
       "title": "从零看懂：我们的主动视觉定位系统相比前人的完整改进图解",
@@ -25,7 +36,7 @@
         "Step 1-7闭环"
       ],
       "updated": "2026-12-09",
-      "size_kb": 6680
+      "size_kb": 8369
     },
     {
       "file": "uav_active_localization_handout.html",
