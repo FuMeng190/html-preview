@@ -1,17 +1,33 @@
 {
-  "generated_at": "2026-12-12T17:36:25+08:00",
+  "generated_at": "2026-12-12T20:06:50+08:00",
   "repo": "FuMeng190/html-preview",
   "pages": [
     {
       "file": "uav_active_loc_field_probe.html",
-      "title": "交互式可微场探针：FIF vs Ours (Hybrid) — 输入任意 (x, y, ψ)",
+      "title": "交互式可微场探针 v2：原版 ActLoc · 原版 FIF (C⁰ 体素) · Ours Hybrid (C² B样条)",
       "description": "原生 HTML 文档（uav_active_loc_field_probe.html）",
       "category": "讲义与文档",
       "tags": [
         "HTML"
       ],
-      "updated": "2026-12-12",
+      "updated": "2026-12-12 17:36",
+      "content_sha256": "83fe4cd0f18a220f",
       "size_kb": 1492
+    },
+    {
+      "file": "uav_active_loc_hospital_pipeline_report.html",
+      "title": "无人机主动视觉定位系统 · 从零看懂全流程、方法原理与结果分析手册（Step 1~7 全闭环）",
+      "description": "按「先看全局大框架，再逐层拆解每一步的为什么做、怎么做、产出怎么读、结果好不好、对下一步有什么用」编写的医院场景全流程深度讲解手册。",
+      "category": "主动视觉定位",
+      "tags": [
+        "全流程实录",
+        "先大后小",
+        "Hospital",
+        "Step 1-7闭环"
+      ],
+      "updated": "2026-12-11 23:37",
+      "content_sha256": "dc68be790a036417",
+      "size_kb": 8370
     },
     {
       "file": "uav_active_loc_improvements_guide.html",
@@ -21,26 +37,13 @@
       "tags": [
         "HTML"
       ],
-      "updated": "2026-12-10",
+      "updated": "2026-12-10 15:08",
+      "content_sha256": "a02f67c8136331d7",
       "size_kb": 1392
     },
     {
-      "file": "uav_active_loc_hospital_pipeline_report.html",
-      "title": "无人机主动视觉定位系统 · 从零看懂全流程、方法原理与结果分析手册",
-      "description": "按「先看全局大框架，再逐层拆解每一步的为什么做、怎么做、产出怎么读、结果好不好、对下一步有什么用」编写的医院场景全流程深度讲解手册。",
-      "category": "主动视觉定位",
-      "tags": [
-        "全流程实录",
-        "先大后小",
-        "Hospital",
-        "Step 1-7闭环"
-      ],
-      "updated": "2026-12-09",
-      "size_kb": 8369
-    },
-    {
       "file": "uav_active_localization_handout.html",
-      "title": "无人机主动视觉定位与感知轨迹规划 · 系统性概念与实战讲义 (v2)",
+      "title": "无人机主动视觉定位与感知感知轨迹规划 · 系统性概念与实战讲义 (v2)",
       "description": "无人机主动视觉定位与感知轨迹规划的系统概念梳理与工程实战要点讲义。",
       "category": "主动视觉定位",
       "tags": [
@@ -48,7 +51,8 @@
         "主动定位",
         "实战讲义"
       ],
-      "updated": "2026-12-06",
+      "updated": "2026-12-06 21:23",
+      "content_sha256": "dada5dc4cc34fdba",
       "size_kb": 372
     },
     {
@@ -62,8 +66,9 @@
         "ActLoc",
         "轨迹规划"
       ],
-      "updated": "2026-12-06",
-      "size_kb": 2216
+      "updated": "2026-12-06 21:23",
+      "content_sha256": "b5285e636037eaae",
+      "size_kb": 2217
     },
     {
       "file": "uav_active_loc_slides.html",
@@ -75,7 +80,8 @@
         "方法流程",
         "实验对比"
       ],
-      "updated": "2026-12-06",
+      "updated": "2026-12-06 21:23",
+      "content_sha256": "da37dbac0be6099f",
       "size_kb": 1430
     },
     {
@@ -89,8 +95,9 @@
         "ActLoc",
         "ECCV/CoRL"
       ],
-      "updated": "2026-12-06",
-      "size_kb": 1286
+      "updated": "2026-12-06 21:23",
+      "content_sha256": "783ddcb5288906cd",
+      "size_kb": 1287
     },
     {
       "file": "isaac_3scenes_hospital_viewer.html",
@@ -103,7 +110,8 @@
         "Hospital",
         "实景浏览"
       ],
-      "updated": "2026-12-06",
+      "updated": "2026-12-06 21:23",
+      "content_sha256": "d0428ca9cf42ad82",
       "size_kb": 4402
     },
     {
@@ -116,8 +124,23 @@
         "底图对比",
         "可视化"
       ],
-      "updated": "2026-12-06",
-      "size_kb": 3034
+      "updated": "2026-12-06 21:23",
+      "content_sha256": "da011e1c3b6651e7",
+      "size_kb": 3035
+    },
+    {
+      "file": "deep_learning_engineering_guide.html",
+      "title": "工科研究者的深度学习 · 从原理到视觉与机器人研究",
+      "description": "面向工科研究者的深度学习导引手册，串联核心数学直觉、计算机视觉与机器人研究脉络。",
+      "category": "深度学习",
+      "tags": [
+        "深度学习",
+        "视觉",
+        "机器人"
+      ],
+      "updated": "2026-12-06 21:23",
+      "content_sha256": "a7da2b81ac965113",
+      "size_kb": 178
     },
     {
       "file": "dl_engineering_handbook.html",
@@ -130,21 +153,9 @@
         "三维空间",
         "具身智能"
       ],
-      "updated": "2026-12-06",
-      "size_kb": 226
-    },
-    {
-      "file": "deep_learning_engineering_guide.html",
-      "title": "工科研究者的深度学习 · 从原理到视觉与机器人研究",
-      "description": "面向工科研究者的深度学习导引手册，串联核心数学直觉、计算机视觉与机器人研究脉络。",
-      "category": "深度学习",
-      "tags": [
-        "深度学习",
-        "视觉",
-        "机器人"
-      ],
-      "updated": "2026-12-06",
-      "size_kb": 177
+      "updated": "2026-12-06 20:59",
+      "content_sha256": "8546e45a1e7d3e3b",
+      "size_kb": 227
     }
   ]
 }

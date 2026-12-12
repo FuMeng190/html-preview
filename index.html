@@ -1144,6 +1144,7 @@
       <div class="reader-center">
         <span class="subject-dot" id="readerSubjectDot"></span>
         <span class="reader-title" id="readerTitle">加载中...</span>
+        <span id="readerUpdated" style="font-size:0.74rem;color:var(--text-dim);background:rgba(148,163,184,0.14);padding:2px 8px;border-radius:999px;white-space:nowrap;flex-shrink:0;display:none;"></span>
       </div>
 
       <div class="reader-right">
@@ -1447,8 +1448,8 @@
         const starred = state.stars.has(p.file);
         const recTime = recentMap.get(p.file);
         const meta = [];
+        if (p.updated) meta.push(`最新更新 ${p.updated}`);
         if (recTime && state.view === "recent") meta.push(`上次阅读 ${recTime}`);
-        else if (p.updated) meta.push(p.updated);
         if (p.size_kb) meta.push(`${p.size_kb} KB`);
 
         const card = document.createElement("article");
@@ -1570,6 +1571,15 @@
       renderLibraryNav();
 
       $("readerTitle").textContent = page.title;
+      const updEl = $("readerUpdated");
+      if (updEl) {
+        if (page.updated) {
+          updEl.textContent = `最新更新：${page.updated}`;
+          updEl.style.display = "inline-flex";
+        } else {
+          updEl.style.display = "none";
+        }
+      }
       $("readerSubjectDot").style.background = getCatColor(page.category);
       $("openRawLink").href = encodeURI(page.file);
 
