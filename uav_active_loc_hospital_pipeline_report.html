@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>无人机主动视觉定位系统 · 从零看懂全流程、方法原理与结果分析手册（Step 1~7 全闭环）</title>
+  <title>无人机主动视觉定位系统 · 全流程方法原理、实验结果与分析手册（Step 1 ~ Stage 8D）</title>
   <meta name="description" content="按「先看全局大框架，再逐层拆解每一步的为什么做、怎么做、产出怎么读、结果好不好、对下一步有什么用」编写的医院场景全流程深度讲解手册，附预判疑问解答与真实实验图。" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
@@ -141,7 +141,7 @@
           无人机主动视觉定位系统 · 从大局到细节的全流程手册
         </h1>
         <p class="text-sm md:text-base mt-2" style="color: var(--text-secondary);">
-          这份手册专门用来解决“细节太多、分不清大小关系、看不懂结果图和专业词”的问题。全文严格遵循<strong>先看全局一张图，再逐层剥洋葱</strong>的写法——每一步都只按固定 5 块讲清：<strong>① 为什么要干它 → ② 具体怎么干 → ③ 产出的文件和图怎么读 → ④ 结果好不好（优缺点评价）→ ⑤ 对下一步有什么用</strong>，并在你最容易产生疑问的地方直接放了可展开的<strong>“读到这里你可能会问”</strong>答疑卡。
+          本手册旨在系统梳理从底层地图构建到多场景闭环验证的完整技术链路。全文遵循<strong>由宏观框架到技术细节逐层展开</strong>的结构，每个阶段均按固定 5 个模块说明：<strong>① 目标与动机 → ② 核心实现方法 → ③ 输出产物与图表解读 → ④ 结果评估与局限分析 → ⑤ 对后续环节的作用</strong>，并在你最容易产生疑问的地方直接放了可展开的<strong>“读到这里你可能会问”</strong>答疑卡。
         </p>
       </div>
 
@@ -151,52 +151,52 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs md:text-sm">
           <div class="card p-3.5 space-y-1">
             <div class="flex items-center justify-between">
-              <span class="font-bold" style="color: var(--status-success);">第一幕 · 修地基</span>
+              <span class="font-bold" style="color: var(--status-success);">阶段一 · 基础地图构建</span>
               <span class="text-[11px] px-1.5 py-0.5 rounded tag-done">已完成</span>
             </div>
             <div class="font-semibold">Step 1 &amp; Step 2</div>
-            <p class="text-xs" style="color: var(--text-secondary);">把师兄给的原始全景数据，变成 3 张干活必需的底图：<strong>定位地图(A)</strong>、<strong>避障地图(B)</strong>、<strong>假装真实相机的渲染器(C)</strong>。</p>
+            <p class="text-xs" style="color: var(--text-secondary);">将原始全景采集数据转化为 3 项核心离线资产：<strong>视觉定位地图 (A)</strong>、<strong>三维避障地图 (B)</strong> 与<strong>新视角图像渲染器 (C)</strong>。</p>
           </div>
           <div class="card p-3.5 space-y-1">
             <div class="flex items-center justify-between">
-              <span class="font-bold" style="color: var(--status-success);">第二幕 · 出考卷</span>
+              <span class="font-bold" style="color: var(--status-success);">阶段二 · 独立基准与基线评测</span>
               <span class="text-[11px] px-1.5 py-0.5 rounded tag-done">已完成</span>
             </div>
             <div class="font-semibold">Step 3</div>
-            <p class="text-xs" style="color: var(--text-secondary);">先测出“傻飞”会死在哪，并造出 <strong>1,440 道真实 0/1 考题</strong>和 <strong>6 组起终点任务</strong>，后面所有算法同考这张卷。</p>
+            <p class="text-xs" style="color: var(--text-secondary);">先定量定位被动前视飞行的视觉失锁区域，并构建 <strong>1,440 帧真实 0/1 多朝向验证标签</strong>与 <strong>6 组标准起终点任务</strong>，作为后续算法的统一评测基准。</p>
           </div>
           <div class="card p-3.5 space-y-1">
             <div class="flex items-center justify-between">
-              <span class="font-bold" style="color: var(--status-success);">第三幕 · 造大脑</span>
+              <span class="font-bold" style="color: var(--status-success);">阶段三 · 可定位性预测与可微场构建</span>
               <span class="text-[11px] px-1.5 py-0.5 rounded tag-done">已完成</span>
             </div>
-            <div class="font-semibold">Step 4（打分大脑盲测）</div>
+            <div class="font-semibold">Step 4（可定位性场离线盲测）</div>
             <p class="text-xs" style="color: var(--text-secondary);">在 1,440 题上正面比拼 FIF / 白盒 / 开源 ActLoc：<strong>ActLoc Top-1 命中率 100%</strong>，且可微代理场查询快至 <strong>0.001 ms</strong>。</p>
           </div>
           <div class="card p-3.5 space-y-1">
             <div class="flex items-center justify-between">
-              <span class="font-bold" style="color: var(--status-success);">第四幕 · 规划真飞</span>
+              <span class="font-bold" style="color: var(--status-success);">阶段四 · 轨迹规划与闭环仿真</span>
               <span class="text-[11px] px-1.5 py-0.5 rounded tag-done">三场景全线收官 🏆</span>
             </div>
             <div class="font-semibold">Step 5 ~ Step 8</div>
-            <p class="text-xs" style="color: var(--text-secondary);"><strong>医院 + 仓库 + 户外共 24 任务 &times; 6 方法 = 144 条闭环轨迹收官</strong>：零重训零调参横扫第 1（<code>&le; 10 cm / 1.0°</code> <strong>96.38%</strong>，<code>&le; 25 cm / 2.0°</code> <strong>98.63%</strong>，P95 <strong>8.15 cm</strong>）。</p>
+            <p class="text-xs" style="color: var(--text-secondary);"><strong>医院 + 仓库 + 户外共 24 任务 &times; 6 方法 = 144 条闭环轨迹收官</strong>：零重训零调参下综合排名第 1（<code>&le; 10 cm / 1.0°</code> <strong>96.38%</strong>，<code>&le; 25 cm / 2.0°</code> <strong>98.63%</strong>，P95 <strong>8.15 cm</strong>）。</p>
           </div>
         </div>
       </div>
 
       <!-- 目录导航 -->
       <nav class="flex flex-wrap gap-2 pt-2 border-t text-xs font-medium" style="border-color: var(--border-secondary);">
-        <a href="#stage-1" class="pill px-3 py-1.5 rounded-lg no-underline">第 1 步：数据体检与切图</a>
+        <a href="#stage-1" class="pill px-3 py-1.5 rounded-lg no-underline">第 1 步：数据校验与切图</a>
         <a href="#stage-2a" class="pill px-3 py-1.5 rounded-lg no-underline">第 2 步 · 底图 A（定位点云）</a>
         <a href="#stage-2b" class="pill px-3 py-1.5 rounded-lg no-underline">第 2 步 · 底图 B（避障地图）</a>
         <a href="#stage-2c" class="pill px-3 py-1.5 rounded-lg no-underline">第 2 步 · 底图 C（3DGS 相机）</a>
-        <a href="#stage-3" class="pill px-3 py-1.5 rounded-lg no-underline">第 3 步：摸底考与 1,440 真实标签</a>
-        <a href="#stage-4" class="pill px-3 py-1.5 rounded-lg no-underline">第 4 步：打分大脑盲测</a>
+        <a href="#stage-3" class="pill px-3 py-1.5 rounded-lg no-underline">第 3 步：被动基线与 1,440 真实标签</a>
+        <a href="#stage-4" class="pill px-3 py-1.5 rounded-lg no-underline">第 4 步：可定位性场盲测</a>
         <a href="#stage-4d" class="pill px-3 py-1.5 rounded-lg no-underline">第 4D 步：融合可微场烘焙</a>
         <a href="#stage-5" class="pill px-3 py-1.5 rounded-lg no-underline">第 5 步：感知绕行前端</a>
         <a href="#stage-6" class="pill px-3 py-1.5 rounded-lg no-underline">第 6 步：全时域联合轨迹优化</a>
-        <a href="#stage-7" class="pill px-3 py-1.5 rounded-lg no-underline">第 7 步：9,258 帧闭环真飞大考</a>
-        <a href="#stage-75" class="pill px-3 py-1.5 rounded-lg no-underline">第 7.5 步：Hybrid 零调参翻盘 🏆</a>
+        <a href="#stage-7" class="pill px-3 py-1.5 rounded-lg no-underline">第 7 步：9,258 帧闭环仿真评测</a>
+        <a href="#stage-75" class="pill px-3 py-1.5 rounded-lg no-underline">第 7.5 步：Hybrid 零调参融合升级 🏆</a>
         <a href="#stage-80" class="pill px-3 py-1.5 rounded-lg no-underline">Stage 8.0：按场景规整 ✅</a>
         <a href="#stage-8a" class="pill px-3 py-1.5 rounded-lg no-underline">Stage 8A：仓库闭环 🏆</a>
         <a href="#stage-8b" class="pill px-3 py-1.5 rounded-lg no-underline">Stage 8B：户外闭环 🏆</a>
@@ -209,8 +209,8 @@
     <section id="stage-1" class="card p-5 md:p-7 space-y-5">
       <div class="step-band flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div class="text-xs font-semibold" style="color: var(--accent-primary);">第一幕 · 修地基（1 / 4）</div>
-          <h2 class="text-xl md:text-2xl font-bold">第 1 步：几何对齐体检 &amp; 6 向针孔切图</h2>
+          <div class="text-xs font-semibold" style="color: var(--accent-primary);">阶段一 · 基础地图构建（1 / 4）</div>
+          <h2 class="text-xl md:text-2xl font-bold">第 1 步：几何对齐验证 &amp; 6 向针孔切图</h2>
         </div>
         <span class="px-3 py-1 rounded-full text-xs font-semibold tag-done">✅ 完美通过 · 无需改进</span>
       </div>
@@ -219,14 +219,14 @@
         <div class="subcard p-4 block-why">
           <div class="font-bold">① 为什么要干这一步？（不干会怎样）</div>
           <p class="mt-1" style="color: var(--text-secondary);">
-            师兄给的建图数据是 <code>818</code> 张 <strong>360° 球面全景图</strong>（就像地图街景那样拉成一张长方形展开图），但我们后面要用的视觉定位算法（COLMAP / hloc）和 3DGS 只认<strong>普通相机拍出来的平面针孔图</strong>。更要命的是，如果代码把坐标系（左右上下前后）写反了一个负号，后面建出的三张底图全都会是废的。所以第 1 步只干两件事：<strong>先体检坐标系对不对，再把全景图切成普通照片</strong>。
+            师兄给的建图数据是 <code>818</code> 张 <strong>360° 球面全景图</strong>（就像地图街景那样拉成一张长方形展开图），但我们后面要用的视觉定位算法（COLMAP / hloc）和 3DGS 只认<strong>普通相机拍出来的平面针孔图</strong>。更为关键的是，如果代码把坐标系（左右上下前后）写反了一个负号，后面建出的三张底图全都会是废的。所以第 1 步只干两件事：<strong>先校验坐标系对不对，再把全景图切成普通照片</strong>。
           </p>
         </div>
 
         <div class="subcard p-4 block-how">
           <div class="font-bold">② 具体怎么做？</div>
           <ul class="list-disc pl-5 mt-1 space-y-1" style="color: var(--text-secondary);">
-            <li><strong>体检（不作弊）</strong>：挑出连续 5 帧全景图，直接按数据自带的位置、朝向和深度还原成 5 团 3D 点云，硬叠到同一个三维空间里（绝对不用算法强行拼齐），看这 5 帧拍到的同一面墙能不能严丝合缝重合。</li>
+            <li><strong>几何对齐验证（无额外配准微调）</strong>：挑出连续 5 帧全景图，直接按数据自带的位置、朝向和深度还原成 5 团 3D 点云，直接投影叠加至同一世界坐标系下（不做任何 ICP 强行配准），看这 5 帧拍到的同一面墙能不能严丝合缝重合。</li>
             <li><strong>切图</strong>：在每张全景图上，模拟普通无人机前视相机（视场角 <code>75°</code>，分辨率 <code>640×480</code>），水平每隔 <code>60°</code> 切出一张照片（每帧切 6 张，共 <code>818 × 6 = 4,908</code> 张），并算出每张普通照片的精确相机位姿。</li>
           </ul>
         </div>
@@ -235,8 +235,8 @@
           <div class="font-bold">③ 得到了什么结果？该怎么读？</div>
           <ul class="list-disc pl-5 space-y-1" style="color: var(--text-secondary);">
             <li><code>01_pinhole_crops/hospital/images/</code>：4,908 张切好的普通照片（占 0.90 GB）。</li>
-            <li><code>cameras_and_poses.json</code>：一本“相机户口本”，记录每张照片的相机内参和在世界里的精确位置、朝向。</li>
-            <li><code>sanity_check_alignment.png</code>（见图 1）：5 帧点云硬叠在一起的俯视和侧视图。</li>
+            <li><code>cameras_and_poses.json</code>：相机内参与外参位姿清单，记录每张图像对应的内参矩阵及世界坐标系下的精确位置与姿态。</li>
+            <li><code>sanity_check_alignment.png</code>（见图 1）：5 帧点云直接叠加后的俯视与侧视图。</li>
           </ul>
           <figure class="acad-fig">
             <img id="fig-step1-align" alt="图 1：连续 5 帧全景 RGB-D 无配准直接反投影三维几何一致性检验（俯视图与侧视图）" class="zoom-img w-full rounded-lg border" style="border-color: var(--border-secondary);" />
@@ -290,7 +290,7 @@
     <section id="stage-2a" class="card p-5 md:p-7 space-y-5">
       <div class="step-band flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div class="text-xs font-semibold" style="color: var(--accent-primary);">第一幕 · 修地基（2 / 4）</div>
+          <div class="text-xs font-semibold" style="color: var(--accent-primary);">阶段一 · 基础地图构建（2 / 4）</div>
           <h2 class="text-xl md:text-2xl font-bold">第 2 步 · 底图 A：已知位姿空三稀疏点云 + 观测方向 <code>n_obs</code></h2>
         </div>
         <span class="px-3 py-1 rounded-full text-xs font-semibold tag-done">✅ 优秀（23.1 万地标）</span>
@@ -333,7 +333,7 @@
         <div class="subcard p-4 block-eval space-y-2">
           <div class="font-bold">④ 结果评价与分析（为什么 20 帧自检标 17/20 却说它极好？）</div>
           <p style="color: var(--text-secondary);">
-            <strong style="color: var(--status-success);">整体极佳，不需要重跑空三。</strong> 平均重投影误差仅 <strong><code>0.70 px</code></strong>（不到 1 个像素）。抽 20 张建图照片捂住位姿做自检（强制不准匹配自己）：
+            <strong style="color: var(--status-success);">整体极佳，不需要重跑空三。</strong> 平均重投影误差仅 <strong><code>0.70 px</code></strong>（不到 1 个像素）。抽取 20 张建图图像隐藏真实位姿做定位自检（禁止自身图像参与匹配）：
           </p>
           <ul class="list-disc pl-5 space-y-1 text-xs md:text-sm" style="color: var(--text-secondary);">
             <li>报告标 17/20 是因为门槛设了超严苛的 <code>&le; 2 cm / 0.20°</code>，其实其中 2 帧误差只有 <code>0.71 cm / 0.23°</code> 和 <code>0.66 cm / 0.32°</code>，按学术界常用门槛 <code>&le; 5 cm / 0.4°</code> 实为 <strong>19/20（95%）高分通过</strong>！</li>
@@ -353,7 +353,7 @@
           <summary>读到这里你可能会问：什么叫“随后锁定真值位姿执行 COLMAP 三角化”？“20 帧自定位质检”怎么做的、为什么选 20 帧？</summary>
           <div class="qa-body">
             • <strong>“随后锁定真值位姿三角化”</strong>：普通 COLMAP 是“两件事一起猜”——既猜每张照片的相机位置，又猜墙上特征点的 3D 坐标，容易越建越漂移。我们的做法分两步：① 先只对 2D 照片上的特征点做亚像素位置精修（不动相机）；② <strong>随后把全部 4,908 张照片的仿真真值位姿彻底锁死（禁止改动）</strong>，只让 COLMAP 根据这些固定相机射出的视线交点，把 3D 点三角化算出来，保证点云和世界系零漂移对齐。<br />
-            • <strong>“20 帧自定位质检”</strong>：从 4,908 张建图图按顺序每隔约 245 张均匀抽 20 张（扫遍 8 条轨迹），捂住它们的真值位姿，<strong>强制禁止自己匹配自己</strong>，逼着它们只能靠周围其他视角的建图照片做匹配 + PnP 解算位姿，再和真值比误差。之所以选 20 帧，是因为它是工程上的<strong>快速冒烟测试（Smoke Test）</strong>——跑一遍只要 9 秒，既能立刻揪出坐标系或特征库 Bug，又不浪费几十分钟（真正的全量独立大考留给第 3 步的 <code>query_rgb</code>）。
+            • <strong>“20 帧自定位质检”</strong>：从 4,908 张建图图按顺序每隔约 245 张均匀抽 20 张（扫遍 8 条轨迹），隐藏它们的真值位姿，<strong>强制禁止自己匹配自己</strong>，逼着它们只能靠周围其他视角的建图照片做匹配 + PnP 解算位姿，再和真值比误差。之所以选 20 帧，是因为它是工程上的<strong>快速冒烟测试（Smoke Test）</strong>——跑一遍只要 9 秒，既能立刻定位出坐标系或特征库 Bug，又不浪费几十分钟（真正的全量独立评测留给第 3 步的 <code>query_rgb</code>）。
           </div>
         </details>
 
@@ -385,7 +385,7 @@
     <section id="stage-2b" class="card p-5 md:p-7 space-y-5">
       <div class="step-band flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div class="text-xs font-semibold" style="color: var(--accent-primary);">第一幕 · 修地基（3 / 4）</div>
+          <div class="text-xs font-semibold" style="color: var(--accent-primary);">阶段一 · 基础地图构建（3 / 4）</div>
           <h2 class="text-xl md:text-2xl font-bold">第 2 步 · 底图 B：三维避障场（3D ESDF）与 2 cm 表面网格（TSDF）</h2>
         </div>
         <span class="px-3 py-1 rounded-full text-xs font-semibold tag-done">✅ 818/818 净空全过</span>
@@ -395,14 +395,14 @@
         <div class="subcard p-4 block-why">
           <div class="font-bold">① 为什么要建底图 B？</div>
           <p class="mt-1" style="color: var(--text-secondary);">
-            底图 A 是稀疏特征点，白墙上没点不代表没墙！为了防止规划出的无人机路线撞墙，同时防止打分大脑“透视穿墙”把隔壁房间的特征点误算进视野，必须建一张<strong>实打实的实体障碍物与安全距离地图</strong>。
+            底图 A 是稀疏特征点，白墙上没点不代表没墙！为了防止规划出的无人机路线撞墙，同时防止可定位性预测模型出现“穿墙透视”误判把隔壁房间的特征点误算进视野，必须建一张<strong>实打实的实体障碍物与安全距离地图</strong>。
           </p>
         </div>
 
         <div class="subcard p-4 block-how">
           <div class="font-bold">② 具体怎么做？（TSDF 和 ESDF 各自干什么）</div>
           <ul class="list-disc pl-5 mt-1 space-y-1" style="color: var(--text-secondary);">
-            <li><strong>先用 2 cm TSDF 糊出精准墙壁外壳</strong>：用 818 帧全景深度图 + <code>erp_valid</code> 掩码，对全楼统一按 <code>2 cm</code> 精度融合出三维三角网格（<code>hospital_tsdf_mesh.ply</code>）。这么细是因为医院有很多 <code>6 cm</code> 薄隔墙，直接用 <code>10 cm</code> 粗格子会把墙画胖、卡死窄门。</li>
+            <li><strong>先通过 2 cm 精度 TSDF 重建精细墙体表面</strong>：用 818 帧全景深度图 + <code>erp_valid</code> 掩码，对全楼统一按 <code>2 cm</code> 精度融合出三维三角网格（<code>hospital_tsdf_mesh.ply</code>）。这么细是因为医院有很多 <code>6 cm</code> 薄隔墙，直接用 <code>10 cm</code> 粗格子会把墙画胖、卡死窄门。</li>
             <li><strong>再对全楼统一算出 3D ESDF 距离查表</strong>：把整栋楼切成 <code>10 cm</code> 三维小格子（<code>777×434×111</code>），量出每个格子中心到这张 2 cm 精准墙面的最短直线距离——自由空间记正数（离墙几米），墙体内部记负数，同时记录哪里是未观测的未知区。</li>
           </ul>
         </div>
@@ -450,7 +450,7 @@
         <details class="qa">
           <summary>概念大白话定义：TSDF 和 ESDF 区别是什么？“悬停梯度箭头 ∇d”代表什么？是不是只有薄墙用了 TSDF？</summary>
           <div class="qa-body">
-            • <strong>TSDF（精细建模师）</strong>：只关心墙面附近极薄一层（<code>±4 cm</code>），专门用来糊出高精度的三维实体表面三角网格（Mesh）；<strong>ESDF（避障导航员）</strong>：记录三维空间里<strong>每一个格子</strong>到最近墙面的真实直线米数（自由空间为正，墙体内部为负），专门给路径规划器毫秒级查避障距离。<br />
+            • <strong>TSDF（表面重建场）</strong>：只关心墙面附近极薄一层（<code>±4 cm</code>），专门用于重建高精度的三维实体表面三角网格（Mesh）；<strong>ESDF（欧氏距离场）</strong>：记录三维空间里<strong>每一个格子</strong>到最近墙面的真实直线米数（自由空间为正，墙体内部为负），专门给路径规划器毫秒级查避障距离。<br />
             • <strong>梯度箭头 <code>∇d</code></strong>：指向“离最近墙面变远最快”的<strong>垂直推斥方向</strong>。当规划出的路线太贴墙（如 <code>&lt; 0.35 m</code>）时，优化器沿着这个箭头把轨迹往走廊中央平滑推开。<br />
             • <strong>不是“薄墙用 TSDF、其他用 ESDF”的拼凑！</strong> 医院 <code>6 cm</code> 薄隔墙只是暴露粗体素虚胖问题的导火索；Codex 是对<strong>全楼所有表面</strong>统一用 <code>2 cm</code> TSDF 建出全局三角网格，再对全楼全部 3,743 万个 <code>10 cm</code> 格点一视同仁地算到这张全局三角表面的真实最短距离，最终得到一张全场景统一的高精度 3D ESDF。
           </div>
@@ -476,7 +476,7 @@
     <section id="stage-2c" class="card p-5 md:p-7 space-y-5">
       <div class="step-band flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div class="text-xs font-semibold" style="color: var(--accent-primary);">第一幕 · 修地基（4 / 4）</div>
+          <div class="text-xs font-semibold" style="color: var(--accent-primary);">阶段一 · 基础地图构建（4 / 4）</div>
           <h2 class="text-xl md:text-2xl font-bold">第 2 步 · 底图 C：3DGS 闭环实时新视角渲染器</h2>
         </div>
         <span class="px-3 py-1 rounded-full text-xs font-semibold tag-done">✅ 32.52 dB · 闭环可用</span>
@@ -486,7 +486,7 @@
         <div class="subcard p-4 block-why">
           <div class="font-bold">① 为什么要训一个 3DGS 模型？</div>
           <p class="mt-1" style="color: var(--text-secondary);">
-            等到第 7 步，我们的规划算法会给无人机算出一条<strong>全新的绕行轨迹和转头角度</strong>。现实中我们手里并没有那些新位置拍过的真实照片——所以必须训练一个 <strong>3DGS（三维高斯泼溅）渲染器</strong>，给它任意新坐标和新朝向，它就能实时渲染出一张逼真的“假照片”，假装是无人机机载摄像头拍到的画面，再送进 <code>hloc</code> 考定位！
+            等到第 7 步，我们的规划算法会给无人机算出一条<strong>全新的绕行轨迹和转头角度</strong>。现实中我们手里并没有那些新位置拍过的真实照片——所以必须训练一个 <strong>3DGS（三维高斯泼溅）渲染器</strong>，给它任意新坐标和新朝向，它就能实时渲染出一张高保真的新视角合成图像，用于模拟无人机机载相机拍摄的画面，再送进 <code>hloc</code> 考定位！
           </p>
         </div>
 
@@ -524,7 +524,7 @@
         <div class="subcard p-4 block-next">
           <div class="font-bold">⑤ 对下一步有什么用？</div>
           <p class="mt-1" style="color: var(--text-secondary);">
-            第 3–6 步暂时用不到它；到了<strong>第 7 步端到端闭环大考</strong>时，它就是全场所有规划算法的“实时机载摄像头”。
+            第 3–6 步暂时用不到它；到了<strong>第 7 步端到端闭环评测</strong>时，它就是全场所有规划算法的“实时机载摄像头”。
           </p>
         </div>
 
@@ -550,8 +550,8 @@
     <section id="stage-3" class="card p-5 md:p-7 space-y-5">
       <div class="step-band flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div class="text-xs font-semibold" style="color: var(--accent-primary);">第二幕 · 出考卷与摸底</div>
-          <h2 class="text-xl md:text-2xl font-bold">第 3 步：独立考官、被动基线与 1,440 条真实多朝向标签</h2>
+          <div class="text-xs font-semibold" style="color: var(--accent-primary);">阶段二 · 独立基准与基线评测</div>
+          <h2 class="text-xl md:text-2xl font-bold">第 3 步：独立定位评测、被动基线与 1,440 帧多朝向真值标签</h2>
         </div>
         <span class="px-3 py-1 rounded-full text-xs font-semibold tag-done">✅ 98% 高质量完成 · 445 MB</span>
       </div>
@@ -560,11 +560,11 @@
         <div class="subcard p-4 block-why">
           <div class="font-bold">① 为什么要干这一步？（三大目的，绝不是训练模型！）</div>
           <p class="mt-1" style="color: var(--text-secondary);">
-            在开始做自己的创新算法之前，必须先把<strong>“对手最底线的分数”</strong>和<strong>“公平的期末考卷”</strong>冻结好。我们严格只用师兄提前分好的官方留出测试集 <code>hospital/query_rgb (split == "test")</code>（6 条从未参与建图的真实飞行轨迹，绝不碰 <code>train/dev</code> 防泄题），一口气干三件事：
+            在开始做自己的创新算法之前，必须先把<strong>“对手最底线的分数”</strong>和<strong>“公平的统一评测基准”</strong>冻结好。我们严格只用师兄提前分好的官方留出测试集 <code>hospital/query_rgb (split == "test")</code>（6 条从未参与建图的真实飞行轨迹，绝不碰 <code>train/dev</code> 防泄题），一口气干三件事：
           </p>
           <ul class="list-disc pl-5 mt-1 space-y-1" style="color: var(--text-secondary);">
-            <li><strong>3A（摸底考）</strong>：测出“不主动转头、一直朝前飞”到底有多容易失锁、具体死在哪些走廊；</li>
-            <li><strong>3B（给第 4 步造标准答案）</strong>：因为 <code>query_rgb</code> 本身也是 360° 全景图，不用 3DGS 就能裁出 100% 真实的 18 个朝向画面，拿 <code>hloc</code> 批出 <strong>1,440 条真实 0/1 标签</strong>，专供第 4 步考各路打分大脑谁预测最准；</li>
+            <li><strong>3A（被动基线评测）</strong>：测出“不主动转头、一直朝前飞”到底有多容易失锁、具体在哪些走廊区域易失锁；</li>
+            <li><strong>3B（给第 4 步造标准答案）</strong>：因为 <code>query_rgb</code> 本身也是 360° 全景图，不用 3DGS 就能裁出 100% 真实的 18 个朝向画面，拿 <code>hloc</code> 批出 <strong>1,440 条真实 0/1 标签</strong>，专供第 4 步考各路可定位性模型谁预测最准；</li>
             <li><strong>3C（给第 5–7 步冻结统一试卷）</strong>：定死 6 组起终点任务，确保以后所有对比算法同考一张卷。</li>
           </ul>
         </div>
@@ -575,9 +575,9 @@
             同时记录三档国际通用定位误差及格线：<strong><code>&le; 5 cm / 0.4°</code>（极高精度）</strong>、<strong><code>&le; 10 cm / 1.0°</code>（标准精度）</strong>、<strong><code>&le; 25 cm / 2.0°</code>（安全容错）</strong>，直接用厘米与角度衡量，清晰无歧义。
           </p>
           <figure class="acad-fig">
-            <img id="fig-step3-arch" alt="图 6：第 3 步独立测试集（query_rgb test 分割）三分支无泄漏评测与考题冻结流水线示意图" class="zoom-img w-full rounded-lg border" style="border-color: var(--border-secondary);" />
+            <img id="fig-step3-arch" alt="图 6：第 3 步独立测试集（query_rgb test 分割）三分支无泄漏评测与验证任务冻结流水线示意图" class="zoom-img w-full rounded-lg border" style="border-color: var(--border-secondary);" />
             <figcaption class="acad-cap">
-              <span class="fig-title">图 6：第 3 步独立留出测试集（<code>query_rgb</code> <code>test</code> 分割）三分支无泄漏评测与基准考题冻结架构图</span>
+              <span class="fig-title">图 6：第 3 步独立留出测试集（<code>query_rgb</code> <code>test</code> 分割）三分支无泄漏评测与基准任务冻结架构图</span>
               <strong>【图面要素】</strong> 左栏为独立于建图集的全景测试轨迹输入与底图 A/B；中栏为复用 <code>hloc</code> 金标准的双分支批卷引擎（3A 沿运动航向裁切前视基线、3B 80 位置 × 18 水平朝向全向采样）；右栏为三项标准化基准输出。<br />
               <strong>【结果与机理解析】</strong> 该设计在物理上切断了测试集向任何模型训练或参数调优回流的路径，利用 <code>query_rgb</code> 原生 360° 全景实现了“零 3DGS 渲染域差异”的真实多朝向可定位性真值采集。
             </figcaption>
@@ -683,14 +683,14 @@
           <summary>读到这里你可能会问：为什么只用 <code>test</code> 集不用 <code>train / dev</code>？这套验收规则在 ActLoc 论文里有吗？</summary>
           <div class="qa-body">
             • <strong>官方划分是谁给的</strong>：是师兄打包 <code>isaac_sim_3scenes</code> 时在 <code>query_rgb</code> 里提前分好的（<code>train</code> 24 条留给以后可能微调模型、<code>dev</code> 6 条留给调超参数、<code>test</code> 6 条严禁参与任何训练或调参，专用于出论文最终客观成绩单）。<br />
-            • <strong>ActLoc 论文里有这套验收流程吗？</strong> 没有！ActLoc 论文直接用现成仿真器拿地图；这套“5 帧对齐 / 20 帧自检 / 净空 0.35 m / PSNR &gt; 28 dB”是我们自己定的<strong>工程体检单元测试</strong>，目的是确保在自定义数据上拼出的底图零 Bug，避免后面跑 ActLoc 时分不清是算法错了还是底图建歪了。
+            • <strong>ActLoc 论文里有这套验收流程吗？</strong> 没有！ActLoc 论文直接用现成仿真器拿地图；这套“5 帧对齐 / 20 帧自检 / 净空 0.35 m / PSNR &gt; 28 dB”是我们自己定的<strong>工程校验单元测试</strong>，目的是确保在自定义数据上拼出的底图零 Bug，避免后面跑 ActLoc 时分不清是算法错了还是底图建歪了。
           </div>
         </details>
 
         <details class="qa">
           <summary>💡 进阶预判疑问（组会/审稿人高频追问）：既然第 3A 步被动前视在医院总通过率都有 99.06% 了，那做主动视觉定位还有必要吗？</summary>
           <div class="qa-body">
-            这是汇报和投稿时<strong>100% 会被问到的灵魂问题</strong>，有 3 层硬核回答：<br />
+            这是汇报和投稿时<strong>100% 会被问到的核心问题</strong>，有 3 层核心回应：<br />
             ① <strong>无人机安全服从“木桶效应”，1% 的连续失锁就足以炸机</strong>：<code>99%</code> 是因为顺着宽敞主走廊直飞占了绝大多数里程；但在那 1% 的 <code>F06</code> 暗走廊里，无人机发生了<strong>连续 2.48 m 的彻底失锁（误差飙到 2.75 m）</strong>，在仅 1~2 米宽的室内走廊里，一次连续失锁就意味着撞墙坠毁！<br />
             ② <strong>55% 位置暗藏“死亡朝向”</strong>：任务 3B 已经铁证全楼 <code>44/80</code> 的位置只要转错方向就失锁——实际巡检中无人机不可能永远顺着走廊中轴线直飞，只要涉及拐急弯、抵近病房门悬停检查或贴近外窗侧飞，被动固连镜头就会频繁撞进那 55% 的死亡扇区；<br />
             ③ <strong>医院是纹理最友好的首发场景</strong>：等第 8 步拓展到 <code>warehouse</code>（两排一模一样的对称工业货架），被动盲飞的退化还会剧烈放大。
@@ -703,7 +703,7 @@
     <section id="stage-4" class="card p-5 md:p-7 space-y-5">
       <div class="step-band flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div class="text-xs font-semibold" style="color: var(--status-success);">第三幕 · 造打分大脑（已完成实测！）</div>
+          <div class="text-xs font-semibold" style="color: var(--status-success);">阶段三 · 可定位性预测与可微场构建</div>
           <h2 class="text-xl md:text-2xl font-bold">第 4 步实测结果：FIF vs 白盒 vs 开源 ActLoc 盲测与可微代理场</h2>
         </div>
         <span class="px-3 py-1 rounded-full text-xs font-semibold tag-done">✅ 已验收 · 峰值显存 4.55 GB · 20.6 MB</span>
@@ -713,23 +713,23 @@
         <div class="subcard p-4 block-why">
           <div class="font-bold">① 为什么要干这一步？</div>
           <p class="mt-1" style="color: var(--text-secondary);">
-            无人机在起飞前手里没有新照片，必须有一个<strong>“不拍照片、只看底图就能预测某个位置朝某个方向看容不容易定位成功”的打分大脑</strong>。第 4 步先完成两项底层清理（4A），再把 3 类大脑请上擂台用第 3 步的 1,440 道真题公平盲测（4B，绝不在测试集上调参！），最后验证把离散打分变成<strong>带平滑导数（梯度）的可微场</strong>有多快多准（4C）。
+            无人机在起飞前手里没有新照片，必须有一个<strong>“不拍照片、只看底图就能预测某个位置朝某个方向看容不容易定位成功”的可定位性模型</strong>。第 4 步先完成两项底层清理（4A），再基于第 3 步的 1,440 帧多朝向真实标签对 3 类可定位性场执行公平离线盲测（4B，绝不在测试集上调参！），最后验证把离散打分变成<strong>带平滑导数（梯度）的可微场</strong>有多快多准（4C）。
           </p>
         </div>
 
         <div class="subcard p-4 block-how space-y-3">
-          <div class="font-bold">② 擂台上的 3 位选手分别是怎么干活的？</div>
+          <div class="font-bold">② 参与对比的 3 类可定位性场原理</div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs md:text-sm">
             <div class="card p-3.5 space-y-1.5">
-              <div class="font-bold" style="color: var(--accent-primary);">选手 1：FIF（前人解析数学派）</div>
+              <div class="font-bold" style="color: var(--accent-primary);">模型 1：FIF（基于解析几何的费舍尔信息场）</div>
               <p style="color: var(--text-secondary);">用几何公式算“相机微微晃动时，画面里每个可见 3D 点在照片上会挪动多少像素（雅可比矩阵 <code>J</code>）”，再把所有可见点的约束力累加成一个 <strong>6×6 抗晃总表（费舍尔信息矩阵）</strong>，取 <code>log det</code> 或最小特征值 <code>min eig</code> 当分数。</p>
             </div>
             <div class="card p-3.5 space-y-1.5">
-              <div class="font-bold" style="color: var(--accent-primary);">选手 2：开源 ActLoc（前人最新顶会 SOTA）</div>
+              <div class="font-bold" style="color: var(--accent-primary);">模型 2：开源 ActLoc（基于双流交叉注意力的深度模型）</div>
               <p style="color: var(--text-secondary);">直接调用官方预训练双流 Transformer（<strong>零样本，从未见过医院场景！</strong>），输入当前位置周围的 3D 稀疏点 + 建图相机位姿，一次前向推理 <strong>19.17 ms</strong> 同时吐出 18 个水平朝向的定位成功概率。</p>
             </div>
             <div class="card p-3.5 space-y-1.5">
-              <div class="font-bold" style="color: var(--accent-secondary);">选手 3：初版白盒场 + 可微样条代理场</div>
+              <div class="font-bold" style="color: var(--accent-secondary);">模型 3：初版白盒几何场 + 可微样条代理场</div>
               <p style="color: var(--text-secondary);"><strong>初版白盒场</strong>：纯手工组合轻量去遮挡 + <code>n_obs</code> 余弦 + <code>6×8</code> 画面分箱均匀度，18 朝向仅 <code>5.64 ms</code>。<br /><strong>4C 可微代理场</strong>：把全楼 3,921 个安全网格点上的 18 朝向分数用 XY 三次 B 样条 + 周期 yaw 样条光滑拟合，CPU 单次查询仅 <strong>0.001 ms</strong> 且带解析梯度！</p>
             </div>
           </div>
@@ -860,7 +860,7 @@
           <div class="font-bold">④ 结果深度评价与“颠覆性架构升级决策”！（最关键洞察）</div>
           <ul class="list-disc pl-5 space-y-1.5" style="color: var(--text-secondary);">
             <li><strong>震撼发现 ①：开源 ActLoc 零样本在医院表现极强！</strong> 在 <code>&le; 10 cm / 1.0°</code> 下 ROC-AUC 达 <strong><code>0.8233</code></strong>，44 个混合位置 Top-1 选角 <strong><code>44/44 = 100%</code> 全中</strong>，而且在 RTX 4060 Ti 上 18 朝向只要 <strong><code>19.17 ms</code></strong>（远比预想的 100 ms 快 5 倍！），并且把“窗外 9.2% 高边缘失败”准确排到倒数第一 <code>18/18</code>！</li>
-            <li><strong>震撼发现 ②：初版白盒场为什么拉胯（AUC 0.534、热图发黑），却立了一个奇功？</strong> 初版白盒场把几乎所有走廊分数压到了 <code>0.0001 ~ 0.04</code>，整体排序能力弱于 FIF 和 ActLoc，<strong>不能直接拿它去驱动第 5–6 步规划</strong>。但在“纯白墙失败（<code>F02_V02_000671 @ 280°</code>）”专项案例里，<strong>白盒场靠轻量遮挡网格把它精准排在 <code>17/18</code>（0.0004 分）</strong>，而没有遮挡网格的 ActLoc 却被薄墙后的点骗到了 <code>5/18</code>（0.94 分）——说明<strong>两者的优势正好互补</strong>！</li>
+            <li><strong>关键发现 ②：初版白盒场整体排序偏弱（AUC 0.534、热图偏暗），却在遮挡判定上展现出互补价值</strong> 初版白盒场把几乎所有走廊分数压到了 <code>0.0001 ~ 0.04</code>，整体排序能力弱于 FIF 和 ActLoc，<strong>不能直接拿它去驱动第 5–6 步规划</strong>。但在“纯白墙失败（<code>F02_V02_000671 @ 280°</code>）”专项案例里，<strong>白盒场靠轻量遮挡网格把它精准排在 <code>17/18</code>（0.0004 分）</strong>，而没有遮挡网格的 ActLoc 却被薄墙后的点骗到了 <code>5/18</code>（0.94 分）——说明<strong>两者的优势正好互补</strong>！</li>
             <li><strong>黄金架构升级（只需 75 秒！）</strong>：既然 ActLoc 跑完 1 个点只要 <code>19.17 ms</code>，跑完医院全部 <code>3,921</code> 个 <code>0.5 m</code> 安全格点总共只需要 <strong><code>3,921 × 0.019 s ≈ 75 秒</code></strong>！我们直接把 <strong>ActLoc（再叠加轻量遮挡安全门控，补齐它的薄墙短板！）</strong> 烘焙进第 4C 步这套 <code>0.49 MB</code> 的光滑样条可微代理场里，瞬间同时获得：<strong>ActLoc 级顶级准度（Top-1 100%）+ 不到 1 微秒（0.001 ms）的超高速前端搜路 + <code>10⁻⁹</code> 精度解析梯度（后端联合轨迹优化）</strong>！</li>
           </ul>
 
@@ -877,10 +877,10 @@
             <summary>读到这里你可能会问：“白盒排 17/18、ActLoc 排 5/18，两者正好互补”具体是什么意思？</summary>
             <div class="qa-body">
               先把“排第几名（<code>x/18</code>）”翻译成人话：在同一个位置有 <strong>18 个候选朝向</strong>（每隔 20° 一个），算法会给这 18 个方向从高到低排个名——<strong>第 <code>1/18</code> 名</strong>代表“算法最推荐看这个方向”，<strong>第 <code>18/18</code> 名</strong>代表“算法觉得这个方向最差、千万别看”。<br />
-              • 在 <code>F02_V02_000671</code> 这个位置，朝向 <code>280°</code> 实际正对着一面 <strong>100% 纯白墙（定位必死！）</strong>，所以靠谱的算法应该把它排在倒数（<code>17/18</code> 或 <code>18/18</code>）。<br />
+              • 在 <code>F02_V02_000671</code> 这个位置，朝向 <code>280°</code> 实际正对着一面 <strong>100% 纯白墙（必然发生视觉定位失效）</strong>，所以靠谱的算法应该把它排在倒数（<code>17/18</code> 或 <code>18/18</code>）。<br />
               • <strong>为什么白盒场抓准了（排 <code>17/18</code>，仅 0.0004 分）？</strong> 因为白盒场手握 <code>5.23 MB</code> 实体墙面遮挡网格，射线一发射就被白墙物理挡死了，一眼看出“墙面上几乎没 3D 点 → 极差！”。<br />
-              • <strong>为什么 ActLoc 被骗了（排 <code>5/18</code>，打了 0.94 分）？</strong> 因为 ActLoc 没有实体墙面网格，全靠神经网络自己猜哪里有墙；这面医院隔墙很薄、墙背面紧挨着走廊的 3D 点和建图相机，导致神经网络误以为“穿过薄墙能看到那些点”，给了一个虚高分。<br />
-              • <strong>互补的价值</strong>：面对大玻璃窗（<code>F05_V01_000780 @ 260°</code>），ActLoc 准确把它排在倒数第一 <strong><code>18/18</code></strong>；面对纯白薄墙，轻量遮挡网格准确把它压到 <strong><code>17/18</code></strong>。把两者合体（<strong>ActLoc 分数 × 轻量遮挡门控</strong>），窗外和白墙两类死穴就全被封死了！
+              • <strong>为何 ActLoc 出现穿墙误判（排 <code>5/18</code>，打了 0.94 分）？</strong> 因为 ActLoc 没有实体墙面网格，全靠神经网络自己猜哪里有墙；这面医院隔墙很薄、墙背面紧挨着走廊的 3D 点和建图相机，导致神经网络误以为“穿过薄墙能看到那些点”，给了一个虚高分。<br />
+              • <strong>互补的价值</strong>：面对大玻璃窗（<code>F05_V01_000780 @ 260°</code>），ActLoc 准确把它排在倒数第一 <strong><code>18/18</code></strong>；面对纯白薄墙，轻量遮挡网格准确把它压到 <strong><code>17/18</code></strong>。将两者融合（<strong>ActLoc 分数 × 轻量遮挡门控</strong>），窗外和白墙两类死穴就全被封死了！
             </div>
           </details>
 
@@ -898,7 +898,7 @@
             <summary>💡 进阶预判疑问：如果不用“XY 三次 B 样条 + 周期 yaw 样条”，直接每次现场算 ActLoc，或者只存格点做最近邻/普通线性插值行不行？</summary>
             <div class="qa-body">
               都能查出分数，但各有致命硬伤：<br />
-              • <strong>若不存格点、每次现场调 ActLoc</strong>：单次约 <code>20 ms</code>，第 5 步搜路扩展几千个节点、第 6 步 L-BFGS-B 迭代评估上万次，规划一条轨迹会卡死几分钟；<br />
+              • <strong>若不存格点、每次现场调 ActLoc</strong>：单次约 <code>20 ms</code>，第 5 步搜路扩展几千个节点、第 6 步 L-BFGS-B 迭代评估上万次，单条轨迹规划将耗时数分钟；<br />
               • <strong>若存好 3,921 个格点但只查最近邻</strong>：速度虽快，但地图呈“离散台阶状”，平地上导数处处为 <code>0</code>、台阶边缘导数无穷大，第 6 步梯度优化器完全不知道往哪爬坡，直接罢工；<br />
               • <strong>若改用普通线性插值</strong>：地图变成“带尖折棱角的折纸”，每跨过一条 <code>0.5 m</code> 格线或 <code>20°</code> 角度线，梯度就会突然跳变导致优化器来回震荡，且不加周期约束会在 <code>359° → 1°</code> 处断裂。<br />
               因此，<strong>“提前烘焙格点（提速 2 万倍至 0.001 ms）+ 三次样条与周期样条（处处二阶光滑连续无折痕）”</strong>是兼顾实时搜路与梯度轨迹稳定收敛的最优解。
@@ -929,7 +929,7 @@
         <div class="subcard p-4 block-why">
           <div class="font-bold">① 为什么要加这一步升级？</div>
           <p class="mt-1" style="color: var(--text-secondary);">
-            第 4B 步发现：开源 ActLoc 整体极强（Top-1 100%），但在薄白墙处偶尔会被墙后点骗；而我们的 <code>5.23 MB</code> 轻量遮挡网格专克薄白墙。第 4D 步把两者合体，并花 131 秒把全楼 <code>3,921</code> 个安全格点一次性烘焙成 <strong><code>0.31 MB</code> 光滑可微样条场</strong>，让后面第 5–6 步既享受顶级准度，又享受不到 1 微秒的超快查询与解析梯度！
+            第 4B 步发现：开源 ActLoc 整体极强（Top-1 100%），但在薄白墙处偶尔易受墙后特征点误导；而我们的 <code>5.23 MB</code> 轻量遮挡网格可精准抑制薄白墙处的穿墙误判。第 4D 步将两者融合，并花 131 秒把全楼 <code>3,921</code> 个安全格点一次性烘焙成 <strong><code>0.31 MB</code> 光滑可微样条场</strong>，让后面第 5–6 步既享受顶级准度，又享受不到 1 微秒的超快查询与解析梯度！
           </p>
         </div>
 
@@ -949,7 +949,7 @@
               <code>&le; 25 cm / 2.0°</code> ROC-AUC <code>0.8456 →</code> <strong style="color: var(--status-success);"><code>0.8747</code>（+0.0291！）</strong>、Top-1 <strong><code>44/44 = 100%</code></strong>！
             </li>
             <li><strong>两大死穴完美双杀</strong>：纯白墙（<code>F02_V02_000671 @ 280°</code>）从纯 ActLoc 的 <code>5/18</code>（0.943 分）直接压到 <strong><code>18/18</code>（0.0608 分，倒数第一！）</strong>；玻璃窗（<code>F05_V01_000780 @ 260°</code>）稳稳保持 <strong><code>18/18</code>（倒数第一！）</strong>。</li>
-            <li><strong>可微代理场体检</strong>：200 点解析梯度误差仅 <strong><code>1.47 × 10⁻⁸</code></strong>，<code>0°/360°</code> 接缝误差 <code>0.0</code>，CPU 查询仅 <strong><code>0.000972 ms</code></strong>！</li>
+            <li><strong>可微代理场校验</strong>：200 点解析梯度误差仅 <strong><code>1.47 × 10⁻⁸</code></strong>，<code>0°/360°</code> 接缝误差 <code>0.0</code>，CPU 查询仅 <strong><code>0.000972 ms</code></strong>！</li>
           </ul>
           <figure class="acad-fig">
             <img id="fig-step4d-slice" alt="图 16：第 4D 步 ActLoc × 轻量遮挡门控融合可微代理场在 Z = 1.50 m 层的全楼最大可达得分热图" class="zoom-img w-full rounded-lg border" style="border-color: var(--border-secondary);" />
@@ -988,7 +988,7 @@
     <section id="stage-5" class="card p-5 md:p-7 space-y-5">
       <div class="step-band flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div class="text-xs font-semibold" style="color: var(--status-success);">第四幕 · 规划真飞（Step 5 已完成！）</div>
+          <div class="text-xs font-semibold" style="color: var(--status-success);">阶段四 · 轨迹规划与闭环仿真（Step 5）</div>
           <h2 class="text-xl md:text-2xl font-bold">第 5 步：前端感知绕行路径搜索（🌟 创新点 ①）</h2>
         </div>
         <span class="px-3 py-1 rounded-full text-xs font-semibold tag-done">✅ 8 组任务 16 条路径全过 · 仅增程 1.5%</span>
@@ -1052,7 +1052,7 @@
     <section id="stage-6" class="card p-5 md:p-7 space-y-5">
       <div class="step-band flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div class="text-xs font-semibold" style="color: var(--status-success);">第四幕 · 规划真飞（Step 6 已完成！）</div>
+          <div class="text-xs font-semibold" style="color: var(--status-success);">阶段四 · 轨迹规划与闭环仿真（Step 6）</div>
           <h2 class="text-xl md:text-2xl font-bold">第 6 步：固连相机四旋翼全时域 <code>(x, y, z, ψ)</code> 联合轨迹优化（🌟 创新点 ②）</h2>
         </div>
         <span class="px-3 py-1 rounded-full text-xs font-semibold tag-done">✅ 40 条轨迹 0 碰撞 · 比 ActLoc 稳 7.5 倍、快 20 秒</span>
@@ -1137,9 +1137,9 @@
           <details class="qa">
             <summary>读到这里你可能会问：什么是 RMS Jerk？为什么 ActLoc 绿线会抖动 7.5 倍还多飞了 20 秒？</summary>
             <div class="qa-body">
-              • <strong>什么是 RMS Jerk（均方根加加速度）？</strong> 速度变化快慢是加速度，<strong>加速度变化快慢就是 Jerk（急动度）</strong>——坐车时司机猛踩油门又猛踩刹车让你往前一栽，那就是 Jerk 极大！RMS Jerk 越低，说明无人机飞得越稳、越省电、机载画面越不容易产生运动模糊。<br />
-              • <strong>为什么 ActLoc 绿线又抖又慢？</strong> 因为 ActLoc 原文是“单步近视贪心”：每飞 20 厘米只挑一个离散整数格（比如突然从 0° 跳到 60°），导致偏航角呈台阶状突变（看图 18 第 3 行绿线，角速度尖峰反复冲到 <code>±1.1 rad/s</code> 极限！）。为了不违反真实物理角速度上限，无人机在每个拐角和跳变点都被迫<strong>急刹车停下来等转头</strong>，结果飞行时间被硬生生拖长了 20 秒（42s → 62s），Jerk 飙升 7.5 倍！<br />
-              • <strong>为什么我们的紫线（<code>Ours-FullJoint</code>）既高分又丝滑？</strong> 因为我们的全时域样条优化能“一眼看到终点”，提前十几米就开始柔和预转头，完全不需要急刹车！
+              • <strong>什么是 RMS Jerk（均方根加加速度）？</strong> 速度变化快慢是加速度，<strong>加速度变化快慢就是 Jerk（急动度）</strong>——坐车时司机频繁急加速与急减速带来的顿挫感，那就是 Jerk 极大！RMS Jerk 越低，说明无人机飞得越稳、越省电、机载画面越不容易产生运动模糊。<br />
+              • <strong>为什么 ActLoc 绿线又抖又慢？</strong> 因为 ActLoc 原文是“单步近视贪心”：每飞 20 厘米只挑一个离散整数格（比如突然从 0° 跳到 60°），导致偏航角呈台阶状突变（看图 18 第 3 行绿线，角速度尖峰反复冲到 <code>±1.1 rad/s</code> 极限！）。为了不违反真实物理角速度上限，无人机在每个拐角和跳变点都被迫<strong>减速制动停下来等转头</strong>，结果飞行时间被硬生生拖长了 20 秒（42s → 62s），Jerk 飙升 7.5 倍！<br />
+              • <strong>为什么我们的紫线（<code>Ours-FullJoint</code>）既高分又丝滑？</strong> 因为我们的全时域样条优化能“一眼看到终点”，提前十几米就开始柔和预转头，避免了频繁加减速与剧烈姿态突变。
             </div>
           </details>
 
@@ -1147,8 +1147,8 @@
             <summary>💡 进阶预判疑问：你提到“固连相机四旋翼的俯仰角（Pitch）和前飞加速度是物理耦合的”，它们具体怎么耦合？对视觉定位有什么影响？</summary>
             <div class="qa-body">
               这是四旋翼飞行器最经典的<strong>欠驱动微分平坦（Differential Flatness）特性</strong>：<br />
-              四个螺旋桨的总升力永远垂直于机身平面向上吹。无人机要想<strong>向前加速</strong>，必须先把整个机身<strong>向前低头（产生俯仰倾角 Pitch）</strong>，让倾斜的升力分出一部分水平向前的推力；反过来<strong>急刹车减速</strong>时，机身必须<strong>向后仰头</strong>；拐弯产生向心加速度时，机身则必须<strong>侧倾（产生滚转角 Roll）</strong>！<br />
-              因为我们的相机是刚性死死拧在机头上的（没有独立三轴云台自动找平），<strong>机身一加速低头，镜头就跟着朝地板看；一急刹仰头，镜头就跟着朝天花板甩</strong>！如果像 <code>ActLoc-FixedPath</code> 那样频繁急刹（Jerk 高达 <code>0.64 m/s³</code>），真实飞行中相机俯仰角就会剧烈上下点头，导致视野脱出有效特征区甚至画面模糊。第 6 步导出的 <code>9,258</code> 个相机位姿已严格按加速度矢量与重力矢量合成恢复了每一帧真实的 Roll/Pitch 姿态，将在第 7 步 3DGS 渲染中接受最真实的物理检验！
+              四个螺旋桨的总升力永远垂直于机身平面向上吹。无人机要想<strong>向前加速</strong>，必须先把整个机身<strong>向前低头（产生俯仰倾角 Pitch）</strong>，让倾斜的升力分出一部分水平向前的推力；反过来<strong>减速制动减速</strong>时，机身必须<strong>向后仰头</strong>；拐弯产生向心加速度时，机身则必须<strong>侧倾（产生滚转角 Roll）</strong>！<br />
+              因为我们的相机是刚性固连于机头的（没有独立三轴云台自动找平），<strong>机身一加速低头，镜头就跟着朝地板看；一旦大幅减速仰头，镜头视场便会明显上抬</strong>！如果像 <code>ActLoc-FixedPath</code> 那样频繁急停减速（Jerk 高达 <code>0.64 m/s³</code>），真实飞行中相机俯仰角就会剧烈上下点头，导致视野脱出有效特征区甚至画面模糊。第 6 步导出的 <code>9,258</code> 个相机位姿已严格按加速度矢量与重力矢量合成恢复了每一帧真实的 Roll/Pitch 姿态，将在第 7 步 3DGS 渲染中接受最真实的物理检验！
             </div>
           </details>
         </div>
@@ -1156,7 +1156,7 @@
         <div class="subcard p-4 block-eval">
           <div class="font-bold">④ 结果评价与清醒提醒</div>
           <p class="mt-1" style="color: var(--text-secondary);">
-            <strong style="color: var(--status-success);">全部 40 条轨迹（9,258 个 5 Hz 位姿）在 100 Hz 加密体检下 0 碰撞、0 超限（最小净空 0.424 m），11 项单元测试全过。</strong><br />
+            <strong style="color: var(--status-success);">全部 40 条轨迹（9,258 个 5 Hz 位姿）在 100 Hz 加密碰撞校验下 0 碰撞、0 超限（最小净空 0.424 m），11 项单元测试全过。</strong><br />
             <strong>保持学术清醒</strong>：上面表里的 <code>0.9572</code> 只是“代理场上的预测分”，不能单凭预测分就宣布胜利——<strong>真正客观无偏的终极裁判</strong>，是接下来的<strong>第 7 步</strong>：把这 9,258 个真实含 roll/pitch 的固连相机位姿送进底图 C（3DGS）实时渲染出 9,258 张画面，再喂给底图 A（<code>hloc</code>）考真实定位成功率！
           </p>
         </div>
@@ -1164,7 +1164,7 @@
         <div class="subcard p-4 block-next">
           <div class="font-bold">⑤ 对下一步有什么用？</div>
           <p class="mt-1" style="color: var(--text-secondary);">
-            <code>data/08_trajectory_opt/hospital/trajectories_all_methods.json</code>（10.99 MB，含全部 5 组方法 × 8 组任务的 9,258 个 6-DoF 固连相机位姿）已完全封箱，直接交给<strong>第 7 步 3DGS + <code>hloc</code> 闭环真飞大考</strong>收割论文最终实验大表！
+            <code>data/08_trajectory_opt/hospital/trajectories_all_methods.json</code>（10.99 MB，含全部 5 组方法 × 8 组任务的 9,258 个 6-DoF 固连相机位姿）已冻结归档，直接交给<strong>第 7 步 3DGS + <code>hloc</code> 闭环仿真评测</strong>收割论文最终实验大表！
           </p>
         </div>
       </div>
@@ -1175,7 +1175,7 @@
       <div class="step-band flex flex-wrap items-center justify-between gap-2">
         <div>
           <div class="text-xs font-semibold" style="color: var(--status-success);">第四幕收官 · 真实物理闭环验证（已完成！）</div>
-          <h2 class="text-xl md:text-2xl font-bold">第 7 步：3DGS + <code>hloc</code> 9,258 帧端到端闭环真飞大考与根因诊断</h2>
+          <h2 class="text-xl md:text-2xl font-bold">第 7 步：3DGS + <code>hloc</code> 9,258 帧端到端闭环仿真评测与根因诊断</h2>
         </div>
         <span class="px-3 py-1 rounded-full text-xs font-semibold tag-done">✅ 12,173 帧 0 异常 · 显存 5.74 GB · 仅 61 MB</span>
       </div>
@@ -1307,7 +1307,7 @@
       <div class="step-band flex flex-wrap items-center justify-between gap-2">
         <div>
           <div class="text-xs font-semibold" style="color: var(--status-success);">第四幕 · 医院场景终极收官（零测试集调参 · 全榜登顶）</div>
-          <h2 class="text-xl md:text-2xl font-bold">第 7.5 步：零调参神经-几何双域融合场升级与 56 轨迹闭环翻盘大考</h2>
+          <h2 class="text-xl md:text-2xl font-bold">第 7.5 步：零调参神经-几何双域融合升级与 56 轨迹闭环复核</h2>
         </div>
         <span class="px-3 py-1 rounded-full text-xs font-semibold tag-done">已完成 🏆 · 全 8 任务三档全面第 1</span>
       </div>
@@ -1317,12 +1317,12 @@
         <div class="subcard p-4 space-y-1.5">
           <div class="font-bold">① 为什么要干这一步？（直击根因，绝不“刷分作弊”）</div>
           <p style="color: var(--text-secondary);">
-            第 7 步 9,258 帧闭环大考揪出了零样本 <code>ActLoc</code> 在窄暗西走廊（<code>E01</code>）上的致命域迁移：它把 <code>0.96</code> 的高分给了 2 m 外全黑重复病房门，却只给顺走廊远望（<code>3,300+</code> 路标、大深度视差）打 <code>0.82</code> 分；而第 4D 步的稀疏计数门控 <code>1 - exp(-N_vis / 15)</code> 在 <code>N_vis = 166</code> 时早已饱和到 <code>0.99998</code>，无力区分“近距平面贴墙”与“高视差长廊”。与此同时，纯几何派 <code>FIF</code> 虽能看懂走廊视差（<code>E01 81.3%</code>），却在 <code>Medium</code> 室内转弯门厅惨跌至 <code>56.0%</code>。我们需要一个<strong>零调参、物理互补、能直接一键迁移到 <code>warehouse</code> 与 <code>bistro</code></strong> 的双域融合场。
+            第 7 步 9,258 帧闭环仿真定位出零样本 <code>ActLoc</code> 在窄暗西走廊（<code>E01</code>）上的致命域迁移：它把 <code>0.96</code> 的高分给了 2 m 外全黑重复病房门，却只给顺走廊远望（<code>3,300+</code> 路标、大深度视差）打 <code>0.82</code> 分；而第 4D 步的稀疏计数门控 <code>1 - exp(-N_vis / 15)</code> 在 <code>N_vis = 166</code> 时早已饱和到 <code>0.99998</code>，无力区分“近距平面贴墙”与“高视差长廊”。与此同时，纯几何派 <code>FIF</code> 虽能看懂走廊视差（<code>E01 81.3%</code>），却在 <code>Medium</code> 室内转弯门厅惨跌至 <code>56.0%</code>。我们需要一个<strong>零调参、物理互补、能直接一键迁移到 <code>warehouse</code> 与 <code>bistro</code></strong> 的双域融合场。
           </p>
         </div>
 
         <div class="subcard p-4 space-y-1.5">
-          <div class="font-bold">② 具体怎么干？（零自由权重 · 零场景常数公式）</div>
+          <div class="font-bold">② 核心实现方法（零自由权重 · 零场景常数公式）</div>
           <p style="color: var(--text-secondary);">
             严格遵守<strong>“零测试集调参、零规划参数修改、零覆盖 Step 7 基线”</strong>三条铁律：仅在当前场景<strong>自身可达安全空间网格</strong>（<code>d_ESDF &ge; 0.35 m</code>，3,921 节点）的所有非退化视角（<code>&phi;_FIF &gt; -50</code>）上构建经验累积分布函数 <code>F_map(&middot;)</code>（把几何视差强度映射为无量纲分位数 <code>g_FIF &isin; [0, 1]</code>，彻底消灭第 4D 步中人为写的 <code>(logdet - 90)/15</code>），再与 <code>ActLoc &times; OccGate</code> 做<strong>等权对称几何平均（0.5 / 0.5）</strong>：
             <br />
@@ -1362,7 +1362,7 @@
 
       <!-- 7-row closed-loop grand table -->
       <div class="space-y-2">
-        <div class="text-sm font-bold">③-B 全 8 任务 56 条轨迹闭环真飞终极主表与消融对照（等权均值 · 含真实 roll/pitch · <code>&lt;0.15 m &amp; &lt;5°</code> 近重合排除）</div>
+        <div class="text-sm font-bold">③-B 全 8 任务 56 条轨迹闭环仿真主表与消融对照（等权均值 · 含真实 roll/pitch · <code>&lt;0.15 m &amp; &lt;5°</code> 近重合排除）</div>
         <div class="overflow-x-auto rounded-xl border" style="border-color: var(--border-primary);">
           <table class="w-full text-xs md:text-sm border-collapse">
             <thead style="background-color: var(--bg-tertiary); color: var(--text-secondary);">
@@ -1432,9 +1432,9 @@
         </figure>
 
         <figure class="acad-fig">
-          <img id="fig-step75-summary" alt="图 24：7 种方法 56 条轨迹闭环真飞总览与消融对比（柱状图、分难度热力图与精度-平滑度帕累托前沿）" class="zoom-img w-full rounded-lg border" style="border-color: var(--border-secondary);" />
+          <img id="fig-step75-summary" alt="图 24：7 种方法 56 条轨迹闭环仿真总览与消融对比（柱状图、分难度热力图与精度-平滑度帕累托前沿）" class="zoom-img w-full rounded-lg border" style="border-color: var(--border-secondary);" />
           <figcaption class="acad-cap">
-            <span class="fig-title">图 24：医院场景 7 种方法 56 条轨迹 3DGS + <code>hloc</code> 闭环真飞总览与完整消融对比：（a）全 8 任务三档成功率；（b）四难度分组 <code>&le; 10 cm / 1.0°</code> 热力图；（c）实测精度-平滑度帕累托前沿</span>
+            <span class="fig-title">图 24：医院场景 7 种方法 56 条轨迹 3DGS + <code>hloc</code> 闭环仿真总览与消融对比：（a）全 8 任务三档成功率；（b）四难度分组 <code>&le; 10 cm / 1.0°</code> 热力图；（c）实测精度-平滑度帕累托前沿</span>
             <strong>【图面要素】</strong> （a）对比 7 种方法在 <code>&le; 5 cm / 0.4°</code>、<code>&le; 10 cm / 1.0°</code> 与 <code>&le; 25 cm / 2.0°</code> 三档门槛下的等权平均成功率；（b）按 <code>Easy / Medium / Hard / Bypass</code> 展示各方法 <code>&le; 10 cm / 1.0°</code> 成功率矩阵；（c）以平均任务 RMS Jerk 为横轴、<code>&le; 10 cm / 1.0°</code> 成功率为纵轴绘制帕累托前沿。<br />
             <strong>【结果与机理解析】</strong> 子图（b）一图定乾坤地揭示了所有基线的“偏科短板”：<code>Passive</code> 在 Hard 掉坑（<code>75.5%</code>），<code>FIF-Joint</code> 在 Medium 掉坑（<code>56.0%</code>），三类 <code>ActLoc/v1</code> 方法在 Easy/Medium 全面崩盘（<code>21%~52%</code>）；唯有最底行的 <code>Ours-v2-FullJoint (Hybrid)</code> 实现<strong>四栏全亮无短板（87.0% / 80.4% / 99.5% / 98.1%）</strong>。子图（c）中黑色五角星（<code>Ours-v2-FullJoint</code>）独占左上角严格帕累托最优前沿（<code>91.25%</code> 最高精度 + <code>0.118 m/s³</code> 超平滑，较 <code>ActLoc-FixedPath</code> <code>0.640 m/s³</code> 平滑 5.4 倍）。
           </figcaption>
@@ -1454,7 +1454,7 @@
           <figcaption class="acad-cap">
             <span class="fig-title">图 26：<code>E01</code> 西走廊三方法同屏同步对比视频（<code>video_E01_comparison_v2.mp4</code>）三大关键时刻仪表盘拼图</span>
             <strong>【图面要素】</strong> 从左至右分别截取仿真时刻 <code>t = 4.4 s</code>、<code>9.0 s</code>、<code>13.6 s</code>；顶部三栏为 <code>ActLoc-FixedPath</code>、<code>Ours-v1-FullJoint</code> 与 <code>Ours-v2-FullJoint</code> 的实时第一视角与绿/红定位状态条（以 <code>&le; 10 cm / 1.0°</code> 判别），底部左侧为 ESDF 俯视图上的机位与固连相机水平视锥，右侧为实时滚动平移误差对数曲线。<br />
-            <strong>【结果与机理解析】</strong> 俯视相机视锥图给出了最震撼的“一眼懂”物理解释：粉色（<code>ActLoc</code>）与橙色（<code>v1</code>）视锥全程朝东偏北死盯 2 米外的黑墙，误差曲线持续在 <code>100~1,000 cm</code> 剧烈跳变；黑色方块（<code>Ours-v2-FullJoint</code>）则始终把视锥稳稳指向正南方的长廊通道，内点数保持在 <strong><code>150~201</code></strong>，黑色点状误差曲线平稳贴着 <code>10 cm</code> 线以下滑行！
+            <strong>【结果与机理解析】</strong> 俯视相机视锥图给出了最震撼的“一眼懂”物理解释：粉色（<code>ActLoc</code>）与橙色（<code>v1</code>）视锥全程朝东偏北持续对准 2 m 外的暗色墙面，误差曲线持续在 <code>100~1,000 cm</code> 剧烈跳变；黑色方块（<code>Ours-v2-FullJoint</code>）则始终把视锥稳稳指向正南方的长廊通道，内点数保持在 <strong><code>150~201</code></strong>，黑色点状误差曲线平稳贴着 <code>10 cm</code> 线以下滑行！
           </figcaption>
         </figure>
       </div>
@@ -1472,7 +1472,7 @@
         <div class="subcard p-4 space-y-1.5">
           <div class="font-bold">⑤ 对下一步有什么用？</div>
           <p style="color: var(--text-secondary);">
-            医院场景（<code>hospital</code>）全链路至此<strong>正式封箱收官</strong>！更重要的是，第 7.5 步这套<strong>零自由权重、零场景硬编码常数</strong>的 <code>ActLoc &times; OccGate &times; FIF-ECDF</code> 架构已经具备“换场景即跑”的完备泛化基因——下一步（第 8 步）只需原封不动把同一套代码和同一组参数直接投放到 <strong><code>warehouse</code>（高货架重复窄道）</strong> 与 <strong><code>bistro</code>（户外开放街景）</strong>，即可产出极具说服力的三场景顶会/顶刊主实验大表！
+            医院场景（<code>hospital</code>）全链路至此<strong>正式冻结归档收官</strong>！更重要的是，第 7.5 步这套<strong>零自由权重、零场景硬编码常数</strong>的 <code>ActLoc &times; OccGate &times; FIF-ECDF</code> 架构已经具备“换场景即跑”的完备泛化基因——下一步（第 8 步）只需原封不动把同一套代码和同一组参数直接投放到 <strong><code>warehouse</code>（高货架重复窄道）</strong> 与 <strong><code>bistro</code>（户外开放街景）</strong>，即可产出极具说服力的三场景顶会/顶刊主实验大表！
           </p>
         </div>
       </div>
@@ -1482,7 +1482,7 @@
         <details class="qa">
           <summary>💡 进阶预判疑问：既然第 6 步算出来 <code>Ours-FullJoint</code> 的平均预测分（0.9572）已经是全场第一了，为什么还必须跑第 7 步 3DGS + <code>hloc</code> 闭环测试才能发论文？</summary>
           <div class="qa-body">
-            第 7 步与第 7.5 步的真实对比给出了最震撼的答案！如果不跑独立 3DGS + <code>hloc</code> 闭环真飞，我们根本发现不了零样本 ActLoc 在医院西走廊对近距侧墙极度过自信（预测 <code>0.96</code>、实测仅 <code>4.5%</code>）的致命陷阱，也就不会诞生第 7.5 步这套把总榜从 <code>66.06%</code> 推上 <code>91.25%</code> 的零参数双域融合场！这正是顶会/顶刊严禁“既当运动员又当裁判员（Self-Evaluation Bias）”的原因。
+            第 7 步与第 7.5 步的真实对比给出了最震撼的答案！如果不跑独立 3DGS + <code>hloc</code> 闭环仿真，我们根本发现不了零样本 ActLoc 在医院西走廊对近距侧墙极度过自信（预测 <code>0.96</code>、实测仅 <code>4.5%</code>）的致命陷阱，也就不会诞生第 7.5 步这套把总榜从 <code>66.06%</code> 推上 <code>91.25%</code> 的零参数双域融合场！这正是顶会/顶刊严禁“既当运动员又当裁判员（Self-Evaluation Bias）”的原因。
           </div>
         </details>
 
@@ -1494,7 +1494,7 @@
         </details>
 
         <details class="qa">
-          <summary>💡 读到这里你可能会问 #29：为什么 Hybrid 场能在离线盲测和闭环真飞上同时打败 ActLoc 和 FIF 两个“单科优等生”？</summary>
+          <summary>💡 读到这里你可能会问 #29：为何 Hybrid 场在离线盲测与闭环仿真上能同时超越 ActLoc 与 FIF 两种单一范式方法？</summary>
           <div class="qa-body">
             因为两者犯的错正好<strong>正交互补</strong>：<code>ActLoc</code> 擅长从神经特征层面判断建图视角覆盖和跨视角外观可匹配性（所以在 <code>Medium</code> 室内门厅转角和 <code>Hard</code> 暗室入口表现稳健），但它缺少严格射影几何视差约束，在狭窄重复走廊会盲信 2 米近墙；<code>FIF</code> 严格衡量 6&times;6 射影雅可比几何视差（所以绝不盯近平面墙），但它不知道“某些点云在真实图像里纹理太暗/外观太模糊根本匹配不上”（所以 <code>FIF-Joint</code> 在 <code>Medium</code> 跌到 <code>56%</code>）。用对称几何平均做“逻辑与”，只有<strong>外观能匹配 AND 几何有视差 AND 没被薄墙遮挡</strong>的视角才能拿高分，于是把两派的短板一锅端掉！
           </div>
@@ -1521,7 +1521,7 @@
     <section id="stage-80" class="card p-5 md:p-7 space-y-5">
       <div class="step-band flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div class="text-xs font-semibold" style="color: var(--status-success);">第五幕 · 工程化整理与跨场景前哨体检</div>
+          <div class="text-xs font-semibold" style="color: var(--status-success);">阶段五 · 多场景架构重构与跨场景预检</div>
           <h2 class="text-xl md:text-2xl font-bold">Stage 8.0：按场景目录规整与多场景零硬编码重构（零重算 · SHA-256 零变化）</h2>
         </div>
         <span class="px-3 py-1 rounded-full text-xs font-semibold tag-done">已完成 ✅ · pytest 32/32 通过 · 0 断链</span>
@@ -1536,7 +1536,7 @@
         </div>
 
         <div class="subcard p-4 space-y-1.5">
-          <div class="font-bold">② 具体怎么干？（同盘原子移动 + 配置分层 + 白名单解除）</div>
+          <div class="font-bold">② 核心实现方法（同盘原子移动 + 配置分层 + 白名单解除）</div>
           <ul class="list-disc pl-4 space-y-1" style="color: var(--text-secondary);">
             <li><strong>数据仓按场景收拢</strong>：把医院全部 <strong>18,881 个文件（23.13 GB）</strong>同盘原子 <code>mv</code> 归入 <code>data/scenes/hospital/{01..09, _archive/}</code>，校验迁移前后 <strong>SHA-256 100% 字节级一致</strong>、<code>89</code> 条软链 <code>0</code> 断链；</li>
             <li><strong>配置与代码彻底去硬编码</strong>：<code>configs/</code> 规范分层为 <code>base/planner_frozen.yaml</code>（原医院动力学与代价权重一字不改冻结）、<code>base/pipeline_base.yaml</code> 与 <code>scenes/{hospital,warehouse,bistro}.yaml</code>；所有主脚本统一支持 <code>--scene</code>，并移除固定三场景白名单；</li>
@@ -1546,9 +1546,9 @@
       </div>
 
       <figure class="acad-fig">
-        <img id="fig-stage80-bistro-qc" alt="图 27：Stage 8.0 三场景只读前哨体检——bistro 户外街景飞行高度分布与天空无效深度比例" class="zoom-img w-full rounded-lg border" style="border-color: var(--border-secondary);" />
+        <img id="fig-stage80-bistro-qc" alt="图 27：Stage 8.0 三场景只读前哨校验——bistro 户外街景飞行高度分布与天空无效深度比例" class="zoom-img w-full rounded-lg border" style="border-color: var(--border-secondary);" />
         <figcaption class="acad-cap">
-          <span class="fig-title">图 27：Stage 8.0 三场景只读体检——<code>bistro</code> 户外街景相机高度范围与全景天空无效深度（<code>erp_valid == 0</code>）统计</span>
+          <span class="fig-title">图 27：Stage 8.0 三场景只读数据核验——<code>bistro</code> 户外街景相机高度范围与全景天空无效深度（<code>erp_valid == 0</code>）统计</span>
           <strong>【图面要素】</strong> 左图为 <code>bistro</code> 1,620 帧建图图与 39,125 帧查询图的真实世界高度 <code>Z</code>（最小/中位/最大）对比及设定的 <code>1.90 m</code> 飞行层虚线；右图为全部建图全景图中 <code>erp_valid == 0</code> 像素占全图及上半球的比例。<br />
           <strong>【结果与对后续 Stage 8B 的意义】</strong> 实测表明 <code>bistro</code> 街面存在微小起伏，<code>Z ∈ [1.75, 2.02] m</code>（中位 <code>1.87 m</code>），因此将 <code>configs/scenes/bistro.yaml</code> 飞行高度设定为 <code>1.90 m</code>；同时户外全景有 <strong>19.50%</strong>（上半球 <strong>38.25%</strong>）像素指向天空且深度无效，提前锁定了 Stage 8B 构建户外 ESDF 与 3DGS 时必须对天空做掩码过滤的重点。
         </figcaption>
@@ -1560,7 +1560,7 @@
       <div class="step-band flex flex-wrap items-center justify-between gap-2">
         <div>
           <div class="text-xs font-semibold" style="color: var(--status-success);">第五幕 · 零网络重训 / 零超参重调跨场景泛化实证</div>
-          <h2 class="text-xl md:text-2xl font-bold">Stage 8A：<code>warehouse</code> 工业高货架场景全链路闭环大考（48 主轨迹 + 12 复核轨迹）</h2>
+          <h2 class="text-xl md:text-2xl font-bold">Stage 8A：<code>warehouse</code> 工业高货架场景全链路闭环评测（48 主轨迹 + 12 复核轨迹）</h2>
         </div>
         <span class="px-3 py-1 rounded-full text-xs font-semibold tag-done">执行完整 ✅ · 两场景合计全榜第 1（95.24%）</span>
       </div>
@@ -1575,11 +1575,11 @@
         </div>
 
         <div class="subcard p-4 space-y-1.5">
-          <div class="font-bold">② 具体怎么干？（完全冻结流水线 + 新增 FlightBench 难度与算力对标）</div>
+          <div class="font-bold">② 核心实现方法（完全冻结流水线 + 新增 FlightBench 难度与算力对标）</div>
           <ul class="list-disc pl-4 space-y-1" style="color: var(--text-secondary);">
             <li><strong>8A-1 离线三底图</strong>：底图 A <code>972,112</code> 地标（去噪 <code>966,088</code>，重投影 <code>0.6655 px</code>，去源图自定位 <code>20/20</code>）；底图 B <code>0.10 m</code> ESDF + <code>2 cm</code> TSDF + 零误放行轻量遮挡网格（<code>4.71M</code> 面，一致率 <code>98.4%</code>，0 误放行）；底图 C <code>798,837</code> 高斯（留出集 <code>26.69 dB</code>，渲染定位 <code>19/20</code>）；</li>
-            <li><strong>8A-2 独立考卷 + 定量难度</strong>：仅用官方 <code>test</code> 划分采出 <code>1,440</code> 帧多朝向标签与 8 组任务，引入 <strong>FlightBench 风格 <code>TO / VO / AOL / Loc-Deprivation</code></strong> 定量难度；</li>
-            <li><strong>8A-3 ~ 8A-4 场烘焙与闭环真飞</strong>：在 <code>11,803</code> 安全节点烘焙 <code>Hybrid</code> 场（CPU 查询 <code>0.00176 ms</code>），生成 <strong>6 方法 × 8 任务 = 48 条轨迹（10,794 帧）</strong> + <code>H01/B01</code> <strong>12 条双渲染器轨迹（3,725 帧）</strong> + <code>B02</code> 同步视频，峰值显存 <code>5,698 MiB</code>（<code>5.97 GB &lt; 6.5 GB</code>），<code>0</code> 碰撞、<code>0</code> 帧异常跳过。</li>
+            <li><strong>8A-2 独立测试基准 + 定量难度评估</strong>：仅用官方 <code>test</code> 划分采出 <code>1,440</code> 帧多朝向标签与 8 组任务，引入 <strong>FlightBench 风格 <code>TO / VO / AOL / Loc-Deprivation</code></strong> 定量难度；</li>
+            <li><strong>8A-3 ~ 8A-4 场烘焙与闭环仿真</strong>：在 <code>11,803</code> 安全节点烘焙 <code>Hybrid</code> 场（CPU 查询 <code>0.00176 ms</code>），生成 <strong>6 方法 × 8 任务 = 48 条轨迹（10,794 帧）</strong> + <code>H01/B01</code> <strong>12 条双渲染器轨迹（3,725 帧）</strong> + <code>B02</code> 同步视频，峰值显存 <code>5,698 MiB</code>（<code>5.97 GB &lt; 6.5 GB</code>），<code>0</code> 碰撞、<code>0</code> 帧异常跳过。</li>
           </ul>
         </div>
       </div>
@@ -1603,7 +1603,7 @@
               <tr><td><code>ActLoc</code>（原版零样本）</td><td style="color: var(--status-error);">0.5559</td><td style="color: var(--status-error);">0.5491</td><td style="color: var(--status-error);">0.5437</td><td>5 / 8</td><td style="color: var(--status-error);">第 1/18（误判为最佳朝向！）</td></tr>
               <tr><td><code>ActLoc + OccGate</code>（v1）</td><td>0.5560</td><td>0.5492</td><td>0.5438</td><td>5 / 8</td><td style="color: var(--status-error);">第 1/18（近距离计数已饱和）</td></tr>
               <tr><td><code>FIF</code>（纯 6&times;6 费舍尔信息）</td><td>0.9404</td><td>0.9195</td><td>0.9278</td><td>7 / 8</td><td>第 18/18（正确识别极差视差）</td></tr>
-              <tr style="background-color: rgba(16, 185, 129, 0.09);"><td class="font-bold" style="color: var(--text-primary);"><code>Hybrid</code>（零参数 ECDF 融合）</td><td class="font-bold" style="color: var(--status-success);">0.9503 🏆</td><td class="font-bold" style="color: var(--status-success);">0.9345 🏆</td><td class="font-bold" style="color: var(--status-success);">0.9512 🏆</td><td class="font-bold" style="color: var(--status-success);">7 / 8</td><td class="font-bold" style="color: var(--status-success);">第 18/18（倒数第 1 精准避坑！）</td></tr>
+              <tr style="background-color: rgba(16, 185, 129, 0.09);"><td class="font-bold" style="color: var(--text-primary);"><code>Hybrid</code>（零参数 ECDF 融合）</td><td class="font-bold" style="color: var(--status-success);">0.9503 🏆</td><td class="font-bold" style="color: var(--status-success);">0.9345 🏆</td><td class="font-bold" style="color: var(--status-success);">0.9512 🏆</td><td class="font-bold" style="color: var(--status-success);">7 / 8</td><td class="font-bold" style="color: var(--status-success);">第 18/18（倒数第 1，准确规避失效视角）</td></tr>
             </tbody>
           </table>
         </div>
@@ -1611,7 +1611,7 @@
 
       <!-- Warehouse 48-trajectory closed-loop grand table -->
       <div class="space-y-2">
-        <div class="text-sm font-bold">③-B <code>warehouse</code> 全 8 任务 48 条轨迹闭环真飞总表（含真实 roll/pitch · 近重合排除 · 规划耗时与均速）</div>
+        <div class="text-sm font-bold">③-B <code>warehouse</code> 全 8 任务 48 条轨迹闭环仿真总表（含真实 roll/pitch · 近重合排除 · 规划耗时与均速）</div>
         <div class="overflow-x-auto rounded-xl border" style="border-color: var(--border-primary);">
           <table class="w-full text-xs md:text-sm border-collapse">
             <thead style="background-color: var(--bg-tertiary); color: var(--text-secondary);">
@@ -1676,7 +1676,7 @@
           <figcaption class="acad-cap">
             <span class="fig-title">图 30：<code>warehouse</code> 48 条闭环轨迹三档真实成功率分难度柱状对比图（<code>&le; 5 cm / 0.4°</code>、<code>&le; 10 cm / 1.0°</code>、<code>&le; 25 cm / 2.0°</code>）</span>
             <strong>【图面要素】</strong> 上、中、下三幅子图分别对应三档误差门槛，每幅依次列出 <code>Easy</code>、<code>Medium</code>、<code>Hard</code>、<code>Bypass</code> 与 <code>All 8</code> 总均值下的 6 方法表现。<br />
-            <strong>【结果与机理解析】</strong> 亮点集中在最考验能力的 <code>Hard</code> 组：<code>Passive</code>（<code>75.65%</code>）、<code>ActLoc-FixedPath</code>（<code>78.19%</code>）与未带几何视差的 <code>Ours-v1-FullJoint</code>（<code>73.21%</code>）在复杂货架遮挡区全部明显掉队；而 <strong><code>Ours-v2-FullJoint</code> 直接冲上 99.35%（<code>&le; 10 cm / 1.0°</code>）与 100.00%（<code>&le; 25 cm / 2.0°</code>）</strong>，相对 <code>Ours-v1-FullJoint</code> 暴涨 <strong>+26.14 pp</strong>，彻底证实双域融合在异构仓库中的关键泛化价值！
+            <strong>【结果与机理解析】</strong> 亮点集中在最考验能力的 <code>Hard</code> 组：<code>Passive</code>（<code>75.65%</code>）、<code>ActLoc-FixedPath</code>（<code>78.19%</code>）与未带几何视差的 <code>Ours-v1-FullJoint</code>（<code>73.21%</code>）在复杂货架遮挡区域均出现明显性能下滑；而 <strong><code>Ours-v2-FullJoint</code> 直接冲上 99.35%（<code>&le; 10 cm / 1.0°</code>）与 100.00%（<code>&le; 25 cm / 2.0°</code>）</strong>，相对 <code>Ours-v1-FullJoint</code> 暴涨 <strong>+26.14 pp</strong>，彻底证实双域融合在异构仓库中的关键泛化价值！
           </figcaption>
         </figure>
 
@@ -1694,7 +1694,7 @@
           <figcaption class="acad-cap">
             <span class="fig-title">图 32：<code>B02</code> 仓库货架通道三方法同屏同步对比视频（<code>video_warehouse_comparison.mp4</code>）关键时刻仪表盘拼图</span>
             <strong>【图面要素】</strong> 截取仿真 <code>t = 11.6 s</code>、<code>23.2 s</code>、<code>35.0 s</code> 三个时刻，上排展示 <code>Passive</code>、<code>ActLoc-FixedPath</code> 与 <code>Ours-v2-FullJoint</code> 的实时 3DGS 第一视角，下排展示 ESDF 俯视视锥与实时平移误差对数曲线。<br />
-            <strong>【结果与机理解析】</strong> <code>Ours-v2-FullJoint</code>（右栏/橙方块）稳定提前转角对准纹理丰富的高架/货箱特征区，全程绿标通关且规划/执行均速达 <strong>0.728 m/s</strong>（几乎是 <code>ActLoc-FixedPath</code> <strong>0.248 m/s</strong> 原地刹车蠕行的 3 倍快，Jitter 抖动降低 4 倍）。
+            <strong>【结果与机理解析】</strong> <code>Ours-v2-FullJoint</code>（右栏/橙方块）稳定提前转角对准纹理丰富的高架/货箱特征区，全程绿标通关且规划/执行均速达 <strong>0.728 m/s</strong>（约为 <code>ActLoc-FixedPath</code>（<strong>0.248 m/s</strong>，频繁原地减速停顿）平均速度的 3 倍，Jitter 抖动降低 4 倍）。
           </figcaption>
         </figure>
       </div>
@@ -1730,21 +1730,21 @@
         <details class="qa">
           <summary>💡 读到这里你可能会问 #32：为什么 <code>warehouse</code> 上 <code>Ours-v2-FullJoint</code> 会绕行 <code>26.3%</code>，而在 <code>hospital</code> 上只绕行 <code>3.7%</code>？这是 Bug 吗？</summary>
           <div class="qa-body">
-            不是 Bug，而是**严格遵守“零跨场景调参”承诺带来的真实权衡**！因为 <code>FIF-ECDF</code> 把当前地图所有视角映射到 <code>[0, 1]</code> 均匀分位数上：在原本就极好定位、几乎处处可定位的仓库里，排在中间 50% 分位的正常通道分数只有 <code>~0.75</code>，放到固定来自医院的代价系数 <code>&lambda;_loc = 24.0 &times; (1 - L*)²</code> 里就会产生约 <code>1.5 元/米</code> 的过路费，于是前端宁可多走几米去贴着分数 <code>0.95+</code> 的主干十字路口飞。在论文里可以把 <code>Ours-v2-YawOnly</code>（0% 绕行、36.2 s、98.17%）与 <code>Ours-v2-FullJoint</code>（26.3% 绕行、45.0 s、99.23% / Hard 100%）同时并列，清晰展示**“不改超参时的精度-路程权衡谱”**。
+            并非程序缺陷，而是<strong>严格执行“跨场景零调参”协议带来的真实权衡</strong>。因为 <code>FIF-ECDF</code> 把当前地图所有视角映射到 <code>[0, 1]</code> 均匀分位数上：在原本就极好定位、几乎处处可定位的仓库里，排在中间 50% 分位的正常通道分数只有 <code>~0.75</code>，放到固定来自医院的代价系数 <code>&lambda;_loc = 24.0 &times; (1 - L*)²</code> 里仍会产生约 <code>1.5</code> 的单位路径附加代价，因此前端会优先选择略微绕行以靠近分数 <code>0.95+</code> 的主干十字路口飞。在论文里可以把 <code>Ours-v2-YawOnly</code>（0% 绕行、36.2 s、98.17%）与 <code>Ours-v2-FullJoint</code>（26.3% 绕行、45.0 s、99.23% / Hard 100%）同时并列，清晰呈现<strong>固定超参下的精度-路径长度权衡谱</strong>。
           </div>
         </details>
 
         <details class="qa">
           <summary>💡 读到这里你可能会问 #33：仓库验收报告里的 <code>acceptance_pass: false</code> 会影响发论文的可信度吗？需要回去修吗？</summary>
           <div class="qa-body">
-            <strong>完全不需要改数据，反而证明我们的审计极其硬核诚实！</strong> 全部 48 条闭环飞行轨迹 + 12 条敏感性轨迹的物理合法性、零碰撞（<code>min ESDF = 0.456 m</code>）、零帧跳过、动力学达标、零测试集调参全部为 <code>true</code>。那 3 条标红全是<strong>原始源数据或保守工程限值</strong>：（1）源数据集里本来就有 14 个建图相机离货架 0.2~0.34 m，Codex 坚持不作弊篡改真值位姿所以如实记录；（2）为了严守 <code>0</code> 误放行（<code>0</code> false-clear），仓库 1.14 亿面高货架网格最小保守压缩后为 <code>78.1 MB</code>（超过按小医院拍脑袋定的 <code>15 MB</code> 软指标），在论文里说明仓库空间点面数量级更大即可完全服众。
+            <strong>完全不需要改数据，反而体现了实验审计的客观与透明。</strong> 全部 48 条闭环飞行轨迹 + 12 条敏感性轨迹的物理合法性、零碰撞（<code>min ESDF = 0.456 m</code>）、零帧跳过、动力学达标、零测试集调参全部为 <code>true</code>。那 3 条标红全是<strong>原始源数据或保守工程限值</strong>：（1）源数据集里本来就有 14 个建图相机离货架 0.2~0.34 m，Codex 坚持不作弊篡改真值位姿所以如实记录；（2）为了严守 <code>0</code> 误放行（<code>0</code> false-clear），仓库 1.14 亿面高货架网格最小保守压缩后为 <code>78.1 MB</code>（超过按医院小尺度场景预设的 <code>15 MB</code> 体积参考线），在论文里说明仓库空间点面数量级更大即可完全服众。
           </div>
         </details>
 
         <details class="qa">
           <summary>💡 读到这里你可能会问 #34：下一步只剩最后一个户外场景 <code>bistro</code> 了，它和室内仓库/医院最大的不同是什么？</summary>
           <div class="qa-body">
-            两大全新挑战即将到来：① **户外开放天空**：<code>bistro</code> 上半球近 <code>38.25%</code> 区域是无穷远天空（<code>erp_valid == 0</code>），建底图 B 时绝不能把天空边缘建成实心“空气墙”，且 <code>max_depth_m</code> 已在 <code>bistro.yaml</code> 放宽至 <code>25 m</code> 捕获建筑立面；② **真实地面坡度与高空层 <code>Z = 1.90 m</code>**：Stage 8.0 已实测街面高度波动 <code>1.75~2.02 m</code>，<code>bistro</code> 将检验这套零参数流水线首次从室内走向户外自然光照与开阔街景的完整跨域泛化！
+            两大全新挑战即将到来：① <strong>户外开放天空</strong>：<code>bistro</code> 上半球近 <code>38.25%</code> 区域是无穷远天空（<code>erp_valid == 0</code>），建底图 B 时绝不能把天空边缘建成实心“空气墙”，且 <code>max_depth_m</code> 已在 <code>bistro.yaml</code> 放宽至 <code>25 m</code> 捕获建筑立面；② <strong>地面微起伏与飞行高度 <code>Z = 1.90 m</code></strong>：Stage 8.0 已实测街面高度波动 <code>1.75~2.02 m</code>，<code>bistro</code> 将检验这套零参数流水线首次从室内走向户外自然光照与开阔街景的完整跨域泛化！
           </div>
         </details>
       </div>
@@ -1754,10 +1754,10 @@
     <section id="stage-8b" class="card p-5 md:p-7 space-y-5">
       <div class="step-band flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div class="text-xs font-semibold" style="color: var(--status-success);">第五幕 · 跨域拓展（3 / 4）· 户外街景全链路闭环</div>
+          <div class="text-xs font-semibold" style="color: var(--status-success);">阶段五 · 跨场景拓展（3 / 4）· 户外街景闭环验证</div>
           <h2 class="text-xl md:text-2xl font-bold">Stage 8B：<code>bistro</code> 户外街景迁移闭环测试（<code>142&times;140 m</code> · <code>Z = 1.90 m</code> · 零重训零调参）</h2>
         </div>
-        <span class="px-3 py-1 rounded-full text-xs font-semibold tag-done">✅ 48+12 轨迹完结 · Hard 96.90% 暴打 ActLoc 54.44% 🏆</span>
+        <span class="px-3 py-1 rounded-full text-xs font-semibold tag-done">✅ 48+12 轨迹完成 · Hard 96.90% 领先 ActLoc (+42.46 pp) 🏆</span>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs md:text-sm">
@@ -1768,7 +1768,7 @@
           </p>
         </div>
         <div class="subcard p-4 space-y-1.5">
-          <div class="font-bold">② 具体怎么干？（天空过滤 + 25 m 远距 + 3DGS +30k 续训 + 全冻结闭环）</div>
+          <div class="font-bold">② 核心实现方法（天空过滤 + 25 m 远距 + 3DGS +30k 续训 + 全冻结闭环）</div>
           <p style="color: var(--text-secondary);">
             与室内完全共用一套 <code>pipeline_base.yaml</code>、<code>planner_frozen.yaml</code> 和 <code>ActLoc</code> 冻结权重，仅由 <code>bistro.yaml</code> 提供场景物理参数：① 用 <code>erp_valid == 0</code> 过滤 <code>19.50%</code> 天空无效深度防止在半空建“空气墙”，并将 TSDF 测距放宽至 <code>25 m</code>；② 为严守 <code>false_clear = 0</code> 零漏遮挡底线，保留保守轻量化遮挡网格（<code>279.6 MB</code>，<code>agreement = 96.2%</code>，已预批通过）；③ 3DGS 初训 <code>30k</code> PSNR 为 <code>25.73 dB</code>、渲染定位 <code>15/20</code>，经单次 <code>+30k</code> 全覆盖续训（<code>full_coverage_60000</code>）后留出集 PSNR 跃升至 <strong><code>26.67 dB</code>（达标 <code>&ge; 26 dB</code>）</strong>、定位升至 <code>17/20 (85%)</code>；④ 完成 <code>48</code> 条主闭环轨迹（<code>12,137</code> 帧、<code>242,655</code> 次参考查核）+ <code>12</code> 条敏感性轨迹（<code>3,834</code> 帧），全过程<strong>0 跳过、0 碰撞</strong>，峰值显存 <code>5,812 MiB</code>（<code>6.09 GB &lt; 6.5 GB</code>）。
           </p>
@@ -1792,7 +1792,7 @@
               </tr>
             </thead>
             <tbody style="color: var(--text-secondary);">
-              <tr><td><code>ActLoc</code>（原版零样本）</td><td>0.6025</td><td>0.6334</td><td>0.6334</td><td>0.9941</td><td>6 / 6 (100%)</td><td style="color: var(--status-error);">第 ~2/18（再次被重复砖墙高纹理骗分）</td></tr>
+              <tr><td><code>ActLoc</code>（原版零样本）</td><td>0.6025</td><td>0.6334</td><td>0.6334</td><td>0.9941</td><td>6 / 6 (100%)</td><td style="color: var(--status-error);">第 ~2/18（受重复砖墙纹理误导给出虚高评分）</td></tr>
               <tr><td><code>ActLoc + OccGate</code>（v1）</td><td>0.6025</td><td>0.6334</td><td>0.6334</td><td>0.9941</td><td>6 / 6 (100%)</td><td style="color: var(--status-error);">第 ~2/18（近距砖墙无遮挡可拦）</td></tr>
               <tr><td><code>FIF</code>（纯 6&times;6 费舍尔信息）</td><td>0.5804</td><td>0.5896</td><td>0.5896</td><td>0.9937</td><td>6 / 6 (100%)</td><td>第 18/18（准确给出最低视差排名）</td></tr>
               <tr style="background-color: rgba(16, 185, 129, 0.09);"><td class="font-bold" style="color: var(--text-primary);"><code>Hybrid</code>（零参数 ECDF 融合）</td><td class="font-bold">0.5962</td><td class="font-bold">0.6176</td><td class="font-bold">0.6176</td><td class="font-bold" style="color: var(--status-success);">0.9942 🏆</td><td class="font-bold" style="color: var(--status-success);">6 / 6 (100%)</td><td class="font-bold" style="color: var(--status-success);">第 17/18（成功抑制误判并指向 240° 街景！）</td></tr>
@@ -1803,7 +1803,7 @@
 
       <!-- Bistro 48-trajectory closed-loop table -->
       <div class="space-y-2">
-        <div class="text-sm font-bold">③-B <code>bistro</code> 全 8 任务 48 条轨迹闭环真飞总表（全 8 任务等权 · <code>12,137</code> 帧零跳过零碰撞）</div>
+        <div class="text-sm font-bold">③-B <code>bistro</code> 全 8 任务 48 条轨迹闭环仿真总表（全 8 任务等权 · <code>12,137</code> 帧零跳过零碰撞）</div>
         <div class="overflow-x-auto rounded-xl border" style="border-color: var(--border-primary);">
           <table class="w-full text-xs md:text-sm border-collapse">
             <thead style="background-color: var(--bg-tertiary); color: var(--text-secondary);">
@@ -1886,7 +1886,7 @@
           <figcaption class="acad-cap">
             <span class="fig-title">图 37：<code>H02</code> 户外红砖弯道三方法同屏同步视频（<code>video_bistro_comparison.mp4</code>）关键时刻仪表盘拼图</span>
             <strong>【图面要素】</strong> 对比 <code>Passive</code>、<code>ActLoc-FixedPath</code> 与 <code>Ours-v2-FullJoint</code> 在 <code>t = 8.8 s / 17.8 s / 26.8 s</code> 的 3DGS 第一视角画面、俯视视锥及对数误差曲线。<br />
-            <strong>【结果与机理解析】</strong> 焦点在右侧 <code>t = 26.8 s</code>：<code>ActLoc-FixedPath</code> 正好转向贴近重复红砖墙与地面，PnP 彻底崩飞（红标 <strong>FAIL 66,190.09 cm / 101.02°</strong>，仅剩 <code>8 inliers</code>）；而 <code>Ours-v2-FullJoint</code>（最右栏）通过前置柔和偏航与安全外摆，此时相机牢牢锁定前景路灯柱、街树枝干与远处立面建筑群，录得惊人的 <strong>1.97 cm / 0.02°（1,073 inliers）</strong>！
+            <strong>【结果与机理解析】</strong> 焦点在右侧 <code>t = 26.8 s</code>：<code>ActLoc-FixedPath</code> 正好转向贴近重复红砖墙与地面，PnP 位姿解算严重发散（红标 <strong>FAIL 66,190.09 cm / 101.02°</strong>，仅剩 <code>8 inliers</code>）；而 <code>Ours-v2-FullJoint</code>（最右栏）通过前置柔和偏航与安全外摆，此时相机牢牢锁定前景路灯柱、街树枝干与远处立面建筑群，录得惊人的 <strong>1.97 cm / 0.02°（1,073 inliers）</strong>！
           </figcaption>
         </figure>
       </div>
@@ -1894,9 +1894,9 @@
       <!-- Stage 8B Q&A -->
       <div class="space-y-2.5">
         <details class="qa">
-          <summary>💡 读到这里你可能会问 #35：为什么 <code>bistro</code> 上 1,440 帧离线盲测 ROC-AUC 只有 <code>0.618</code> 左右，但真飞闭环却高达 <code>98.66%</code>？</summary>
+          <summary>💡 读到这里你可能会问 #35：为什么 <code>bistro</code> 上 1,440 帧离线盲测 ROC-AUC 只有 <code>0.618</code> 左右，而闭环仿真成功率却高达 <code>98.66%</code>？</summary>
           <div class="qa-body">
-            这是户外高纹理街景典型的<strong>样本极端不平衡现象</strong>：在 80 个分层抽样盲测位置（共 <code>1,440</code> 个朝向）里，竟有 <code>1,424</code> 个都是定位成功的正例，失败负例总共只有 <strong>16 个朝向（全部集中于仅仅 6 个位置！）</strong>；在这 6 个混合位置上，<code>Hybrid</code>、<code>FIF</code>、<code>ActLoc</code> 其实全部取得 <strong>6/6 = 100% Top-1 命中率</strong>与 <strong>0.9942 AP</strong>。ROC-AUC 在负例极少时对少量树冠遮挡/斜砖墙边界排序极其敏感；而到了贴近街角弧形墙飞行的真飞 <code>Hard</code> 任务中（真正直面墙面纹理退化时），<code>Ours-v2</code> 的压倒性优势（<code>96.90% vs ActLoc 54.44%</code>）就立刻全面兑现！
+            这是户外高纹理街景典型的<strong>样本极端不平衡现象</strong>：在 80 个分层抽样盲测位置（共 <code>1,440</code> 个朝向）里，竟有 <code>1,424</code> 个都是定位成功的正例，失败负例总共只有 <strong>16 个朝向（全部集中于仅仅 6 个位置！）</strong>；在这 6 个混合位置上，<code>Hybrid</code>、<code>FIF</code>、<code>ActLoc</code> 其实全部取得 <strong>6/6 = 100% Top-1 命中率</strong>与 <strong>0.9942 AP</strong>。ROC-AUC 在负例极少时对少量树冠遮挡/斜砖墙边界排序极其敏感；而到了贴近街角弧形墙飞行的闭环仿真 <code>Hard</code> 任务中（真正直面墙面纹理退化时），<code>Ours-v2</code> 的压倒性优势（<code>96.90% vs ActLoc 54.44%</code>）就立刻全面兑现！
           </div>
         </details>
 
@@ -1913,15 +1913,15 @@
     <section id="stage-8c" class="card p-5 md:p-7 space-y-5">
       <div class="step-band flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div class="text-xs font-semibold" style="color: var(--status-success);">终局收官 · 三大异构场景大一统论文总表</div>
-          <h2 class="text-xl md:text-2xl font-bold">Stage 8C：<code>hospital + warehouse + bistro</code> 三场景 144 轨迹统一大表与消融阶梯 🏆</h2>
+          <div class="text-xs font-semibold" style="color: var(--status-success);">汇总收官 · 三大异构场景统一评测总表</div>
+          <h2 class="text-xl md:text-2xl font-bold">Stage 8C：<code>hospital + warehouse + bistro</code> 三场景 144 轨迹统一主表与消融阶梯 🏆</h2>
         </div>
-        <span class="px-3 py-1 rounded-full text-xs font-semibold tag-done">✅ 144 主轨迹 + 36 双渲染器 + 4,320 盲测 · 全榜第 1 横扫收官</span>
+        <span class="px-3 py-1 rounded-full text-xs font-semibold tag-done">✅ 144 主轨迹 + 36 双渲染器 + 4,320 盲测 · 综合排名第 1</span>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs md:text-sm">
         <div class="subcard p-4 space-y-1.5">
-          <div class="font-bold">① 为什么要做 Stage 8C 大一统汇总？</div>
+          <div class="font-bold">① 为什么要进行 Stage 8C 跨场景统一汇总？</div>
           <p style="color: var(--text-secondary);">
             单个场景上的胜利可能是地形巧合。将<strong>室内医院</strong>（暗走廊/盲区白墙）、<strong>工业仓库</strong>（狭窄高货架/重复金属板）与<strong>户外街景</strong>（开放天空/红砖墙/广场）完全平等地合并为 <strong>24 组标准任务 &times; 6 方法 = 144 条闭环轨迹</strong>，并用<strong>同一套完全冻结、零重训、零测试集调参的网络与规划器</strong>统一度量，才能真正成为可直接放进 IEEE RA-L / ICRA / IROS 主实验章节的铁证。
           </p>
@@ -2023,7 +2023,7 @@
           <figcaption class="acad-cap">
             <span class="fig-title">图 38：三大异构场景（<code>hospital + warehouse + bistro</code> · 24 任务 &times; 6 方法 = 144 条轨迹）联合总结图（<code>cross_scene_master_charts.png</code>）</span>
             <strong>【图面要素】</strong> <strong>顶行</strong>为三大场景各自及 24 任务合并的三档柱状图；<strong>中行左</strong>为按场景成功率热力矩阵（<code>&le; 10 cm / 1.0°</code>），<strong>中行右</strong>为按任务难度（<code>Easy / Medium / Hard / Bypass</code>）成功率热力矩阵；<strong>底行</strong>为 24 任务“高精度 vs 平滑度（RMS Jerk）”与“高精度 vs 飞行均速”双 Pareto 前沿图（虚线连接非支配最优解集）。<br />
-            <strong>【结果与机理解析】</strong> 在全部 24 项标准任务上，<strong><code>Ours-v2-FullJoint</code> 成为毫无争议的全项大满贯冠军</strong>——同时在最考验真实部署的 <strong>Medium（92.7%）</strong>、<strong>Hard（98.6%）</strong> 与 <strong>Bypass（99.3%）</strong> 三组难关全居第一，P95 误差压低至 <strong>8.15 cm / 0.58°</strong>（比 <code>Passive</code> <code>83.42 cm</code> 锐降 <strong>10.2 倍</strong>，比 <code>FIF-Joint</code> <code>19.28 cm</code> 锐降 <strong>2.4 倍</strong>），最长连续失锁压低至 <strong>0.69 s / 0.23 m</strong>（比 <code>ActLoc</code> <code>4.90 s</code> 缩短 <strong>7.1 倍</strong>）；同时在底行双 Pareto 前沿上，<strong><code>Ours-v2-FullJoint</code> 与 <code>Ours-v2-YawOnly</code> 共同垄断了高精-高速-低抖动的最优包络顶峰</strong>！
+            <strong>【结果与机理解析】</strong> 在全部 24 项标准任务上，<strong><code>Ours-v2-FullJoint</code> 在全部核心精度与安全指标上均位列第 1</strong>——同时在最考验真实部署的 <strong>Medium（92.7%）</strong>、<strong>Hard（98.6%）</strong> 与 <strong>Bypass（99.3%）</strong> 三组难关全居第一，P95 误差压低至 <strong>8.15 cm / 0.58°</strong>（比 <code>Passive</code> <code>83.42 cm</code> 锐降 <strong>10.2 倍</strong>，比 <code>FIF-Joint</code> <code>19.28 cm</code> 锐降 <strong>2.4 倍</strong>），最长连续失锁压低至 <strong>0.69 s / 0.23 m</strong>（比 <code>ActLoc</code> <code>4.90 s</code> 缩短 <strong>7.1 倍</strong>）；同时在底行双 Pareto 前沿上，<strong><code>Ours-v2-FullJoint</code> 与 <code>Ours-v2-YawOnly</code> 共同垄断了高精-高速-低抖动的最优包络顶峰</strong>！
           </figcaption>
         </figure>
       </div>
@@ -2034,7 +2034,7 @@
           <div class="font-bold">④ 论文级整体结论：为什么这一整套体系能稳拿顶会 / 一区门槛？</div>
           <ul class="list-disc pl-4 space-y-1" style="color: var(--text-secondary);">
             <li><strong>完全零重训跨三域泛化</strong>：同一套医院特征网络权重 + 零自由参公式，横跨室内暗走廊、工业高货架仓库与户外开放街区全部 24 项任务拿下三档精度全第 1；</li>
-            <li><strong>彻底解决原版 ActLoc 三大硬伤</strong>：从“穿墙伪高分”、“纹理墙低视差盲区”、“原地急刹卡死（<code>0.46 m/s</code>、Jitter <code>0.63</code>）”一步步单调进化到“顺滑预转头 + 轻量感知绕行（<code>0.72 m/s</code>、<code>8.15 cm</code> P95）”。</li>
+            <li><strong>彻底解决原版 ActLoc 三大硬伤</strong>：从“穿墙伪高分”、“纹理墙低视差盲区”、“频繁急停减速与姿态抖动（<code>0.46 m/s</code>、Jerk <code>0.63</code>）”一步步单调进化到“顺滑预转头 + 轻量感知绕行（<code>0.72 m/s</code>、<code>8.15 cm</code> P95）”。</li>
           </ul>
         </div>
         <div class="subcard p-4 space-y-1.5">
@@ -2057,7 +2057,7 @@
         <details class="qa">
           <summary>💡 读到这里你可能会问 #38：从整本手册回顾，最核心的学术创新与工程闭环分别沉淀在哪几步？</summary>
           <div class="qa-body">
-            用三句话精准向审稿人交代全部贡献：① <strong>表示层创新（Step 4 / 4D）</strong>：针对跨场景 <code>ActLoc</code> 在平面纹理墙与薄墙后的结构性幻觉失效，提出无需重训的零参数<strong>保守遮挡门控 + 6&times;6 全景费舍尔分位数双域混合场（<code>Hybrid</code>）</strong>，再烘焙为可微连续样条场；② <strong>规划层创新（Step 5 &amp; Step 6）</strong>：摆脱原版固定路线与后置停顿逻辑，建立双域代价融合的<strong>感知绕行 A*</strong> 与<strong>B 样条位置-偏航全时域联合平滑优化</strong>，消除刹车抖动并提前预对齐视觉朝向；③ <strong>闭环验证尺度（Step 7.5 ~ Stage 8C）</strong>：跨 <code>hospital / warehouse / bistro</code> 三大异构场景、<code>144</code> 条真实倾斜相机动力学闭环轨迹 + <code>36</code> 条双 3DGS 渲染器稳健性检验 + <code>4,320</code> 帧离线盲测，全流程零测试调参、数据链路全可审计！
+            用三句话精准向审稿人交代全部贡献：① <strong>表示层创新（Step 4 / 4D）</strong>：针对跨场景 <code>ActLoc</code> 在平面纹理墙与薄墙后的结构性幻觉失效，提出无需重训的零参数<strong>保守遮挡门控 + 6&times;6 全景费舍尔分位数双域混合场（<code>Hybrid</code>）</strong>，再烘焙为可微连续样条场；② <strong>规划层创新（Step 5 &amp; Step 6）</strong>：摆脱原版固定路线与后置停顿逻辑，建立双域代价融合的<strong>感知绕行 A*</strong> 与<strong>B 样条位置-偏航全时域联合平滑优化</strong>，显著抑制频繁加减速带来的轨迹抖动并提前预对齐视觉朝向；③ <strong>闭环验证尺度（Step 7.5 ~ Stage 8C）</strong>：跨 <code>hospital / warehouse / bistro</code> 三大异构场景、<code>144</code> 条真实倾斜相机动力学闭环轨迹 + <code>36</code> 条双 3DGS 渲染器稳健性检验 + <code>4,320</code> 帧离线盲测，全流程零测试调参、数据链路全可审计！
           </div>
         </details>
       </div>
@@ -2077,11 +2077,11 @@
         <div class="subcard p-4 space-y-1.5">
           <div class="font-bold">① 为什么要补 Stage 8D？</div>
           <p style="color: var(--text-secondary);">
-            Stage 8C 虽已完成三场景 144 轨迹大一统，但顶尖审稿人（IEEE RA-L / ICRA / IROS）必然追问 4 个问题：① <strong>单因子因果拆解</strong>（怎么证明收益分别来自遮挡门控、<code>FIF-ECDF</code>、神经外观与主动绕行？）；② <strong>统计显著性</strong>（提升是不是偶然或被个别任务拉高？）；③ <strong>绕行敏感性</strong>（为何仓库绕行 <code>26.3%</code>、能否调低绕行？）；④ <strong>零手抄出版物</strong>（可直接编译的 IEEEtran <code>.tex</code> 表与 300 DPI 矢量 PDF 图）。
+            Stage 8C 虽已完成三场景 144 轨迹统一汇总，但顶尖审稿人（IEEE RA-L / ICRA / IROS）必然追问 4 个问题：① <strong>单因子因果拆解</strong>（怎么证明收益分别来自遮挡门控、<code>FIF-ECDF</code>、神经外观与主动绕行？）；② <strong>统计显著性</strong>（提升是不是偶然或被个别任务拉高？）；③ <strong>绕行敏感性</strong>（为何仓库绕行 <code>26.3%</code>、能否调低绕行？）；④ <strong>零手抄出版物</strong>（可直接编译的 IEEEtran <code>.tex</code> 表与 300 DPI 矢量 PDF 图）。
           </p>
         </div>
         <div class="subcard p-4 space-y-1.5">
-          <div class="font-bold">② 具体怎么干？（全量隔离 + 557.55 GB 字节级防篡改审计）</div>
+          <div class="font-bold">② 核心实现方法（全量隔离 + 557.55 GB 字节级防篡改审计）</div>
           <p style="color: var(--text-secondary);">
             严格隔离写入 <code>data/cross_scene/stage8d_reviewer_defense/</code>，执行前后对 <strong><code>249,410</code> 个受保护资产文件（<code>557.55 GB</code>）</strong>做全量 SHA-256 校验，证实 <strong><code>changed_bytes = 0</code></strong>；新增运行 <strong><code>96</code> 条闭环轨迹（<code>19,952</code> 帧、<code>399,040</code> 次参考查核）</strong>，全部 <strong><code>0</code> 跳过、<code>0</code> 碰撞、<code>0</code> 动力学越界</strong>（最小 ESDF <code>0.424 m / 0.457 m</code>），GPU 峰值 <code>5,810 MiB</code>（<code>6.09 GB &lt; 6.5 GB</code>），<code>acceptance_pass: true</code>。
           </p>
@@ -2223,7 +2223,7 @@
         <details class="qa">
           <summary>💡 读到这里你可能会问 #39：3&times;2 消融里 <code>FIF-YawOnly</code> 已经高达 <code>95.06%</code>，为什么还要给它用我们建的高精 TSDF 网格和 B 样条后端？不会显得不公平吗？</summary>
           <div class="qa-body">
-            <strong>恰恰相反，这正是顶会审稿人最看重的“控制变量公平消融”！</strong> 我们把实验严格分成两条线：① <strong>系统级主对比</strong>打原汁原味的 <code>ActLoc-FixedPath</code>（不含我们的遮挡网格和 B 样条），我们以 <strong><code>+14.34 pp</code>（Holm <code>p = 0.0022</code>、平滑 5 倍）</strong> 压倒性大胜；② <strong>控制变量消融</strong>把我们自己的精细 TSDF 网格和连续 B 样条后端也“白送”给 <code>FIF-YawOnly</code>，以此严密证明：即便同装备对抗，纯几何 <code>FIF</code> 也只能在静态高纹理环境（仓库/街景）逼近天花板，到了暗光低纹理的 <code>hospital</code> 依然落后 <code>Ours-v2-FullJoint</code> <strong><code>+5.11 pp</code></strong>（P95 <code>27.8 cm &rarr; 15.7 cm</code>），且全 24 任务总榜仍由 <code>Ours-v2-FullJoint</code> 全面夺冠。
+            <strong>恰恰相反，这正是顶会审稿人最看重的“控制变量公平消融”！</strong> 我们把实验严格分成两条线：① <strong>系统级主对比</strong>打原汁原味的 <code>ActLoc-FixedPath</code>（不含我们的遮挡网格和 B 样条），我们以 <strong><code>+14.34 pp</code>（Holm <code>p = 0.0022</code>、平滑 5 倍）</strong> 压倒性大胜；② <strong>控制变量消融</strong>将本文构建的精细 TSDF 遮挡网格与连续 B 样条后端同步提供给 <code>FIF-YawOnly</code>，以此严密证明：即便同装备对抗，纯几何 <code>FIF</code> 也只能在静态高纹理环境（仓库/街景）逼近天花板，到了暗光低纹理的 <code>hospital</code> 依然落后 <code>Ours-v2-FullJoint</code> <strong><code>+5.11 pp</code></strong>（P95 <code>27.8 cm &rarr; 15.7 cm</code>），且全 24 任务总榜仍由 <code>Ours-v2-FullJoint</code> 全面夺冠。
           </div>
         </details>
 
