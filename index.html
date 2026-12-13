@@ -330,6 +330,28 @@
       color: var(--accent);
     }
 
+    .icon-btn.primary {
+      background: var(--accent-soft);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--accent);
+    }
+
+    .icon-btn.primary:hover {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: var(--accent);
+    }
+
+    .icon-btn.danger {
+      background: rgba(251, 113, 133, 0.14);
+      border-color: rgba(251, 113, 133, 0.45);
+      color: var(--rose);
+    }
+
+    .icon-btn.danger:hover {
+      background: rgba(251, 113, 133, 0.24);
+      border-color: var(--rose);
+    }
+
     .current-subject-title {
       margin: 0;
       font-size: 1.08rem;
@@ -469,7 +491,14 @@
       color: var(--text-muted);
     }
 
-    .star-btn {
+    .note-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .star-btn, .card-action-btn {
       appearance: none;
       border: none;
       background: transparent;
@@ -482,11 +511,154 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      transition: background 0.14s ease, color 0.14s ease;
     }
 
     .star-btn:hover, .star-btn.starred {
       color: var(--amber);
       background: var(--amber-soft);
+    }
+
+    .card-action-btn.del-btn:hover {
+      color: var(--rose);
+      background: rgba(251, 113, 133, 0.16);
+    }
+
+    .card-action-btn.restore-btn {
+      width: auto;
+      padding: 0 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--emerald);
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .card-action-btn.restore-btn:hover {
+      background: rgba(52, 211, 153, 0.24);
+    }
+
+    .local-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+    }
+
+    .hidden-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      margin-bottom: 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(251, 113, 133, 0.32);
+      background: rgba(251, 113, 133, 0.08);
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .hidden-banner.hidden { display: none; }
+
+    /* Drag & Drop Import Overlay */
+    .drop-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(11, 17, 32, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      pointer-events: none;
+    }
+
+    .drop-overlay.show {
+      display: flex;
+    }
+
+    .drop-overlay-box {
+      border: 2px dashed var(--accent);
+      background: var(--surface-elevated);
+      border-radius: 22px;
+      padding: 36px 44px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      max-width: 420px;
+    }
+
+    .drop-overlay-box .drop-icon {
+      font-size: 2.4rem;
+      margin-bottom: 10px;
+    }
+
+    .drop-overlay-box h3 {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+    }
+
+    .drop-overlay-box p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Confirm Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 96;
+      background: rgba(2, 6, 23, 0.62);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 22px 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .modal-desc {
+      margin: 0 0 18px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+      white-space: pre-line;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
     }
 
     .note-title {
@@ -1108,6 +1280,15 @@
             </svg>
             <input class="search-input" id="searchInput" type="search" placeholder="搜索讲义..." autocomplete="off" />
           </div>
+          <button class="icon-btn primary" id="importHtmlBtn" title="导入本地 HTML 文件（支持多选或直接拖入页面）">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span class="btn-label-sm">导入 HTML</span>
+          </button>
+          <input type="file" id="importHtmlInput" accept=".html,.htm,text/html" multiple style="display:none;" />
           <button class="icon-btn" id="layoutToggleBtn" title="切换网格 / 列表视图">⊞</button>
         </div>
       </header>
@@ -1118,6 +1299,11 @@
             <strong>添加到 iPad 桌面：</strong>在 Safari 顶部点 <strong>分享 ⬆️</strong> → <strong>添加到主屏幕</strong>，即可全屏像 Notability 一样一键打开并自由切换所有讲义。
           </div>
           <button class="tip-close" id="closeTipBtn" aria-label="关闭">×</button>
+        </div>
+
+        <div class="hidden-banner hidden" id="hiddenBanner">
+          <span>这里显示已从当前书库移除的仓库讲义，可随时恢复；本地导入的讲义删除后将直接永久清除。</span>
+          <button class="icon-btn" id="restoreAllBtn" style="height:32px;font-size:0.82rem;">全部恢复</button>
         </div>
 
         <div class="notes-grid" id="notesGrid"></div>
@@ -1144,7 +1330,6 @@
       <div class="reader-center">
         <span class="subject-dot" id="readerSubjectDot"></span>
         <span class="reader-title" id="readerTitle">加载中...</span>
-        <span id="readerUpdated" style="font-size:0.74rem;color:var(--text-dim);background:rgba(148,163,184,0.14);padding:2px 8px;border-radius:999px;white-space:nowrap;flex-shrink:0;display:none;"></span>
       </div>
 
       <div class="reader-right">
@@ -1230,6 +1415,25 @@
     <div class="switcher-list" id="switcherList"></div>
   </aside>
 
+  <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+    <div class="drop-overlay-box">
+      <div class="drop-icon">📄</div>
+      <h3>松开以导入 HTML 讲义</h3>
+      <p>支持单文件或多文件（.html / .htm），将保存在本地浏览器并可随时阅读与批注</p>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card">
+      <h3 class="modal-title" id="confirmModalTitle">确认操作</h3>
+      <p class="modal-desc" id="confirmModalDesc"></p>
+      <div class="modal-actions">
+        <button class="icon-btn" id="confirmCancelBtn">取消</button>
+        <button class="icon-btn danger" id="confirmOkBtn">确认删除</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1238,6 +1442,7 @@
       theme: "fumeng_nb_theme",
       stars: "fumeng_nb_stars",
       recents: "fumeng_nb_recents",
+      hidden: "fumeng_nb_hidden",
       tipDismissed: "fumeng_nb_tip_dismissed",
       layout: "fumeng_nb_layout",
       tocCollapsed: "fumeng_nb_doc_toc_collapsed"
@@ -1247,6 +1452,7 @@
       "深度学习": "#38bdf8",
       "主动视觉定位": "#34d399",
       "三维仿真与可视化": "#a78bfa",
+      "本地导入": "#f472b6",
       "讲义与文档": "#fbbf24"
     };
 
@@ -1255,16 +1461,289 @@
     }
 
     const state = {
+      remotePages: [],
+      localPages: [],
       pages: [],
-      view: "all", // 'all' | 'recent' | 'starred' | categoryName
+      view: "all", // 'all' | 'recent' | 'starred' | 'hidden' | categoryName
       query: "",
       layout: localStorage.getItem(KEYS.layout) || "grid",
       stars: new Set(JSON.parse(localStorage.getItem(KEYS.stars) || "[]")),
       recents: JSON.parse(localStorage.getItem(KEYS.recents) || "[]"),
+      hidden: new Set(JSON.parse(localStorage.getItem(KEYS.hidden) || "[]")),
       activeFile: null,
+      activeBlobUrl: null,
       docHasSidebar: false,
       docTocCollapsed: localStorage.getItem(KEYS.tocCollapsed) === "1"
     };
+
+    /* ---------- Local Imported HTML Storage (IndexedDB) ---------- */
+    const LOCAL_DB_NAME = "fumeng_html_preview_db";
+    const LOCAL_STORE = "local_docs";
+    let _localDbPromise = null;
+
+    function openLocalDb() {
+      if (_localDbPromise) return _localDbPromise;
+      _localDbPromise = new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error("IndexedDB not supported"));
+          return;
+        }
+        const req = indexedDB.open(LOCAL_DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(LOCAL_STORE)) {
+            db.createObjectStore(LOCAL_STORE, { keyPath: "file" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error("IndexedDB open failed"));
+      });
+      return _localDbPromise;
+    }
+
+    async function getAllLocalMeta() {
+      try {
+        const db = await openLocalDb();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(LOCAL_STORE, "readonly");
+          const req = tx.objectStore(LOCAL_STORE).getAll();
+          req.onsuccess = () => {
+            const list = (req.result || []).map(({ content, ...meta }) => ({ ...meta, local: true }));
+            resolve(list);
+          };
+          req.onerror = () => reject(req.error);
+        });
+      } catch (err) {
+        console.warn("Read local docs failed:", err);
+        return [];
+      }
+    }
+
+    async function getLocalHtml(file) {
+      const db = await openLocalDb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(LOCAL_STORE, "readonly");
+        const req = tx.objectStore(LOCAL_STORE).get(file);
+        req.onsuccess = () => resolve(req.result ? req.result.content : null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function putLocalDoc(doc) {
+      const db = await openLocalDb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(LOCAL_STORE, "readwrite");
+        tx.objectStore(LOCAL_STORE).put(doc);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function deleteLocalDoc(file) {
+      const db = await openLocalDb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(LOCAL_STORE, "readwrite");
+        tx.objectStore(LOCAL_STORE).delete(file);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function formatNowTimestamp() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function extractHtmlMeta(htmlText, filename) {
+      const head = htmlText.slice(0, 16384);
+      let title = "";
+      let desc = "";
+      try {
+        const doc = new DOMParser().parseFromString(head, "text/html");
+        title = (doc.querySelector("title")?.textContent || "").trim();
+        desc = (doc.querySelector('meta[name="description"]')?.getAttribute("content") || "").trim();
+      } catch {}
+      if (!title) {
+        title = filename.replace(/\.(html?|HTML?)$/, "").replace(/[_-]+/g, " ").trim() || filename;
+      }
+      if (!desc) {
+        desc = `本地导入的 HTML 文档（${filename}）`;
+      }
+      return { title, description: desc };
+    }
+
+    function getHiddenRemotePages() {
+      return state.remotePages.filter((p) => state.hidden.has(p.file));
+    }
+
+    function rebuildPages() {
+      const visibleRemote = state.remotePages.filter((p) => !state.hidden.has(p.file));
+      state.pages = [...state.localPages, ...visibleRemote];
+
+      // If current view is a category that no longer has items (or hidden is empty), fall back to 'all'
+      if (state.view === "hidden") {
+        if (getHiddenRemotePages().length === 0) state.view = "all";
+      } else if (!["all", "recent", "starred"].includes(state.view)) {
+        const hasCat = state.pages.some((p) => (p.category || "讲义与文档") === state.view);
+        if (!hasCat) state.view = "all";
+      }
+    }
+
+    function saveHiddenSet() {
+      localStorage.setItem(KEYS.hidden, JSON.stringify([...state.hidden]));
+    }
+
+    /* ---------- Confirm Modal ---------- */
+    let _confirmResolver = null;
+    function showConfirmModal({ title, desc, okText = "确认删除", danger = true }) {
+      $("confirmModalTitle").textContent = title;
+      $("confirmModalDesc").textContent = desc;
+      const okBtn = $("confirmOkBtn");
+      okBtn.textContent = okText;
+      okBtn.classList.toggle("danger", danger);
+      okBtn.classList.toggle("primary", !danger);
+      $("confirmModal").classList.add("open");
+      return new Promise((resolve) => {
+        _confirmResolver = resolve;
+      });
+    }
+
+    function closeConfirmModal(result) {
+      $("confirmModal").classList.remove("open");
+      if (_confirmResolver) {
+        const fn = _confirmResolver;
+        _confirmResolver = null;
+        fn(result);
+      }
+    }
+
+    /* ---------- Import & Delete Actions ---------- */
+    async function importHtmlFiles(fileList) {
+      const files = Array.from(fileList || []).filter((f) => /\.html?$/i.test(f.name) || f.type === "text/html");
+      if (files.length === 0) {
+        showToast("请选择 .html 或 .htm 文件");
+        return;
+      }
+
+      const targetCategory = (!["all", "recent", "starred", "hidden"].includes(state.view))
+        ? state.view
+        : "本地导入";
+
+      let imported = 0;
+      let updated = 0;
+      const existingSet = new Set(state.localPages.map((p) => p.file));
+
+      for (const fileObj of files) {
+        try {
+          const text = await fileObj.text();
+          const { title, description } = extractHtmlMeta(text, fileObj.name);
+          const key = `local:${fileObj.name}`;
+          const isUpdate = existingSet.has(key);
+          const record = {
+            file: key,
+            filename: fileObj.name,
+            title,
+            description,
+            category: targetCategory,
+            tags: ["本地导入", "HTML"],
+            updated: formatNowTimestamp(),
+            size_kb: Math.max(1, Math.round((fileObj.size || text.length) / 1024)),
+            local: true,
+            content: text
+          };
+          await putLocalDoc(record);
+          if (isUpdate) updated += 1;
+          else imported += 1;
+        } catch (err) {
+          console.error("Import failed:", fileObj.name, err);
+          showToast(`导入失败：${fileObj.name}`);
+        }
+      }
+
+      state.localPages = await getAllLocalMeta();
+      if (state.view === "hidden" || state.view === "recent" || state.view === "starred") {
+        state.view = targetCategory;
+      }
+      rebuildPages();
+      renderLibraryNav();
+      renderNotesGrid();
+
+      if (imported > 0 && updated > 0) {
+        showToast(`已导入 ${imported} 篇，更新 ${updated} 篇 HTML 讲义`);
+      } else if (imported > 0) {
+        showToast(`已导入 ${imported} 篇 HTML 讲义`);
+      } else if (updated > 0) {
+        showToast(`已更新 ${updated} 篇本地讲义`);
+      }
+    }
+
+    async function requestDeletePage(page) {
+      if (page.local) {
+        const ok = await showConfirmModal({
+          title: "永久删除本地讲义",
+          desc: `确定要删除「${page.title}」吗？\n删除后将从本机浏览器中永久清除，相关手写批注也会一并清理。`,
+          okText: "永久删除",
+          danger: true
+        });
+        if (!ok) return;
+
+        try {
+          await deleteLocalDoc(page.file);
+        } catch (err) {
+          console.error("Delete local doc failed:", err);
+          showToast("删除失败，请重试");
+          return;
+        }
+
+        state.stars.delete(page.file);
+        localStorage.setItem(KEYS.stars, JSON.stringify([...state.stars]));
+        state.recents = state.recents.filter((r) => r.file !== page.file);
+        localStorage.setItem(KEYS.recents, JSON.stringify(state.recents));
+        try { localStorage.removeItem(inkStorageKey(page.file)); } catch {}
+
+        state.localPages = await getAllLocalMeta();
+        rebuildPages();
+        renderLibraryNav();
+        renderNotesGrid();
+        showToast("已永久删除本地讲义");
+      } else {
+        const ok = await showConfirmModal({
+          title: "从书库移除讲义",
+          desc: `确定要从当前书库移除「${page.title}」吗？\n（不会修改 GitHub 仓库原文件，你随时可以在左侧「已移除」中恢复。）`,
+          okText: "移除",
+          danger: true
+        });
+        if (!ok) return;
+
+        state.hidden.add(page.file);
+        saveHiddenSet();
+        rebuildPages();
+        renderLibraryNav();
+        renderNotesGrid();
+        showToast("已从书库移除（可在侧栏「已移除」恢复）");
+      }
+    }
+
+    function restoreHiddenPage(file) {
+      state.hidden.delete(file);
+      saveHiddenSet();
+      rebuildPages();
+      renderLibraryNav();
+      renderNotesGrid();
+      showToast("已恢复到书库");
+    }
+
+    function restoreAllHiddenPages() {
+      if (state.hidden.size === 0) return;
+      state.hidden.clear();
+      saveHiddenSet();
+      state.view = "all";
+      rebuildPages();
+      renderLibraryNav();
+      renderNotesGrid();
+      showToast("已恢复全部移除的讲义");
+    }
 
     const $ = (id) => document.getElementById(id);
 
@@ -1352,11 +1831,13 @@
       const nav = $("libNav");
       const cats = getCategories();
       const recentValidCount = state.recents.filter((r) => state.pages.some((p) => p.file === r.file)).length;
+      const starredValidCount = state.pages.filter((p) => state.stars.has(p.file)).length;
+      const hiddenCount = getHiddenRemotePages().length;
 
       const smartItems = [
         { id: "all", label: "全部讲义", icon: "📚", count: state.pages.length },
         { id: "recent", label: "最近阅读", icon: "🕒", count: recentValidCount },
-        { id: "starred", label: "星标收藏", icon: "★", count: state.stars.size }
+        { id: "starred", label: "星标收藏", icon: "★", count: starredValidCount }
       ];
 
       let html = "";
@@ -1383,6 +1864,16 @@
         `;
       });
 
+      if (hiddenCount > 0) {
+        html += `<div class="nav-section-label">管理</div>`;
+        html += `
+          <button class="nav-item ${state.view === "hidden" ? "active" : ""}" data-view="hidden">
+            <span class="nav-item-left"><span>🗑️</span><span>已移除</span></span>
+            <span class="nav-count">${hiddenCount}</span>
+          </button>
+        `;
+      }
+
       nav.innerHTML = html;
       nav.querySelectorAll(".nav-item").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -1398,14 +1889,14 @@
 
     function getFilteredPages() {
       const q = state.query.trim().toLowerCase();
-      let list = [...state.pages];
+      let list = state.view === "hidden" ? [...getHiddenRemotePages()] : [...state.pages];
 
       if (state.view === "recent") {
         const order = new Map(state.recents.map((r, i) => [r.file, i]));
         list = list.filter((p) => order.has(p.file)).sort((a, b) => order.get(a.file) - order.get(b.file));
       } else if (state.view === "starred") {
         list = list.filter((p) => state.stars.has(p.file));
-      } else if (state.view !== "all") {
+      } else if (state.view !== "all" && state.view !== "hidden") {
         list = list.filter((p) => (p.category || "讲义与文档") === state.view);
       }
 
@@ -1428,8 +1919,9 @@
     }
 
     function renderNotesGrid() {
-      const titleMap = { all: "全部讲义", recent: "最近阅读", starred: "星标收藏" };
+      const titleMap = { all: "全部讲义", recent: "最近阅读", starred: "星标收藏", hidden: "已移除讲义" };
       $("currentSubjectTitle").textContent = titleMap[state.view] || state.view;
+      $("hiddenBanner").classList.toggle("hidden", state.view !== "hidden");
 
       const grid = $("notesGrid");
       grid.classList.toggle("list-mode", state.layout === "list");
@@ -1442,15 +1934,31 @@
       }
 
       const recentMap = new Map(state.recents.map((r) => [r.file, r.time]));
+      const isHiddenView = state.view === "hidden";
       grid.innerHTML = "";
       list.forEach((p) => {
         const color = getCatColor(p.category);
         const starred = state.stars.has(p.file);
         const recTime = recentMap.get(p.file);
         const meta = [];
-        if (p.updated) meta.push(`最新更新 ${p.updated}`);
         if (recTime && state.view === "recent") meta.push(`上次阅读 ${recTime}`);
+        else if (p.updated) meta.push(p.updated);
         if (p.size_kb) meta.push(`${p.size_kb} KB`);
+
+        const actionsHtml = isHiddenView
+          ? `<button class="card-action-btn restore-btn" title="恢复到书库">恢复</button>`
+          : `
+            <button class="star-btn ${starred ? "starred" : ""}" title="${starred ? "取消星标" : "星标收藏"}">${starred ? "★" : "☆"}</button>
+            <button class="card-action-btn del-btn" title="${p.local ? "永久删除本地讲义" : "从书库移除"}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                <path d="M10 11v6"/>
+                <path d="M14 11v6"/>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+              </svg>
+            </button>
+          `;
 
         const card = document.createElement("article");
         card.className = "note-card";
@@ -1461,8 +1969,9 @@
               <span class="note-cat">
                 <span class="subject-dot" style="background:${color}"></span>
                 ${escapeHtml(p.category || "讲义与文档")}
+                ${p.local ? `<span class="local-badge">本地</span>` : ""}
               </span>
-              <button class="star-btn ${starred ? "starred" : ""}" title="${starred ? "取消星标" : "星标收藏"}">${starred ? "★" : "☆"}</button>
+              <div class="note-actions">${actionsHtml}</div>
             </div>
             <h3 class="note-title">${escapeHtml(p.title)}</h3>
             <p class="note-desc">${escapeHtml(p.description || "")}</p>
@@ -1474,10 +1983,21 @@
           </div>
         `;
 
-        card.querySelector(".star-btn").addEventListener("click", (e) => {
-          e.stopPropagation();
-          toggleStar(p.file);
-        });
+        if (isHiddenView) {
+          card.querySelector(".restore-btn").addEventListener("click", (e) => {
+            e.stopPropagation();
+            restoreHiddenPage(p.file);
+          });
+        } else {
+          card.querySelector(".star-btn").addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggleStar(p.file);
+          });
+          card.querySelector(".del-btn").addEventListener("click", (e) => {
+            e.stopPropagation();
+            requestDeletePage(p);
+          });
+        }
 
         card.addEventListener("click", () => openReader(p.file, true));
         grid.appendChild(card);
@@ -1559,29 +2079,51 @@
       label.textContent = state.docTocCollapsed ? "展开目录" : "收起目录";
     }
 
-    function openReader(file, pushHistory = true) {
-      const page = state.pages.find((p) => p.file === file) || {
-        file,
-        title: file,
-        category: "讲义与文档"
-      };
+    function revokeActiveBlobUrl() {
+      if (state.activeBlobUrl) {
+        try { URL.revokeObjectURL(state.activeBlobUrl); } catch {}
+        state.activeBlobUrl = null;
+      }
+    }
+
+    async function openReader(file, pushHistory = true) {
+      const page = state.pages.find((p) => p.file === file)
+        || state.remotePages.find((p) => p.file === file)
+        || state.localPages.find((p) => p.file === file)
+        || {
+          file,
+          title: file,
+          category: "讲义与文档",
+          local: String(file || "").startsWith("local:")
+        };
+
+      let targetSrc = encodeURI(page.file);
+      revokeActiveBlobUrl();
+
+      if (page.local || String(page.file).startsWith("local:")) {
+        try {
+          const htmlText = await getLocalHtml(page.file);
+          if (htmlText == null) {
+            showToast("未找到该本地导入讲义，可能已被删除");
+            return;
+          }
+          const blob = new Blob([htmlText], { type: "text/html;charset=utf-8" });
+          state.activeBlobUrl = URL.createObjectURL(blob);
+          targetSrc = state.activeBlobUrl;
+        } catch (err) {
+          console.error("Failed to open local HTML:", err);
+          showToast("打开本地讲义失败");
+          return;
+        }
+      }
 
       state.activeFile = page.file;
       recordRecent(page.file);
       renderLibraryNav();
 
       $("readerTitle").textContent = page.title;
-      const updEl = $("readerUpdated");
-      if (updEl) {
-        if (page.updated) {
-          updEl.textContent = `最新更新：${page.updated}`;
-          updEl.style.display = "inline-flex";
-        } else {
-          updEl.style.display = "none";
-        }
-      }
       $("readerSubjectDot").style.background = getCatColor(page.category);
-      $("openRawLink").href = encodeURI(page.file);
+      $("openRawLink").href = targetSrc;
 
       $("libraryView").classList.add("hidden");
       $("readerView").classList.remove("hidden");
@@ -1594,7 +2136,7 @@
         injectDocTocSupport(iframe);
         initInkLayer(iframe, page.file);
       };
-      iframe.src = encodeURI(page.file);
+      iframe.src = targetSrc;
 
       if (pushHistory) {
         const url = new URL(window.location.href);
@@ -1610,6 +2152,7 @@
       $("readerView").classList.remove("zen-mode");
       $("libraryView").classList.remove("hidden");
       $("readerIframe").src = "about:blank";
+      revokeActiveBlobUrl();
       renderLibraryNav();
       renderNotesGrid();
 
@@ -1723,15 +2266,18 @@
     async function loadCatalog(manual = false) {
       $("syncBtn").classList.add("spinning");
       try {
+        state.localPages = await getAllLocalMeta();
         let pages = [];
         try { pages = await loadPagesJson(); } catch {}
-        state.pages = pages;
+        state.remotePages = pages;
+        rebuildPages();
         renderLibraryNav();
         renderNotesGrid();
 
         try {
           const merged = await mergeFromGitHubApi(pages);
-          state.pages = merged.pages;
+          state.remotePages = merged.pages;
+          rebuildPages();
           renderLibraryNav();
           renderNotesGrid();
           if (manual) {
@@ -2343,6 +2889,51 @@
     });
 
     $("syncBtn").addEventListener("click", () => loadCatalog(true));
+    $("importHtmlBtn").addEventListener("click", () => $("importHtmlInput").click());
+    $("importHtmlInput").addEventListener("change", async (e) => {
+      const files = e.target.files;
+      if (files && files.length > 0) {
+        await importHtmlFiles(files);
+      }
+      e.target.value = "";
+    });
+    $("restoreAllBtn").addEventListener("click", restoreAllHiddenPages);
+
+    $("confirmCancelBtn").addEventListener("click", () => closeConfirmModal(false));
+    $("confirmOkBtn").addEventListener("click", () => closeConfirmModal(true));
+    $("confirmModal").addEventListener("click", (e) => {
+      if (e.target === $("confirmModal")) closeConfirmModal(false);
+    });
+
+    /* Drag & Drop HTML Import */
+    let _dragDepth = 0;
+    const isFileDrag = (e) => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files");
+    window.addEventListener("dragenter", (e) => {
+      if (!isFileDrag(e) || !$("readerView").classList.contains("hidden")) return;
+      e.preventDefault();
+      _dragDepth += 1;
+      $("dropOverlay").classList.add("show");
+    });
+    window.addEventListener("dragover", (e) => {
+      if (!isFileDrag(e) || !$("readerView").classList.contains("hidden")) return;
+      e.preventDefault();
+    });
+    window.addEventListener("dragleave", (e) => {
+      if (!isFileDrag(e)) return;
+      _dragDepth = Math.max(0, _dragDepth - 1);
+      if (_dragDepth === 0) $("dropOverlay").classList.remove("show");
+    });
+    window.addEventListener("drop", async (e) => {
+      if (!isFileDrag(e)) return;
+      e.preventDefault();
+      _dragDepth = 0;
+      $("dropOverlay").classList.remove("show");
+      if (!$("readerView").classList.contains("hidden")) return;
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        await importHtmlFiles(e.dataTransfer.files);
+      }
+    });
+
     $("backToLibBtn").addEventListener("click", () => closeReader(true));
     $("openSwitcherBtn").addEventListener("click", openSwitcher);
     $("closeSwitcherBtn").addEventListener("click", closeSwitcher);
@@ -2367,7 +2958,8 @@
 
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if ($("switcherDrawer").classList.contains("open")) closeSwitcher();
+        if ($("confirmModal").classList.contains("open")) closeConfirmModal(false);
+        else if ($("switcherDrawer").classList.contains("open")) closeSwitcher();
         else if ($("readerView").classList.contains("zen-mode")) $("readerView").classList.remove("zen-mode");
       }
     });
