@@ -1,39 +1,45 @@
 {
-  "generated_at": "2026-12-13T14:41:09+08:00",
+  "generated_at": "2026-12-13T22:33:39+08:00",
   "repo": "FuMeng190/html-preview",
   "pages": [
     {
+      "file": "uav_active_loc_hospital_pipeline_report.html",
+      "title": "无人机主动视觉定位系统 · 全流程方法原理、实验结果与分析手册（Step 1 ~ Stage 8D）",
+      "description": "覆盖 Hospital、Warehouse 与 Bistro 三大异构场景（144 条闭环轨迹 + 3×2 单因子消融 + 24 任务配对显著性 + Pareto 敏感性）的全流程技术手册，含 42 张学术图注与 40 张答疑卡。",
+      "category": "主动视觉定位",
+      "tags": [
+        "全流程手册",
+        "三场景闭环",
+        "3×2消融",
+        "Step 1-Stage 8D"
+      ],
+      "updated": "2026-12-13 14:41",
+      "size_kb": 9395
+    },
+    {
       "file": "uav_active_loc_field_probe.html",
       "title": "交互式可微场探针 v2：原版 ActLoc · 原版 FIF (C⁰ 体素) · Ours Hybrid (C² B样条)",
-      "description": "原生 HTML 文档（uav_active_loc_field_probe.html）",
-      "category": "讲义与文档",
+      "description": "基于真实 Hospital Z=1.50 m 数据，实时对比原版 ActLoc、C⁰ 三线性 FIF 与 Ours C² 三次 B 样条场的得分、平移梯度箭头、360° 极坐标雷达与一维跨体素梯度光滑度切片。",
+      "category": "主动视觉定位",
       "tags": [
-        "HTML"
+        "交互探针",
+        "FIF vs Ours",
+        "ActLoc",
+        "C² B样条"
       ],
       "updated": "2026-12-12 17:36",
       "size_kb": 1492
     },
     {
-      "file": "uav_active_loc_hospital_pipeline_report.html",
-      "title": "无人机主动视觉定位系统 · 从零看懂全流程、方法原理与结果分析手册（Step 1~7 全闭环）",
-      "description": "按「先看全局大框架，再逐层拆解每一步的为什么做、怎么做、产出怎么读、结果好不好、对下一步有什么用」编写的医院场景全流程深度讲解手册。",
+      "file": "uav_active_loc_improvements_guide.html",
+      "title": "主动视觉定位系统相比前人方法的完整改进图解",
+      "description": "系统图解本文在显式遮挡门控、全景射影费舍尔信息融合、C² 可微代理场与全时域联合轨迹优化上相对 FIF、LWL 与 ActLoc 的核心改进。",
       "category": "主动视觉定位",
       "tags": [
-        "全流程实录",
-        "先大后小",
-        "Hospital",
-        "Step 1-7闭环"
-      ],
-      "updated": "2026-12-11 23:37",
-      "size_kb": 9395
-    },
-    {
-      "file": "uav_active_loc_improvements_guide.html",
-      "title": "从零看懂：我们的主动视觉定位系统相比前人的完整改进图解",
-      "description": "原生 HTML 文档（uav_active_loc_improvements_guide.html）",
-      "category": "讲义与文档",
-      "tags": [
-        "HTML"
+        "方法对比",
+        "改进图解",
+        "Hybrid",
+        "交互演示"
       ],
       "updated": "2026-12-10 15:08",
       "size_kb": 1392
