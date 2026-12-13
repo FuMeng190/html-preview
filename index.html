@@ -661,6 +661,100 @@
       gap: 10px;
     }
 
+    /* Import Settings Modal */
+    .import-modal-card {
+      max-width: 480px;
+    }
+
+    .form-field {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-hint {
+      font-size: 0.74rem;
+      font-weight: 400;
+      color: var(--text-dim);
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: var(--accent);
+    }
+
+    .import-file-list {
+      max-height: 120px;
+      overflow-y: auto;
+      margin-bottom: 14px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .import-file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .import-file-name {
+      color: var(--text);
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .import-file-size {
+      color: var(--text-dim);
+      font-size: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .tag-preview-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag-preview-chip {
+      font-size: 0.75rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 2px 8px;
+      border-radius: 7px;
+    }
+
     .note-title {
       margin: 0 0 8px;
       font-size: 1.02rem;
@@ -1434,6 +1528,44 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+    <div class="modal-card import-modal-card">
+      <h3 class="modal-title" id="importModalTitle">导入 HTML 讲义</h3>
+      <div class="import-file-list" id="importFileList"></div>
+
+      <div class="form-field" id="importTitleField">
+        <label class="form-label" for="importTitleInput">
+          <span>讲义标题</span>
+          <span class="form-hint">已从 HTML 自动提取</span>
+        </label>
+        <input class="form-input" id="importTitleInput" type="text" placeholder="输入讲义标题..." />
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="importCatSelect">
+          <span>导入到学科分类</span>
+          <span class="form-hint" id="importCatHint">支持选择已有或新建</span>
+        </label>
+        <select class="form-select" id="importCatSelect"></select>
+        <input class="form-input" id="importNewCatInput" type="text" placeholder="输入新学科分类名称（如：低空经济）" style="display:none;margin-top:8px;" />
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="importTagsInput">
+          <span id="importTagsLabel">自动标签</span>
+          <span class="form-hint">逗号或空格分隔，可增删</span>
+        </label>
+        <input class="form-input" id="importTagsInput" type="text" placeholder="例如：主动定位, 无人机, 交互演示" />
+        <div class="tag-preview-list" id="importTagPreview"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="icon-btn" id="importCancelBtn">取消</button>
+        <button class="icon-btn primary" id="importConfirmBtn">确认导入</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1455,9 +1587,14 @@
       "本地导入": "#f472b6",
       "讲义与文档": "#fbbf24"
     };
+    const EXTRA_CAT_PALETTE = ["#38bdf8", "#34d399", "#a78bfa", "#f472b6", "#fbbf24", "#fb923c", "#2dd4bf", "#818cf8"];
 
     function getCatColor(cat) {
-      return CATEGORY_COLORS[cat] || "#38bdf8";
+      if (CATEGORY_COLORS[cat]) return CATEGORY_COLORS[cat];
+      const name = String(cat || "讲义与文档");
+      let hash = 0;
+      for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+      return EXTRA_CAT_PALETTE[hash % EXTRA_CAT_PALETTE.length];
     }
 
     const state = {
@@ -1555,22 +1692,119 @@
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
-    function extractHtmlMeta(htmlText, filename) {
-      const head = htmlText.slice(0, 16384);
+    const AUTO_TAG_RULES = [
+      { tag: "主动定位", re: /主动.{0,4}定位|active\s*loc|actloc/i, cat: "主动视觉定位" },
+      { tag: "无人机", re: /无人机|四旋翼|uav|quadrotor|drone/i, cat: "主动视觉定位" },
+      { tag: "ActLoc", re: /\bactloc\b/i, cat: "主动视觉定位" },
+      { tag: "FIF", re: /\bfif\b|fisher\s*information\s*field|费舍尔信息/i, cat: "主动视觉定位" },
+      { tag: "LWL", re: /\blwl\b|look\s*where\s*to\s*look/i, cat: "主动视觉定位" },
+      { tag: "B样条", re: /b\s*样条|b-spline|bspline/i, cat: "主动视觉定位" },
+      { tag: "轨迹规划", re: /轨迹规划|路径规划|trajectory\s*plan|path\s*plan/i, cat: "主动视觉定位" },
+      { tag: "消融实验", re: /消融|ablation|pareto/i, cat: "主动视觉定位" },
+      { tag: "SLAM", re: /\bslam\b|回环|位姿估计|visual\s*odometry/i, cat: "主动视觉定位" },
+      { tag: "自主建图", re: /自主建图|自主探索|fuel|建图|mapping/i, cat: "主动视觉定位" },
+      { tag: "Isaac Sim", re: /isaac\s*sim|omniverse/i, cat: "三维仿真与可视化" },
+      { tag: "Gazebo", re: /\bgazebo\b|px4/i, cat: "三维仿真与可视化" },
+      { tag: "Unity", re: /\bunity\b|flightmare/i, cat: "三维仿真与可视化" },
+      { tag: "Blender", re: /\bblender\b/i, cat: "三维仿真与可视化" },
+      { tag: "ROS 2", re: /\bros\s*2\b|ros2|humble/i, cat: "三维仿真与可视化" },
+      { tag: "三维可视化", re: /点云|point\s*cloud|\busd\b|\bply\b|three\.js|底图/i, cat: "三维仿真与可视化" },
+      { tag: "深度学习", re: /深度学习|deep\s*learning|神经网络|neural\s*network/i, cat: "深度学习" },
+      { tag: "Transformer", re: /\btransformer\b|attention|注意力机制/i, cat: "深度学习" },
+      { tag: "强化学习", re: /强化学习|reinforcement\s*learning|\bppo\b|\bsac\b/i, cat: "深度学习" },
+      { tag: "PyTorch", re: /\bpytorch\b|\bcuda\b/i, cat: "深度学习" },
+      { tag: "具身智能", re: /具身智能|embodied|vla\b/i, cat: "深度学习" },
+      { tag: "论文精读", re: /论文精读|精读|\beccv\b|\bcorl\b|\bcvpr\b|\bicra\b|\biros\b/i },
+      { tag: "组会PPT", re: /组会|汇报|slides|演示文稿|ppt/i },
+      { tag: "交互演示", re: /交互|探针|probe|plotly|echarts|chart\.js|<canvas/i },
+      { tag: "技术手册", re: /手册|handbook|pipeline|全流程/i },
+      { tag: "实战讲义", re: /讲义|handout|guide|教程|笔记/i }
+    ];
+
+    function parseTagString(raw) {
+      return [...new Set(
+        String(raw || "")
+          .split(/[,，、;；\s]+/)
+          .map((s) => s.trim())
+          .filter((s) => s.length > 0 && s.length <= 24)
+      )].slice(0, 8);
+    }
+
+    function autoAnalyzeHtml(htmlText, filename) {
       let title = "";
       let desc = "";
+      let metaKeywords = [];
+      let bodySample = "";
+
       try {
-        const doc = new DOMParser().parseFromString(head, "text/html");
-        title = (doc.querySelector("title")?.textContent || "").trim();
+        const doc = new DOMParser().parseFromString(htmlText.slice(0, 65536), "text/html");
+        title = (doc.querySelector("title")?.textContent || doc.querySelector("h1")?.textContent || "").trim();
         desc = (doc.querySelector('meta[name="description"]')?.getAttribute("content") || "").trim();
+        const kw = doc.querySelector('meta[name="keywords"]')?.getAttribute("content") || "";
+        if (kw) metaKeywords = parseTagString(kw);
+
+        if (!desc) {
+          const paras = doc.querySelectorAll("p");
+          for (const p of paras) {
+            const t = (p.textContent || "").replace(/\s+/g, " ").trim();
+            if (t.length >= 16) {
+              desc = t.length > 140 ? t.slice(0, 140) + "…" : t;
+              break;
+            }
+          }
+        }
+
+        if (doc.body) {
+          const clone = doc.body.cloneNode(true);
+          clone.querySelectorAll("script, style, noscript").forEach((el) => el.remove());
+          bodySample = (clone.textContent || "").replace(/\s+/g, " ").slice(0, 12000);
+        }
       } catch {}
+
       if (!title) {
         title = filename.replace(/\.(html?|HTML?)$/, "").replace(/[_-]+/g, " ").trim() || filename;
       }
       if (!desc) {
         desc = `本地导入的 HTML 文档（${filename}）`;
       }
-      return { title, description: desc };
+
+      const hay = `${title}\n${desc}\n${filename}\n${bodySample}\n${htmlText.slice(0, 16000)}`;
+      const tags = [];
+      const catVotes = new Map();
+
+      // 1. Prioritize <meta name="keywords">
+      for (const kw of metaKeywords) {
+        if (tags.length >= 4) break;
+        if (!tags.includes(kw)) tags.push(kw);
+      }
+
+      // 2. Domain & document-type rules
+      for (const rule of AUTO_TAG_RULES) {
+        if (rule.re.test(hay)) {
+          if (tags.length < 4 && !tags.includes(rule.tag)) {
+            tags.push(rule.tag);
+          }
+          if (rule.cat) {
+            catVotes.set(rule.cat, (catVotes.get(rule.cat) || 0) + 1);
+          }
+        }
+      }
+
+      // 3. Fallback tag if fewer than 2 tags detected
+      if (tags.length === 0) tags.push("讲义笔记");
+      if (tags.length < 2 && !tags.includes("HTML")) tags.push("HTML");
+
+      // Pick suggested category
+      let suggestedCategory = "本地导入";
+      let bestVotes = 0;
+      for (const [cat, votes] of catVotes.entries()) {
+        if (votes > bestVotes) {
+          bestVotes = votes;
+          suggestedCategory = cat;
+        }
+      }
+
+      return { title, description: desc, tags, suggestedCategory };
     }
 
     function getHiddenRemotePages() {
@@ -1618,7 +1852,149 @@
       }
     }
 
-    /* ---------- Import & Delete Actions ---------- */
+    /* ---------- Import Settings Modal & Actions ---------- */
+    let _pendingImportItems = [];
+
+    function renderImportTagPreview() {
+      const tags = parseTagString($("importTagsInput").value);
+      const wrap = $("importTagPreview");
+      if (tags.length === 0) {
+        wrap.innerHTML = `<span class="form-hint">未填写额外标签（将自动使用默认标签）</span>`;
+        return;
+      }
+      wrap.innerHTML = tags.map((t) => `<span class="tag-preview-chip"># ${escapeHtml(t)}</span>`).join("");
+    }
+
+    function getAllAvailableCategories() {
+      const set = new Set(["主动视觉定位", "三维仿真与可视化", "深度学习", "本地导入", "讲义与文档"]);
+      state.pages.forEach((p) => { if (p.category) set.add(p.category); });
+      state.remotePages.forEach((p) => { if (p.category) set.add(p.category); });
+      return [...set];
+    }
+
+    function openImportModal(items) {
+      _pendingImportItems = items;
+      const isSingle = items.length === 1;
+      $("importModalTitle").textContent = isSingle ? "导入 HTML 讲义" : `批量导入 ${items.length} 篇 HTML 讲义`;
+
+      $("importFileList").innerHTML = items.map((it) => `
+        <div class="import-file-item">
+          <span class="import-file-name" title="${escapeHtml(it.filename)}">📄 ${escapeHtml(it.filename)}</span>
+          <span class="import-file-size">${it.size_kb} KB</span>
+        </div>
+      `).join("");
+
+      if (isSingle) {
+        $("importTitleField").style.display = "block";
+        $("importTitleInput").value = items[0].title;
+        $("importTagsLabel").textContent = "自动标签";
+        $("importTagsInput").value = items[0].tags.join(", ");
+      } else {
+        $("importTitleField").style.display = "none";
+        $("importTitleInput").value = "";
+        $("importTagsLabel").textContent = "公共标签（各篇仍保留自动提取的专属标签）";
+        const commonTags = [...new Set(items.flatMap((it) => it.tags))].slice(0, 4);
+        $("importTagsInput").value = commonTags.join(", ");
+      }
+
+      // Populate category dropdown
+      const cats = getAllAvailableCategories();
+      const select = $("importCatSelect");
+      select.innerHTML = cats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("")
+        + `<option value="__new__">+ 新建学科分类...</option>`;
+
+      // Default category: respect current category view, else use auto-suggested category
+      const curCat = (!["all", "recent", "starred", "hidden"].includes(state.view)) ? state.view : null;
+      const defaultCat = curCat || items[0].suggestedCategory || "本地导入";
+      select.value = cats.includes(defaultCat) ? defaultCat : "本地导入";
+      $("importCatHint").textContent = curCat
+        ? `默认当前分类：${curCat}`
+        : (items[0].suggestedCategory !== "本地导入" ? `已智能推荐：${items[0].suggestedCategory}` : "支持选择已有或新建");
+
+      $("importNewCatInput").style.display = "none";
+      $("importNewCatInput").value = "";
+      renderImportTagPreview();
+      $("importModal").classList.add("open");
+    }
+
+    function closeImportModal() {
+      $("importModal").classList.remove("open");
+      _pendingImportItems = [];
+    }
+
+    async function commitPendingImport() {
+      if (_pendingImportItems.length === 0) {
+        closeImportModal();
+        return;
+      }
+
+      let targetCategory = $("importCatSelect").value;
+      if (targetCategory === "__new__") {
+        const customCat = $("importNewCatInput").value.trim();
+        if (!customCat) {
+          showToast("请输入新的学科分类名称");
+          $("importNewCatInput").focus();
+          return;
+        }
+        targetCategory = customCat;
+      }
+
+      const isSingle = _pendingImportItems.length === 1;
+      const editedTags = parseTagString($("importTagsInput").value);
+      const editedTitle = $("importTitleInput").value.trim();
+
+      let imported = 0;
+      let updated = 0;
+      const existingSet = new Set(state.localPages.map((p) => p.file));
+
+      for (const item of _pendingImportItems) {
+        try {
+          const key = `local:${item.filename}`;
+          const isUpdate = existingSet.has(key);
+          let finalTags;
+          if (isSingle) {
+            finalTags = editedTags.length > 0 ? editedTags : item.tags;
+          } else {
+            finalTags = [...new Set([...item.tags, ...editedTags])].slice(0, 6);
+          }
+
+          const record = {
+            file: key,
+            filename: item.filename,
+            title: (isSingle && editedTitle) ? editedTitle : item.title,
+            description: item.description,
+            category: targetCategory,
+            tags: finalTags.length > 0 ? finalTags : ["本地导入", "HTML"],
+            updated: formatNowTimestamp(),
+            size_kb: item.size_kb,
+            local: true,
+            content: item.content
+          };
+          await putLocalDoc(record);
+          if (isUpdate) updated += 1;
+          else imported += 1;
+        } catch (err) {
+          console.error("Import failed:", item.filename, err);
+          showToast(`导入失败：${item.filename}`);
+        }
+      }
+
+      closeImportModal();
+      state.localPages = await getAllLocalMeta();
+      state.view = targetCategory;
+      rebuildPages();
+      renderLibraryNav();
+      renderNotesGrid();
+
+      if (imported > 0 && updated > 0) {
+        showToast(`已导入 ${imported} 篇，更新 ${updated} 篇到「${targetCategory}」`);
+      } else if (imported > 0) {
+        showToast(`已导入 ${imported} 篇讲义到「${targetCategory}」`);
+      } else if (updated > 0) {
+        showToast(`已更新 ${updated} 篇本地讲义`);
+      }
+    }
+
     async function importHtmlFiles(fileList) {
       const files = Array.from(fileList || []).filter((f) => /\.html?$/i.test(f.name) || f.type === "text/html");
       if (files.length === 0) {
@@ -1626,55 +2002,28 @@
         return;
       }
 
-      const targetCategory = (!["all", "recent", "starred", "hidden"].includes(state.view))
-        ? state.view
-        : "本地导入";
-
-      let imported = 0;
-      let updated = 0;
-      const existingSet = new Set(state.localPages.map((p) => p.file));
-
+      const prepared = [];
       for (const fileObj of files) {
         try {
           const text = await fileObj.text();
-          const { title, description } = extractHtmlMeta(text, fileObj.name);
-          const key = `local:${fileObj.name}`;
-          const isUpdate = existingSet.has(key);
-          const record = {
-            file: key,
+          const analyzed = autoAnalyzeHtml(text, fileObj.name);
+          prepared.push({
             filename: fileObj.name,
-            title,
-            description,
-            category: targetCategory,
-            tags: ["本地导入", "HTML"],
-            updated: formatNowTimestamp(),
+            title: analyzed.title,
+            description: analyzed.description,
+            tags: analyzed.tags,
+            suggestedCategory: analyzed.suggestedCategory,
             size_kb: Math.max(1, Math.round((fileObj.size || text.length) / 1024)),
-            local: true,
             content: text
-          };
-          await putLocalDoc(record);
-          if (isUpdate) updated += 1;
-          else imported += 1;
+          });
         } catch (err) {
-          console.error("Import failed:", fileObj.name, err);
-          showToast(`导入失败：${fileObj.name}`);
+          console.error("Read file failed:", fileObj.name, err);
+          showToast(`读取失败：${fileObj.name}`);
         }
       }
 
-      state.localPages = await getAllLocalMeta();
-      if (state.view === "hidden" || state.view === "recent" || state.view === "starred") {
-        state.view = targetCategory;
-      }
-      rebuildPages();
-      renderLibraryNav();
-      renderNotesGrid();
-
-      if (imported > 0 && updated > 0) {
-        showToast(`已导入 ${imported} 篇，更新 ${updated} 篇 HTML 讲义`);
-      } else if (imported > 0) {
-        showToast(`已导入 ${imported} 篇 HTML 讲义`);
-      } else if (updated > 0) {
-        showToast(`已更新 ${updated} 篇本地讲义`);
+      if (prepared.length > 0) {
+        openImportModal(prepared);
       }
     }
 
@@ -2905,6 +3254,18 @@
       if (e.target === $("confirmModal")) closeConfirmModal(false);
     });
 
+    $("importCancelBtn").addEventListener("click", closeImportModal);
+    $("importConfirmBtn").addEventListener("click", commitPendingImport);
+    $("importModal").addEventListener("click", (e) => {
+      if (e.target === $("importModal")) closeImportModal();
+    });
+    $("importCatSelect").addEventListener("change", (e) => {
+      const isNew = e.target.value === "__new__";
+      $("importNewCatInput").style.display = isNew ? "block" : "none";
+      if (isNew) $("importNewCatInput").focus();
+    });
+    $("importTagsInput").addEventListener("input", renderImportTagPreview);
+
     /* Drag & Drop HTML Import */
     let _dragDepth = 0;
     const isFileDrag = (e) => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files");
@@ -2958,7 +3319,8 @@
 
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if ($("confirmModal").classList.contains("open")) closeConfirmModal(false);
+        if ($("importModal").classList.contains("open")) closeImportModal();
+        else if ($("confirmModal").classList.contains("open")) closeConfirmModal(false);
         else if ($("switcherDrawer").classList.contains("open")) closeSwitcher();
         else if ($("readerView").classList.contains("zen-mode")) $("readerView").classList.remove("zen-mode");
       }
