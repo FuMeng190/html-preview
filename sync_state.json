@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "updatedAt": 1797418980685,
+  "updatedAt": 1797419136042,
   "metaUpdatedAt": {
     "stars": 0,
     "hidden": 1797418968738,
-    "recents": 1797418949882
+    "recents": 1797419133779
   },
   "stars": [],
   "hidden": [
@@ -13,6 +13,10 @@
     "dl_engineering_handbook.html"
   ],
   "recents": [
+    {
+      "file": "深度学习.html",
+      "time": "12/16 19:05"
+    },
     {
       "file": "数值分析.html",
       "time": "12/16 19:02"
