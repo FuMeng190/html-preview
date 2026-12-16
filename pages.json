@@ -40,16 +40,17 @@
     },
     {
       "file": "uav_active_loc_hospital_pipeline_report.html",
-      "title": "无人机主动视觉定位系统 · 全流程方法原理、实验结果与分析手册（Step 1 ~ Stage 8D）",
-      "description": "覆盖 Hospital、Warehouse 与 Bistro 三大异构场景（144 条闭环轨迹 + 3×2 单因子消融 + 24 任务配对显著性 + Pareto 敏感性）的全流程技术手册，含 42 张学术图注与 40 张答疑卡。",
+      "title": "无人机主动视觉定位系统 · 全流程方法原理、实验结果与分析手册（Step 1 ~ Stage 9B）",
+      "description": "覆盖 Hospital、Warehouse 与 Bistro 三大异构场景（144 闭环轨迹 + Stage 8D 3×2 消融/显著性/Pareto + Stage 9B 真三维障碍翻越与 4D 样条场）的全流程技术手册，含 43 张学术图注与 42 张答疑卡。",
       "category": "主动视觉定位",
       "tags": [
         "全流程手册",
         "三场景闭环",
         "3×2消融",
-        "Step 1-Stage 8D"
+        "真三维翻越",
+        "Step 1-Stage 9B"
       ],
-      "updated": "2026-12-13 14:41",
+      "updated": "2026-12-16 23:15",
       "size_kb": 9395
     },
     {
