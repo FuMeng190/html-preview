@@ -229,10 +229,97 @@
     }
 
     .lib-sidebar-footer {
-      padding: 12px 10px;
+      padding: 10px 10px 12px;
       border-top: 1px solid var(--border);
       display: flex;
+      flex-direction: column;
       gap: 8px;
+    }
+
+    .lib-sidebar-footer-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .cloud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+      flex-shrink: 0;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .cloud-dot.connected {
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.55);
+    }
+    .cloud-dot.syncing {
+      background: #f59e0b;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
+    }
+    .cloud-dot.error {
+      background: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.55);
+    }
+
+    .cloud-status-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+    .cloud-status-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .cloud-token-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .cloud-token-row .form-input {
+      flex: 1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+    }
+    .cloud-help {
+      margin: 8px 0 0;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+    .cloud-help a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .cloud-help a:hover {
+      text-decoration: underline;
+    }
+    .import-sync-banner {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .import-sync-banner.cloud-on {
+      border-color: rgba(34, 197, 94, 0.35);
+      background: rgba(34, 197, 94, 0.08);
+      color: var(--text);
     }
 
     .side-btn {
@@ -1338,19 +1425,25 @@
       <nav class="lib-nav" id="libNav"></nav>
 
       <div class="lib-sidebar-footer">
-        <button class="side-btn" id="syncBtn" title="同步 GitHub 最新 HTML">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-            <path d="M3 3v5h5"/>
-            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
-            <path d="M16 16h5v5"/>
-          </svg>
-          <span>同步</span>
+        <button class="side-btn" id="cloudSyncBtn" title="配置 GitHub 双向云同步（跨设备同步讲义、批注与收藏）">
+          <span class="cloud-dot" id="cloudStatusDot"></span>
+          <span id="cloudStatusLabel">云同步 · 未配置</span>
         </button>
-        <button class="side-btn" id="themeBtn" title="切换深浅色主题">
-          <span id="themeIcon">☀️</span>
-          <span id="themeLabel">浅色</span>
-        </button>
+        <div class="lib-sidebar-footer-row">
+          <button class="side-btn" id="syncBtn" title="双向同步 GitHub 讲义与批注">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+              <path d="M16 16h5v5"/>
+            </svg>
+            <span>同步</span>
+          </button>
+          <button class="side-btn" id="themeBtn" title="切换深浅色主题">
+            <span id="themeIcon">☀️</span>
+            <span id="themeLabel">浅色</span>
+          </button>
+        </div>
       </div>
     </aside>
 
@@ -1531,6 +1624,7 @@
   <div class="modal-backdrop" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
     <div class="modal-card import-modal-card">
       <h3 class="modal-title" id="importModalTitle">导入 HTML 讲义</h3>
+      <div class="import-sync-banner" id="importSyncBanner"></div>
       <div class="import-file-list" id="importFileList"></div>
 
       <div class="form-field" id="importTitleField">
@@ -1566,10 +1660,47 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="cloudSyncModal" role="dialog" aria-modal="true" aria-labelledby="cloudSyncModalTitle">
+    <div class="modal-card import-modal-card">
+      <h3 class="modal-title" id="cloudSyncModalTitle">☁️ GitHub 双向云同步</h3>
+      <div class="cloud-status-box">
+        <div class="cloud-status-head">
+          <span class="cloud-dot" id="cloudModalDot"></span>
+          <span id="cloudModalStatusText">未连接云同步</span>
+        </div>
+        <div id="cloudModalMetaText">配置 GitHub Token 后，导入讲义将直接上传至仓库，手写批注、收藏、隐藏状态与最近阅读自动跨设备双向同步。</div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="ghTokenInput">
+          <span>GitHub Fine-grained Token (PAT)</span>
+          <span class="form-hint">仅保存在当前设备本地浏览器</span>
+        </label>
+        <div class="cloud-token-row">
+          <input class="form-input" id="ghTokenInput" type="password" placeholder="github_pat_... 或 ghp_..." autocomplete="off" spellcheck="false" />
+          <button class="icon-btn" id="toggleTokenVisBtn" type="button" title="显示/隐藏 Token">👁️</button>
+        </div>
+        <p class="cloud-help">
+          前往 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub Token 页面</a> 创建 Fine-grained Token：仅勾选仓库 <code>FuMeng190/html-preview</code>，在 Repository permissions 中开启 <strong>Contents: Read and write</strong>，复制粘贴到上方即可。在 iPad 和电脑上填入同一个 Token 即可实时双向同步。
+        </p>
+      </div>
+
+      <div class="modal-actions" style="flex-wrap:wrap;justify-content:space-between;">
+        <button class="icon-btn danger" id="cloudDisconnectBtn" type="button" style="display:none;">断开清除</button>
+        <div style="display:flex;gap:8px;margin-left:auto;">
+          <button class="icon-btn" id="cloudCloseBtn" type="button">关闭</button>
+          <button class="icon-btn" id="cloudSyncNowBtn" type="button" style="display:none;">立即双向同步</button>
+          <button class="icon-btn primary" id="cloudSaveBtn" type="button">保存并连接</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
     const REPO = "FuMeng190/html-preview";
+    const SYNC_STATE_FILE = "sync_state.json";
     const KEYS = {
       theme: "fumeng_nb_theme",
       stars: "fumeng_nb_stars",
@@ -1577,7 +1708,9 @@
       hidden: "fumeng_nb_hidden",
       tipDismissed: "fumeng_nb_tip_dismissed",
       layout: "fumeng_nb_layout",
-      tocCollapsed: "fumeng_nb_doc_toc_collapsed"
+      tocCollapsed: "fumeng_nb_doc_toc_collapsed",
+      ghToken: "fumeng_nb_gh_token",
+      syncMeta: "fumeng_nb_sync_meta"
     };
 
     const CATEGORY_COLORS = {
@@ -1826,6 +1959,8 @@
 
     function saveHiddenSet() {
       localStorage.setItem(KEYS.hidden, JSON.stringify([...state.hidden]));
+      touchSyncField("hidden");
+      scheduleCloudStatePush();
     }
 
     /* ---------- Confirm Modal ---------- */
@@ -1913,6 +2048,14 @@
 
       $("importNewCatInput").style.display = "none";
       $("importNewCatInput").value = "";
+      const syncBanner = $("importSyncBanner");
+      if (getGhToken()) {
+        syncBanner.className = "import-sync-banner cloud-on";
+        syncBanner.innerHTML = `<span>☁️</span><span>已开启 GitHub 云同步：确认后将直接上传到仓库并更新目录，所有设备自动同步。</span>`;
+      } else {
+        syncBanner.className = "import-sync-banner";
+        syncBanner.innerHTML = `<span>💾</span><span>当前未配置云同步：讲义将仅保存在本机浏览器（配置 Token 后可一键上传同步）。</span>`;
+      }
       renderImportTagPreview();
       $("importModal").classList.add("open");
     }
@@ -1942,15 +2085,23 @@
       const isSingle = _pendingImportItems.length === 1;
       const editedTags = parseTagString($("importTagsInput").value);
       const editedTitle = $("importTitleInput").value.trim();
+      const useCloud = Boolean(getGhToken());
+
+      const confirmBtn = $("importConfirmBtn");
+      const origBtnText = confirmBtn.textContent;
+      if (useCloud) {
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = "正在上传至 GitHub...";
+      }
 
       let imported = 0;
       let updated = 0;
-      const existingSet = new Set(state.localPages.map((p) => p.file));
+      let cloudUploaded = 0;
+      const existingLocalSet = new Set(state.localPages.map((p) => p.file));
+      const existingRemoteSet = new Set(state.remotePages.map((p) => p.file));
 
-      for (const item of _pendingImportItems) {
-        try {
-          const key = `local:${item.filename}`;
-          const isUpdate = existingSet.has(key);
+      try {
+        for (const item of _pendingImportItems) {
           let finalTags;
           if (isSingle) {
             finalTags = editedTags.length > 0 ? editedTags : item.tags;
@@ -1959,27 +2110,64 @@
           }
 
           const record = {
-            file: key,
+            file: useCloud ? item.filename : `local:${item.filename}`,
             filename: item.filename,
             title: (isSingle && editedTitle) ? editedTitle : item.title,
             description: item.description,
             category: targetCategory,
-            tags: finalTags.length > 0 ? finalTags : ["本地导入", "HTML"],
+            tags: finalTags.length > 0 ? finalTags : (useCloud ? ["HTML"] : ["本地导入", "HTML"]),
             updated: formatNowTimestamp(),
             size_kb: item.size_kb,
-            local: true,
+            local: !useCloud,
             content: item.content
           };
-          await putLocalDoc(record);
-          if (isUpdate) updated += 1;
-          else imported += 1;
-        } catch (err) {
-          console.error("Import failed:", item.filename, err);
-          showToast(`导入失败：${item.filename}`);
+
+          if (useCloud) {
+            try {
+              const isUpdate = existingRemoteSet.has(item.filename);
+              await uploadHtmlDocToGitHub(record);
+              cloudUploaded += 1;
+              if (isUpdate) updated += 1;
+              else imported += 1;
+              // Clean up any older local copy with same filename
+              if (existingLocalSet.has(`local:${item.filename}`)) {
+                try { await deleteLocalDoc(`local:${item.filename}`); } catch {}
+              }
+              continue;
+            } catch (err) {
+              console.error("Cloud upload failed, falling back to local IndexedDB:", item.filename, err);
+              showToast(`云端上传失败（${err.message || "网络错误"}），已改为本地保存`);
+              record.file = `local:${item.filename}`;
+              record.local = true;
+            }
+          }
+
+          try {
+            const isUpdate = existingLocalSet.has(record.file);
+            await putLocalDoc(record);
+            if (isUpdate) updated += 1;
+            else imported += 1;
+          } catch (err) {
+            console.error("Import failed:", item.filename, err);
+            showToast(`导入失败：${item.filename}`);
+          }
         }
+      } finally {
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = origBtnText;
       }
 
       closeImportModal();
+      if (cloudUploaded > 0) {
+        await loadCatalog(false);
+        state.view = targetCategory;
+        rebuildPages();
+        renderLibraryNav();
+        renderNotesGrid();
+        showToast(`已上传 ${cloudUploaded} 篇讲义到 GitHub「${targetCategory}」，多设备已同步`);
+        return;
+      }
+
       state.localPages = await getAllLocalMeta();
       state.view = targetCategory;
       rebuildPages();
@@ -2151,6 +2339,8 @@
       const now = new Date().toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
       state.recents = [{ file, time: now }, ...state.recents.filter((r) => r.file !== file)].slice(0, 12);
       localStorage.setItem(KEYS.recents, JSON.stringify(state.recents));
+      touchSyncField("recents");
+      scheduleCloudStatePush();
     }
 
     function toggleStar(file) {
@@ -2162,6 +2352,8 @@
         showToast("已加入星标收藏");
       }
       localStorage.setItem(KEYS.stars, JSON.stringify([...state.stars]));
+      touchSyncField("stars");
+      scheduleCloudStatePush();
       renderLibraryNav();
       renderNotesGrid();
     }
@@ -2464,6 +2656,19 @@
           showToast("打开本地讲义失败");
           return;
         }
+      } else if (getGhToken()) {
+        // If newly uploaded to GitHub and Pages CDN hasn't rebuilt yet, fall back to GitHub raw API
+        try {
+          const headRes = await fetch(targetSrc, { method: "HEAD", cache: "no-store" });
+          if (!headRes.ok) {
+            const rawHtml = await ghGetRawFile(page.file);
+            if (rawHtml != null) {
+              const blob = new Blob([rawHtml], { type: "text/html;charset=utf-8" });
+              state.activeBlobUrl = URL.createObjectURL(blob);
+              targetSrc = state.activeBlobUrl;
+            }
+          }
+        } catch {}
       }
 
       state.activeFile = page.file;
@@ -2575,8 +2780,524 @@
       });
     }
 
+    /* ---------- GitHub Bidirectional Cloud Sync Engine ---------- */
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      const chunkSize = 0x8000;
+      let binary = "";
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        const sub = bytes.subarray(i, i + chunkSize);
+        binary += String.fromCharCode.apply(null, sub);
+      }
+      return btoa(binary);
+    }
+
+    function base64ToUtf8(b64) {
+      const clean = String(b64 || "").replace(/\s+/g, "");
+      const binary = atob(clean);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new TextDecoder("utf-8").decode(bytes);
+    }
+
+    function getGhToken() {
+      return (localStorage.getItem(KEYS.ghToken) || "").trim();
+    }
+
+    function setGhToken(token) {
+      const clean = String(token || "").trim();
+      if (clean) localStorage.setItem(KEYS.ghToken, clean);
+      else localStorage.removeItem(KEYS.ghToken);
+    }
+
+    function loadSyncMeta() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(KEYS.syncMeta) || "{}");
+        return {
+          stars: Number(raw.stars) || 0,
+          hidden: Number(raw.hidden) || 0,
+          recents: Number(raw.recents) || 0,
+          ink: (raw.ink && typeof raw.ink === "object") ? raw.ink : {},
+          lastSyncAt: Number(raw.lastSyncAt) || 0
+        };
+      } catch {
+        return { stars: 0, hidden: 0, recents: 0, ink: {}, lastSyncAt: 0 };
+      }
+    }
+
+    function saveSyncMeta(meta) {
+      try {
+        localStorage.setItem(KEYS.syncMeta, JSON.stringify(meta));
+      } catch {}
+    }
+
+    function touchSyncField(field, subKey = null) {
+      const meta = loadSyncMeta();
+      const now = Date.now();
+      if (field === "ink" && subKey) {
+        meta.ink[subKey] = now;
+      } else if (field === "stars" || field === "hidden" || field === "recents") {
+        meta[field] = now;
+      }
+      saveSyncMeta(meta);
+    }
+
+    function encodeRepoPath(path) {
+      return String(path).split("/").map((seg) => encodeURIComponent(seg)).join("/");
+    }
+
+    async function ghApiFetch(apiPath, options = {}) {
+      const token = getGhToken();
+      const headers = Object.assign(
+        {
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28"
+        },
+        options.headers || {}
+      );
+      if (token) headers.Authorization = `Bearer ${token}`;
+      return fetch(`https://api.github.com${apiPath}`, Object.assign({}, options, { headers, cache: "no-store" }));
+    }
+
+    async function ghGetFile(path) {
+      const res = await ghApiFetch(`/repos/${REPO}/contents/${encodeRepoPath(path)}`);
+      if (res.status === 404) return { exists: false, sha: null, text: null };
+      if (!res.ok) {
+        const errText = await res.text().catch(() => "");
+        throw new Error(`GitHub 读取失败 (${res.status}): ${errText.slice(0, 120)}`);
+      }
+      const data = await res.json();
+      let text = null;
+      if (typeof data.content === "string" && data.encoding === "base64") {
+        text = base64ToUtf8(data.content);
+      } else if (data.download_url) {
+        const rawRes = await fetch(`${data.download_url}?v=${Date.now()}`, { cache: "no-store" });
+        if (rawRes.ok) text = await rawRes.text();
+      }
+      return { exists: true, sha: data.sha || null, text };
+    }
+
+    async function ghGetRawFile(path) {
+      const res = await ghApiFetch(`/repos/${REPO}/contents/${encodeRepoPath(path)}`, {
+        headers: { Accept: "application/vnd.github.raw+json" }
+      });
+      if (!res.ok) return null;
+      return res.text();
+    }
+
+    async function ghPutFile(path, text, message, sha = null) {
+      const body = {
+        message,
+        content: utf8ToBase64(text)
+      };
+      if (sha) body.sha = sha;
+      const res = await ghApiFetch(`/repos/${REPO}/contents/${encodeRepoPath(path)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (res.status === 409 || res.status === 422) {
+        const err = new Error("CONFLICT");
+        err.status = res.status;
+        throw err;
+      }
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson.message || `HTTP ${res.status}`);
+      }
+      return res.json();
+    }
+
+    async function verifyGhToken() {
+      const res = await ghApiFetch(`/repos/${REPO}`);
+      if (res.status === 401) throw new Error("Token 无效或已过期");
+      if (res.status === 404) throw new Error("无权访问该仓库，请检查 Token 授权仓库");
+      if (!res.ok) throw new Error(`验证失败 (HTTP ${res.status})`);
+      const repo = await res.json();
+      if (repo.permissions && repo.permissions.push === false) {
+        throw new Error("Token 仅有只读权限，请开启 Contents: Read and write");
+      }
+      return repo;
+    }
+
+    let _cloudStatus = "disconnected"; // 'disconnected' | 'connected' | 'syncing' | 'error'
+    function updateCloudUi(status = null, note = null) {
+      const hasToken = Boolean(getGhToken());
+      if (status) _cloudStatus = status;
+      else _cloudStatus = hasToken ? "connected" : "disconnected";
+
+      const dot = $("cloudStatusDot");
+      const label = $("cloudStatusLabel");
+      if (dot && label) {
+        dot.className = "cloud-dot";
+        if (_cloudStatus === "syncing") {
+          dot.classList.add("syncing");
+          label.textContent = "云同步 · 同步中...";
+        } else if (_cloudStatus === "error") {
+          dot.classList.add("error");
+          label.textContent = "云同步 · 异常";
+        } else if (hasToken) {
+          dot.classList.add("connected");
+          label.textContent = "云同步 · 已连接";
+        } else {
+          label.textContent = "云同步 · 未配置";
+        }
+      }
+
+      const mDot = $("cloudModalDot");
+      const mStatus = $("cloudModalStatusText");
+      const mMeta = $("cloudModalMetaText");
+      if (mDot && mStatus && mMeta) {
+        mDot.className = "cloud-dot";
+        if (_cloudStatus === "syncing") {
+          mDot.classList.add("syncing");
+          mStatus.textContent = "正在与 GitHub 双向同步...";
+        } else if (_cloudStatus === "error") {
+          mDot.classList.add("error");
+          mStatus.textContent = "云同步异常";
+        } else if (hasToken) {
+          mDot.classList.add("connected");
+          mStatus.textContent = `已连接至 ${REPO}`;
+        } else {
+          mStatus.textContent = "未连接云同步";
+        }
+
+        const meta = loadSyncMeta();
+        const lastStr = meta.lastSyncAt
+          ? new Date(meta.lastSyncAt).toLocaleString("zh-CN", { hour12: false })
+          : "尚未同步";
+        const localCount = state.localPages.length;
+        if (note) {
+          mMeta.textContent = note;
+        } else if (hasToken) {
+          mMeta.textContent = `上次同步：${lastStr}` + (localCount > 0 ? ` · 有 ${localCount} 篇本地讲义待上传至 GitHub` : " · 所有改动将自动双向同步");
+        } else {
+          mMeta.textContent = "配置 GitHub Token 后，导入讲义将直接上传至仓库，手写批注、收藏、隐藏状态与最近阅读自动跨设备双向同步。";
+        }
+
+        $("cloudDisconnectBtn").style.display = hasToken ? "inline-flex" : "none";
+        $("cloudSyncNowBtn").style.display = hasToken ? "inline-flex" : "none";
+      }
+    }
+
+    function collectLocalInkMap() {
+      const meta = loadSyncMeta();
+      const map = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith(INK_PREFIX)) continue;
+        const file = k.slice(INK_PREFIX.length);
+        if (file.startsWith("local:")) continue; // local-only docs sync after upload
+        try {
+          const strokes = JSON.parse(localStorage.getItem(k) || "[]");
+          if (Array.isArray(strokes)) {
+            map[file] = {
+              updatedAt: Number(meta.ink[file]) || (strokes.length > 0 ? 1 : 0),
+              strokes
+            };
+          }
+        } catch {}
+      }
+      // Also include cleared docs recorded in meta.ink
+      for (const [file, ts] of Object.entries(meta.ink || {})) {
+        if (file.startsWith("local:") || map[file]) continue;
+        map[file] = { updatedAt: Number(ts) || 0, strokes: [] };
+      }
+      return map;
+    }
+
+    let _cloudSyncInFlight = false;
+    let _cloudPushTimer = null;
+
+    function scheduleCloudStatePush() {
+      if (!getGhToken()) return;
+      clearTimeout(_cloudPushTimer);
+      _cloudPushTimer = setTimeout(() => {
+        syncStateBidirectional({ pushIfChanged: true, silent: true }).catch(() => {});
+      }, 2500);
+    }
+
+    async function syncStateBidirectional({ pushIfChanged = false, silent = true } = {}) {
+      if (_cloudSyncInFlight) return { pulled: false, pushed: false };
+      const hasToken = Boolean(getGhToken());
+      _cloudSyncInFlight = true;
+      if (hasToken) updateCloudUi("syncing");
+
+      try {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          let cloudSha = null;
+          let cloud = null;
+
+          if (hasToken) {
+            const f = await ghGetFile(SYNC_STATE_FILE);
+            cloudSha = f.sha;
+            if (f.exists && f.text) {
+              try { cloud = JSON.parse(f.text); } catch {}
+            }
+          } else {
+            // Read-only pull even without Token
+            try {
+              const res = await fetch(`${SYNC_STATE_FILE}?v=${Date.now()}`, { cache: "no-store" });
+              if (res.ok) cloud = await res.json();
+            } catch {}
+          }
+
+          const meta = loadSyncMeta();
+          const cMeta = (cloud && cloud.metaUpdatedAt) || {};
+          const localInk = collectLocalInkMap();
+          const cloudInk = (cloud && cloud.ink && typeof cloud.ink === "object") ? cloud.ink : {};
+
+          let pulledAny = false;
+          let needsPush = !cloud;
+
+          // Merge stars
+          const cStarsTs = Number(cMeta.stars) || 0;
+          const lStarsTs = Number(meta.stars) || (state.stars.size > 0 ? 1 : 0);
+          let mergedStars = [...state.stars];
+          let mergedStarsTs = lStarsTs;
+          if (cloud && Array.isArray(cloud.stars) && cStarsTs > lStarsTs) {
+            mergedStars = cloud.stars;
+            mergedStarsTs = cStarsTs;
+            state.stars = new Set(mergedStars);
+            localStorage.setItem(KEYS.stars, JSON.stringify(mergedStars));
+            meta.stars = cStarsTs;
+            pulledAny = true;
+          } else if (lStarsTs > cStarsTs) {
+            needsPush = true;
+          }
+
+          // Merge hidden
+          const cHiddenTs = Number(cMeta.hidden) || 0;
+          const lHiddenTs = Number(meta.hidden) || (state.hidden.size > 0 ? 1 : 0);
+          let mergedHidden = [...state.hidden];
+          let mergedHiddenTs = lHiddenTs;
+          if (cloud && Array.isArray(cloud.hidden) && cHiddenTs > lHiddenTs) {
+            mergedHidden = cloud.hidden;
+            mergedHiddenTs = cHiddenTs;
+            state.hidden = new Set(mergedHidden);
+            localStorage.setItem(KEYS.hidden, JSON.stringify(mergedHidden));
+            meta.hidden = cHiddenTs;
+            pulledAny = true;
+          } else if (lHiddenTs > cHiddenTs) {
+            needsPush = true;
+          }
+
+          // Merge recents
+          const cRecentsTs = Number(cMeta.recents) || 0;
+          const lRecentsTs = Number(meta.recents) || (state.recents.length > 0 ? 1 : 0);
+          let mergedRecents = state.recents;
+          let mergedRecentsTs = lRecentsTs;
+          if (cloud && Array.isArray(cloud.recents) && cRecentsTs > lRecentsTs) {
+            mergedRecents = cloud.recents;
+            mergedRecentsTs = cRecentsTs;
+            state.recents = mergedRecents;
+            localStorage.setItem(KEYS.recents, JSON.stringify(mergedRecents));
+            meta.recents = cRecentsTs;
+            pulledAny = true;
+          } else if (lRecentsTs > cRecentsTs) {
+            needsPush = true;
+          }
+
+          // Merge per-document ink strokes (LWW per file)
+          const mergedInk = {};
+          const allInkFiles = new Set([...Object.keys(localInk), ...Object.keys(cloudInk)]);
+          for (const file of allInkFiles) {
+            const lEntry = localInk[file];
+            const cEntry = cloudInk[file];
+            const lTs = lEntry ? Number(lEntry.updatedAt) || 0 : 0;
+            const cTs = cEntry ? Number(cEntry.updatedAt) || 0 : 0;
+
+            if (cEntry && Array.isArray(cEntry.strokes) && cTs > lTs) {
+              mergedInk[file] = { updatedAt: cTs, strokes: cEntry.strokes };
+              try { localStorage.setItem(inkStorageKey(file), JSON.stringify(cEntry.strokes)); } catch {}
+              meta.ink[file] = cTs;
+              pulledAny = true;
+              if (ink.file === file && ink.svg) {
+                ink.strokes = cEntry.strokes;
+                renderAllStrokes();
+                updateInkButtons();
+              }
+            } else if (lEntry && Array.isArray(lEntry.strokes)) {
+              if (lEntry.strokes.length > 0 || lTs > 0) {
+                mergedInk[file] = { updatedAt: lTs || Date.now(), strokes: lEntry.strokes };
+              }
+              if (lTs > cTs || (!cEntry && lEntry.strokes.length > 0)) {
+                needsPush = true;
+              }
+            } else if (cEntry && Array.isArray(cEntry.strokes)) {
+              mergedInk[file] = { updatedAt: cTs, strokes: cEntry.strokes };
+            }
+          }
+
+          let pushed = false;
+          if (hasToken && (needsPush || pushIfChanged)) {
+            const payload = {
+              version: 1,
+              updatedAt: Date.now(),
+              metaUpdatedAt: {
+                stars: mergedStarsTs,
+                hidden: mergedHiddenTs,
+                recents: mergedRecentsTs
+              },
+              stars: mergedStars.filter((f) => !String(f).startsWith("local:")),
+              hidden: mergedHidden,
+              recents: mergedRecents.filter((r) => r && !String(r.file || "").startsWith("local:")),
+              ink: mergedInk
+            };
+            try {
+              await ghPutFile(
+                SYNC_STATE_FILE,
+                JSON.stringify(payload, null, 2),
+                `Sync reading state and ink annotations (${formatNowTimestamp()})`,
+                cloudSha
+              );
+              pushed = true;
+            } catch (err) {
+              if (err && err.message === "CONFLICT" && attempt === 0) {
+                continue; // re-fetch latest sha and re-merge
+              }
+              throw err;
+            }
+          }
+
+          if (hasToken || pulledAny) {
+            meta.lastSyncAt = Date.now();
+            saveSyncMeta(meta);
+          }
+
+          if (pulledAny) {
+            rebuildPages();
+            renderLibraryNav();
+            renderNotesGrid();
+          }
+
+          if (hasToken) updateCloudUi("connected");
+          return { pulled: pulledAny, pushed };
+        }
+      } catch (err) {
+        console.error("Cloud sync error:", err);
+        if (hasToken) {
+          updateCloudUi("error", `同步失败：${err.message || err}`);
+          if (!silent) showToast(`云同步失败：${err.message || err}`);
+        }
+        throw err;
+      } finally {
+        _cloudSyncInFlight = false;
+      }
+    }
+
+    async function upsertPagesJsonInGitHub(newEntry) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const f = await ghGetFile("pages.json");
+        let data = { generated_at: new Date().toISOString(), repo: REPO, pages: [] };
+        if (f.exists && f.text) {
+          try { data = JSON.parse(f.text); } catch {}
+        }
+        if (!Array.isArray(data.pages)) data.pages = [];
+        const cleanEntry = {
+          file: newEntry.filename || newEntry.file,
+          title: newEntry.title,
+          description: newEntry.description,
+          category: newEntry.category,
+          tags: newEntry.tags,
+          updated: newEntry.updated || formatNowTimestamp(),
+          size_kb: newEntry.size_kb
+        };
+        const idx = data.pages.findIndex((p) => p.file === cleanEntry.file);
+        if (idx >= 0) data.pages[idx] = cleanEntry;
+        else data.pages.unshift(cleanEntry);
+        data.generated_at = new Date().toISOString();
+
+        try {
+          await ghPutFile(
+            "pages.json",
+            JSON.stringify(data, null, 2) + "\n",
+            `Update pages.json for ${cleanEntry.file}`,
+            f.sha
+          );
+          return data.pages;
+        } catch (err) {
+          if (err && err.message === "CONFLICT" && attempt === 0) continue;
+          throw err;
+        }
+      }
+    }
+
+    async function uploadHtmlDocToGitHub(record) {
+      const filename = record.filename || String(record.file).replace(/^local:/, "");
+      // 1. Upload HTML file (fetch existing sha if overwriting)
+      const existing = await ghGetFile(filename);
+      await ghPutFile(
+        filename,
+        record.content,
+        `${existing.exists ? "Update" : "Add"} handout ${filename} via Web UI`,
+        existing.sha
+      );
+      // 2. Update pages.json metadata
+      await upsertPagesJsonInGitHub({
+        filename,
+        title: record.title,
+        description: record.description,
+        category: record.category,
+        tags: record.tags,
+        updated: record.updated || formatNowTimestamp(),
+        size_kb: record.size_kb
+      });
+      // 3. Migrate ink strokes if previously stored under local:<filename>
+      const oldLocalKey = `local:${filename}`;
+      const oldInk = localStorage.getItem(inkStorageKey(oldLocalKey));
+      if (oldInk) {
+        try {
+          localStorage.setItem(inkStorageKey(filename), oldInk);
+          localStorage.removeItem(inkStorageKey(oldLocalKey));
+          touchSyncField("ink", filename);
+        } catch {}
+      }
+      return filename;
+    }
+
+    async function migrateAllLocalDocsToGitHub() {
+      if (!getGhToken()) return 0;
+      const locals = await getAllLocalMeta();
+      if (locals.length === 0) return 0;
+      let uploaded = 0;
+      for (const meta of locals) {
+        const html = await getLocalHtml(meta.file);
+        if (html == null) continue;
+        await uploadHtmlDocToGitHub(Object.assign({}, meta, { content: html }));
+        await deleteLocalDoc(meta.file);
+        uploaded += 1;
+      }
+      if (uploaded > 0) {
+        state.localPages = await getAllLocalMeta();
+      }
+      return uploaded;
+    }
+
+    function openCloudSyncModal() {
+      $("ghTokenInput").value = getGhToken();
+      $("ghTokenInput").type = "password";
+      updateCloudUi();
+      $("cloudSyncModal").classList.add("open");
+    }
+
+    function closeCloudSyncModal() {
+      $("cloudSyncModal").classList.remove("open");
+    }
+
     /* ---------- Catalog Loading ---------- */
     async function loadPagesJson() {
+      if (getGhToken()) {
+        try {
+          const raw = await ghGetRawFile("pages.json");
+          if (raw) {
+            const data = JSON.parse(raw);
+            if (Array.isArray(data.pages)) return data.pages;
+          }
+        } catch {}
+      }
       const res = await fetch(`pages.json?v=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) throw new Error("pages.json failed");
       const data = await res.json();
@@ -2585,10 +3306,7 @@
 
     async function mergeFromGitHubApi(basePages) {
       const map = new Map(basePages.map((p) => [p.file, p]));
-      const res = await fetch(`https://api.github.com/repos/${REPO}/contents/`, {
-        headers: { Accept: "application/vnd.github+json" },
-        cache: "no-store"
-      });
+      const res = await ghApiFetch(`/repos/${REPO}/contents/`);
       if (!res.ok) return { pages: basePages, added: 0 };
       const items = await res.json();
       if (!Array.isArray(items)) return { pages: basePages, added: 0 };
@@ -2615,6 +3333,15 @@
     async function loadCatalog(manual = false) {
       $("syncBtn").classList.add("spinning");
       try {
+        let uploadedLocals = 0;
+        if (manual && getGhToken()) {
+          try {
+            uploadedLocals = await migrateAllLocalDocsToGitHub();
+          } catch (err) {
+            console.error("Migrate local docs failed:", err);
+          }
+        }
+
         state.localPages = await getAllLocalMeta();
         let pages = [];
         try { pages = await loadPagesJson(); } catch {}
@@ -2623,17 +3350,28 @@
         renderLibraryNav();
         renderNotesGrid();
 
+        let added = 0;
         try {
           const merged = await mergeFromGitHubApi(pages);
+          added = merged.added;
           state.remotePages = merged.pages;
           rebuildPages();
           renderLibraryNav();
           renderNotesGrid();
-          if (manual) {
-            showToast(merged.added > 0 ? `已同步，新增 ${merged.added} 篇讲义` : `已是最新（共 ${state.pages.length} 篇）`);
-          }
-        } catch {
-          if (manual) showToast("已加载本地目录");
+        } catch {}
+
+        let syncResult = { pulled: false, pushed: false };
+        try {
+          syncResult = await syncStateBidirectional({ pushIfChanged: manual, silent: !manual });
+        } catch {}
+
+        if (manual) {
+          const parts = [];
+          if (uploadedLocals > 0) parts.push(`已上传 ${uploadedLocals} 篇本地讲义`);
+          if (added > 0) parts.push(`发现 ${added} 篇新讲义`);
+          if (syncResult.pushed) parts.push("批注与状态已同步至云端");
+          else if (syncResult.pulled) parts.push("已拉取云端最新批注与状态");
+          showToast(parts.length > 0 ? parts.join(" · ") : `已是最新（共 ${state.pages.length} 篇）`);
         }
 
         // Open requested ?doc=... on initial load
@@ -2643,6 +3381,7 @@
         }
       } finally {
         $("syncBtn").classList.remove("spinning");
+        updateCloudUi();
       }
     }
 
@@ -2686,6 +3425,8 @@
       if (!ink.file) return;
       try {
         localStorage.setItem(inkStorageKey(ink.file), JSON.stringify(ink.strokes));
+        touchSyncField("ink", ink.file);
+        scheduleCloudStatePush();
       } catch (e) {
         showToast("笔迹较多，本地存储空间不足");
       }
@@ -3238,6 +3979,68 @@
     });
 
     $("syncBtn").addEventListener("click", () => loadCatalog(true));
+    $("cloudSyncBtn").addEventListener("click", openCloudSyncModal);
+    $("cloudCloseBtn").addEventListener("click", closeCloudSyncModal);
+    $("cloudSyncModal").addEventListener("click", (e) => {
+      if (e.target === $("cloudSyncModal")) closeCloudSyncModal();
+    });
+    $("toggleTokenVisBtn").addEventListener("click", () => {
+      const inp = $("ghTokenInput");
+      inp.type = inp.type === "password" ? "text" : "password";
+    });
+    $("cloudSaveBtn").addEventListener("click", async () => {
+      const token = $("ghTokenInput").value.trim();
+      if (!token) {
+        showToast("请先输入 GitHub Token");
+        $("ghTokenInput").focus();
+        return;
+      }
+      const btn = $("cloudSaveBtn");
+      const oldText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "验证并同步中...";
+      const prevToken = getGhToken();
+      setGhToken(token);
+      try {
+        await verifyGhToken();
+        updateCloudUi("syncing", "Token 验证通过，正在执行首次双向同步...");
+        await loadCatalog(true);
+        updateCloudUi("connected");
+        showToast("GitHub 双向云同步已开启");
+      } catch (err) {
+        setGhToken(prevToken);
+        updateCloudUi("error", `连接失败：${err.message || err}`);
+        showToast(`连接失败：${err.message || err}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldText;
+      }
+    });
+    $("cloudSyncNowBtn").addEventListener("click", async () => {
+      const btn = $("cloudSyncNowBtn");
+      const oldText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "同步中...";
+      try {
+        await loadCatalog(true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldText;
+      }
+    });
+    $("cloudDisconnectBtn").addEventListener("click", async () => {
+      const ok = await showConfirmModal({
+        title: "断开 GitHub 云同步",
+        desc: "将从当前浏览器清除已保存的 Token，不会删除 GitHub 仓库或本地已有数据。",
+        okText: "确认断开",
+        danger: true
+      });
+      if (!ok) return;
+      setGhToken("");
+      $("ghTokenInput").value = "";
+      updateCloudUi("disconnected");
+      showToast("已断开云同步");
+    });
     $("importHtmlBtn").addEventListener("click", () => $("importHtmlInput").click());
     $("importHtmlInput").addEventListener("change", async (e) => {
       const files = e.target.files;
@@ -3319,7 +4122,8 @@
 
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if ($("importModal").classList.contains("open")) closeImportModal();
+        if ($("cloudSyncModal").classList.contains("open")) closeCloudSyncModal();
+        else if ($("importModal").classList.contains("open")) closeImportModal();
         else if ($("confirmModal").classList.contains("open")) closeConfirmModal(false);
         else if ($("switcherDrawer").classList.contains("open")) closeSwitcher();
         else if ($("readerView").classList.contains("zen-mode")) $("readerView").classList.remove("zen-mode");
@@ -3332,6 +4136,7 @@
       else closeReader(false);
     });
 
+    updateCloudUi();
     loadCatalog(false);
   </script>
 </body>
