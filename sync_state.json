@@ -1,14 +1,24 @@
 {
   "version": 1,
-  "updatedAt": 1797418634479,
+  "updatedAt": 1797418672076,
   "metaUpdatedAt": {
     "stars": 0,
-    "hidden": 1797418618484,
-    "recents": 1797418631427
+    "hidden": 1797418665828,
+    "recents": 1797418670936
   },
   "stars": [],
-  "hidden": [],
+  "hidden": [
+    "code_artifact.html"
+  ],
   "recents": [
+    {
+      "file": "dl_engineering_handbook.html",
+      "time": "12/16 18:57"
+    },
+    {
+      "file": "deep_learning_engineering_guide.html",
+      "time": "12/16 18:57"
+    },
     {
       "file": "code_artifact.html",
       "time": "12/16 18:57"
@@ -18,16 +28,8 @@
       "time": "12/16 17:34"
     },
     {
-      "file": "deep_learning_engineering_guide.html",
-      "time": "12/14 01:04"
-    },
-    {
       "file": "uav_active_localization_handout.html",
       "time": "12/13 22:36"
-    },
-    {
-      "file": "dl_engineering_handbook.html",
-      "time": "12/12 20:55"
     },
     {
       "file": "uav_active_loc_field_probe.html",
