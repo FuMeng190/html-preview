@@ -1,7 +1,21 @@
 {
-  "generated_at": "2026-12-13T22:33:39+08:00",
+  "generated_at": "2026-12-16T04:16:29.503Z",
   "repo": "FuMeng190/html-preview",
   "pages": [
+    {
+      "file": "code_artifact.html",
+      "title": "工科研一深度学习全景进阶讲义 · 从第一性原理到三维空间与具身前沿",
+      "description": "面向工科研一 · 从第一性原理到三维视觉、具身控制与系统部署",
+      "category": "深度学习",
+      "tags": [
+        "主动定位",
+        "无人机",
+        "自主建图",
+        "三维可视化"
+      ],
+      "updated": "2026-12-16 11:51",
+      "size_kb": 2712
+    },
     {
       "file": "uav_active_loc_hospital_pipeline_report.html",
       "title": "无人机主动视觉定位系统 · 全流程方法原理、实验结果与分析手册（Step 1 ~ Stage 8D）",
