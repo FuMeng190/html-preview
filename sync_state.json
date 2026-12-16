@@ -1,14 +1,15 @@
 {
   "version": 1,
-  "updatedAt": 1797418742477,
+  "updatedAt": 1797418857511,
   "metaUpdatedAt": {
     "stars": 0,
-    "hidden": 1797418665828,
+    "hidden": 1797418853648,
     "recents": 1797418739457
   },
   "stars": [],
   "hidden": [
-    "code_artifact.html"
+    "code_artifact.html",
+    "数值分析.html"
   ],
   "recents": [
     {
