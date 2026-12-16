@@ -1,7 +1,22 @@
 {
-  "generated_at": "2026-12-16T11:05:15.518Z",
+  "generated_at": "2026-12-16T23:15:18+08:00",
   "repo": "FuMeng190/html-preview",
   "pages": [
+    {
+      "file": "uav_active_loc_hospital_pipeline_report.html",
+      "title": "无人机主动视觉定位系统 · 全流程方法原理、实验结果与分析手册（Step 1 ~ Stage 9B）",
+      "description": "覆盖 Hospital、Warehouse 与 Bistro 三大异构场景（144 闭环轨迹 + Stage 8D 3×2 消融/显著性/Pareto + Stage 9B 真三维障碍翻越与 4D 样条场）的全流程技术手册，含 43 张学术图注与 42 张答疑卡。",
+      "category": "主动视觉定位",
+      "tags": [
+        "全流程手册",
+        "三场景闭环",
+        "3×2消融",
+        "真三维翻越",
+        "Step 1-Stage 9B"
+      ],
+      "updated": "2026-12-16 23:15",
+      "size_kb": 9746
+    },
     {
       "file": "深度学习.html",
       "title": "工科研一深度学习全景进阶讲义 · 从第一性原理到三维空间与具身前沿",
@@ -37,21 +52,6 @@
       ],
       "updated": "2026-12-16 18:56",
       "size_kb": 295
-    },
-    {
-      "file": "uav_active_loc_hospital_pipeline_report.html",
-      "title": "无人机主动视觉定位系统 · 全流程方法原理、实验结果与分析手册（Step 1 ~ Stage 9B）",
-      "description": "覆盖 Hospital、Warehouse 与 Bistro 三大异构场景（144 闭环轨迹 + Stage 8D 3×2 消融/显著性/Pareto + Stage 9B 真三维障碍翻越与 4D 样条场）的全流程技术手册，含 43 张学术图注与 42 张答疑卡。",
-      "category": "主动视觉定位",
-      "tags": [
-        "全流程手册",
-        "三场景闭环",
-        "3×2消融",
-        "真三维翻越",
-        "Step 1-Stage 9B"
-      ],
-      "updated": "2026-12-16 23:15",
-      "size_kb": 9395
     },
     {
       "file": "uav_active_loc_field_probe.html",
