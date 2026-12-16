@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "updatedAt": 1797394592346,
+  "metaUpdatedAt": {
+    "stars": 0,
+    "hidden": 1,
+    "recents": 1
+  },
+  "stars": [],
+  "hidden": [
+    "deep_learning_engineering_guide.html",
+    "dl_engineering_handbook.html"
+  ],
+  "recents": [
+    {
+      "file": "uav_active_loc_hospital_pipeline_report.html",
+      "time": "12/14 16:55"
+    },
+    {
+      "file": "deep_learning_engineering_guide.html",
+      "time": "12/14 01:04"
+    },
+    {
+      "file": "uav_active_localization_handout.html",
+      "time": "12/13 22:36"
+    },
+    {
+      "file": "dl_engineering_handbook.html",
+      "time": "12/12 20:55"
+    },
+    {
+      "file": "uav_active_loc_field_probe.html",
+      "time": "12/12 20:02"
+    }
+  ],
+  "ink": {}
+}
