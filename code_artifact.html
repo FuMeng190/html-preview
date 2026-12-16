@@ -1120,6 +1120,83 @@
       line-height: 1.62;
     }
 
+  
+    /* === 三段式逻辑精讲卡：引入思考 -> 专业定义 -> 已有研究实例 === */
+    .method-triad {
+      background: var(--card-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 14px 0 18px;
+    }
+    .triad-header {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--cyan);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .triad-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+    .triad-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--cyan);
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-size: 0.87rem;
+      line-height: 1.68;
+      color: var(--text-muted);
+    }
+    .triad-step strong { color: var(--text); }
+    .triad-step.step-why { border-left-color: #f59e0b; }
+    .triad-step.step-def { border-left-color: #38bdf8; }
+    .triad-step.step-case { border-left-color: #10b981; }
+    .triad-label {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 1px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .step-why .triad-label { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .step-def .triad-label { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+    .step-case .triad-label { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+    body.light .step-why .triad-label { color: #b45309; }
+    body.light .step-def .triad-label { color: #0369a1; }
+    body.light .step-case .triad-label { color: #047857; }
+    .lab-ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+    .lab-btn-sm {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .lab-btn-sm.active {
+      background: var(--cyan);
+      color: #0b1120;
+      border-color: var(--cyan);
+    }
+
   </style>
 </head>
 <body>
@@ -2377,6 +2454,14 @@
 <div class="mg-row"><span class="mg-label">✅ 要学到什么程度：</span>能讲清残差 `y = F(x) + x` 为什么能保持深层梯度无衰减回传；**必须分清 BN / LN / GN 的适用场景**（尤其是 3D/检测任务 Batch Size 很小时为什么必须把 BN 换成 GN/LN）。</div>
 <div class="mg-row"><span class="mg-label">❌ 不必死磕：</span>背诵各种冷门归一化变体（如 Weight Standardization 等）的细节公式。</div>
 </div>
+<div class="method-triad" id="triad-norm-22">
+<div class="triad-header">📐 逻辑精讲：四类归一化层（BN / LN / GN / RMSNorm）为何陆续诞生？</div>
+<div class="triad-grid">
+<div class="triad-step step-why"><span class="triad-label">① 引入思考 · 必要性</span>深层网络每一步参数更新后，多层矩阵连乘的级联效应（如 1.2²⁰ ≈ 38.3）会使后层特征分布剧烈漂移，引发激活饱和或梯度发散；而早期提出的 BatchNorm 在 3D 检测、高分辨率分割等显存受限的小 Batch 场景下，跨 Batch 统计出的均值方差噪声极大，直接导致精度崩塌——因此学术界才按不同任务的数据形态，演化出了 LN、GN 与 RMSNorm。</div>
+<div class="triad-step step-def"><span class="triad-label">② 专业定义 · 核心机制</span>四类归一化共享同一标准化思想（将选定维度内的特征缩放到稳定尺度并乘可学习增益 γ），区别仅在于<strong>统计分组维度</strong>：<strong>BN</strong> 沿 <code>[B, H, W]</code> 逐通道统计（大 Batch 2D CNN 首选，推理可与卷积算子融合）；<strong>LN</strong> 沿单样本全部特征 <code>[C, H, W]</code> 或 <code>[D]</code> 统计（脱离 Batch 依赖）；<strong>GN</strong> 在单样本内将通道分为 G 组统计（兼顾小 Batch 稳定与通道独立性）；<strong>RMSNorm</strong> 在 LN 基础上省去减均值与偏置 β，仅按均方根缩放以提升吞吐。</div>
+<div class="triad-step step-case"><span class="triad-label">③ 已有研究实例</span><strong>Wu &amp; He (ECCV 2018, Group Normalization)</strong> 在 Mask R-CNN 目标检测与实例分割实验中证明：当单卡 Batch Size 从 32 降至 2 时，ResNet-50 + BN 的错误率飙升超过 10%，而替换为 <strong>GroupNorm（G=32）</strong> 后精度全程保持稳定；在 LLM 领域，<strong>LLaMA / Qwen / DeepSeek</strong> 均采用 <strong>RMSNorm</strong> 替代 LN，在精度持平的前提下显著减少了显存读写与归一化算子延迟。</div>
+</div>
+</div>
 
 <div class="callout why">
 <div class="callout-title">⚡ 震惊 2015 年的“网络退化现象（Degradation Problem）”</div>
@@ -2390,7 +2475,6 @@
           • <strong>残差网络（ResNet）</strong>：因为输入 <code>5.0</code> 已经通过旁路直接加到了输出端，卷积分支只需要输出一个很小的修正量 <span class="m-inline">F(x) = +0.2</span>（若某层不需要改动，只需把权重趋近于 <code>0</code> 让 <span class="m-inline">F(x) = 0</span> 即可）。将权重优化到 <code>0</code> 附近，比让多层非线性变换拟合精确的恒等映射容易得多。</p>
 <p style="margin-top:6px;"><strong>3. 反向传播为何不再梯度消失：</strong>对 <span class="m-inline">y = F(x) + x</span> 求导并应用链式法则，得到 <span class="m-inline">∂L/∂x = ∂L/∂y · (∂F/∂x + 1) = (∂L/∂y · ∂F/∂x) + ∂L/∂y</span>。注意展开后的第二项 <span class="m-inline">∂L/∂y</span>——哪怕卷积分支导数 <span class="m-inline">∂F/∂x = 0.001</span>，总梯度依然完整保留了上游的 <span class="m-inline">∂L/∂y</span>，能够稳定回传到最浅层。</p>
 </div>
-
 <p>
 <strong>ResNet 的神来之笔</strong>简单得令人拍案叫绝：不让堆叠层直接拟合 <span class="m-inline">H(x)</span>，而是架一根零参数的短路导线，让网络只去学<strong>残差（增量修正）</strong> <span class="m-inline">F(x) = H(x) − x</span>：
           </p>
@@ -2454,7 +2538,6 @@
 <p style="margin-top:6px;"><strong>3. 具体手算示例：</strong>假设某一层输出了 4 个特征值 <code>[10, 20, 30, 40]</code>。计算均值 <span class="m-inline">μ = 25</span>，标准差 <span class="m-inline">σ ≈ 11.18</span>，标准化后变为 <code>[-1.34, -0.45, +0.45, +1.34]</code>。无论前一层把数值放大了多少倍，经过归一化后都会回到稳定可控的尺度。</p>
 <p style="margin-top:6px;"><strong>4. 理解了这一步，下面四种归一化就一目了然：</strong>BN、LN、GN 的计算公式完全一致，<strong>唯一区别在于计算均值 <span class="m-inline">μ</span> 和方差 <span class="m-inline">σ²</span> 时，把特征张量 <code>[B, C, H, W]</code> 中哪几个维度的数据划为同一组来统计</strong>（RMSNorm 则是进一步省去减均值步骤、仅按均方根缩放以加快大模型计算）。</p>
 </div>
-
 <p>对于一个形状为 <code>[N(Batch), C(Channel), H, W]</code> 或 <code>[N, L(Seq), D(Dim)]</code> 的张量，不同归一化层的唯一区别在于<strong>沿着哪几个维度求均值与方差</strong>：</p>
 <div class="table-wrap">
 <table>
@@ -2547,6 +2630,30 @@
 </svg>
 </div>
 </div>
+
+<div class="lab-panel" id="lab-norm-panel" style="margin-top:16px;">
+<div class="lab-header">
+<div>
+<span class="lab-badge">交互实验台 #9</span>
+<strong>归一化分组切片与小 Batch 稳定性模拟器（BN / LN / GN / RMSNorm）</strong>
+</div>
+</div>
+<p style="font-size:0.85rem;color:var(--text-muted);margin:6px 0 10px;">
+        切换不同归一化方法并拖动 <strong>Batch Size</strong> 滑块，实时观察张量 <code>[B, C=4, H×W=4]</code> 中哪些元素被划为同一统计组，以及当 <code>B=1~2</code> 时为何 BN 统计方差剧烈抖动而 GN / LN 保持稳定。
+      </p>
+<div class="lab-ctrl-row">
+<button class="lab-btn-sm active" data-norm-mode="BN" type="button">BatchNorm (BN)</button>
+<button class="lab-btn-sm" data-norm-mode="LN" type="button">LayerNorm (LN)</button>
+<button class="lab-btn-sm" data-norm-mode="GN" type="button">GroupNorm (GN, G=2)</button>
+<button class="lab-btn-sm" data-norm-mode="RMS" type="button">RMSNorm</button>
+<label style="margin-left:8px;">Batch Size (B): <strong id="norm-b-val" style="color:var(--cyan);">2</strong>
+<input id="norm-b-slider" max="8" min="1" style="vertical-align:middle;margin-left:4px;" type="range" value="2"/>
+</label>
+<button class="lab-btn-sm" id="norm-resample-btn" type="button">🔄 模拟下一批抽样</button>
+</div>
+<canvas height="240" id="lab-norm-canvas" style="width:100%;height:auto;border-radius:10px;background:#0f172a;display:block;" width="860"></canvas>
+<div id="norm-readout" style="margin-top:8px;font-size:0.84rem;color:var(--text-muted);line-height:1.6;"></div>
+</div>
 </div>
 <div class="card">
 <h3 data-mastery-tier="bridge"><span class="sec-badge">2.3</span> 序列建模的旧王与退位：RNN / LSTM / GRU 为何被 Transformer 取代？<span class="tier-badge tier-bridge">🟡 理解垫脚石 · 原理必懂</span></h3>
@@ -2555,6 +2662,14 @@
 <div class="mg-row"><span class="mg-label">🧭 定位：</span>你基本不会再用 LSTM 去卷新论文了，但**必须懂 RNN“一步步串行算 + 记忆随长度衰减”的死穴，才能真正明白 Transformer 的并行注意力到底厉害在哪**。</div>
 <div class="mg-row"><span class="mg-label">✅ 要学到什么程度：</span>能用 2 句话说出 RNN 的两大痛点（不能并行训练、长序列遗忘），以及 LSTM 靠“门控传送带”缓解遗忘的思路。</div>
 <div class="mg-row"><span class="mg-label">❌ 不必死磕：</span>背诵 LSTM 四个门（遗忘/输入/候选/输出）的完整矩阵公式。</div>
+</div>
+<div class="method-triad" id="triad-rnn-23">
+<div class="triad-header">📐 逻辑精讲：循环神经网络（RNN → LSTM）的演进逻辑</div>
+<div class="triad-grid">
+<div class="triad-step step-why"><span class="triad-label">① 引入思考 · 必要性</span>面对长度不固定的时间序列（如无人机连续 100 帧 IMU 姿态读数、自然语言句子），CNN 的固定卷积窗只能看到局部几帧，无法记住 5 秒前的关键转弯状态；我们需要一种能够维持“内部历史记忆状态”并随时间步逐步更新的结构。</div>
+<div class="triad-step step-def"><span class="triad-label">② 专业定义 · 核心机制</span><strong>RNN</strong> 在每个时间步 t 将当前输入 <span class="m-inline">x_t</span> 与上一时刻隐状态 <span class="m-inline">h_(t-1)</span> 共同映射为新状态 <span class="m-inline">h_t = tanh(W_x x_t + W_h h_(t-1))</span>；但长序列反向传播会反复连乘 <span class="m-inline">W_h</span> 导致梯度消失。<strong>LSTM</strong> 引入细胞状态 <span class="m-inline">c_t</span> 与遗忘门/输入门/输出门，通过加法更新 <span class="m-inline">c_t = f_t ⊙ c_(t-1) + i_t ⊙ g_t</span> 缓解长期记忆衰减，但依然受限于“必须按时间步串行计算、无法并行训练”的本质瓶颈。</div>
+<div class="triad-step step-case"><span class="triad-label">③ 已有研究实例</span><strong>Sutskever et al. (NeurIPS 2014, Seq2Seq)</strong> 与早期机器人里程计研究（如 <strong>DeepVO, ICRA 2017</strong>）均使用多层 LSTM 对连续图像帧做时序位姿估计；但在长距离轨迹和大规模语料上，串行训练极慢且难以捕捉跨越数百步的全局回环依赖，这直接催生了第三篇的 Transformer。</div>
+</div>
 </div>
 
 <div class="callout why">
@@ -2608,6 +2723,14 @@
 <div class="mg-row"><span class="mg-label">🧭 定位：</span>直接对应你的三维感知、Livox 点云和 LightGlue 特征图匹配！3D 点云和图像特征点都不是规整网格，必须靠这类架构处理。</div>
 <div class="mg-row"><span class="mg-label">✅ 要学到什么程度：</span>吃透 PointNet“先逐点提特征、再对称 MaxPool 解决无序性”的巧思；懂 GNN 消息传递和 3D 稀疏体素卷积（SparseConv）省显存的原理。</div>
 <div class="mg-row"><span class="mg-label">❌ 不必死磕：</span>深究谱图卷积（拉普拉斯特征分解）等偏纯数学的 GNN 流派。</div>
+</div>
+<div class="method-triad" id="triad-pointnet-24">
+<div class="triad-header">📐 逻辑精讲：3D 点云架构（PointNet / SparseConv）的必要性与机理</div>
+<div class="triad-grid">
+<div class="triad-step step-why"><span class="triad-label">① 引入思考 · 必要性</span>Livox Mid-360 等激光雷达一帧输出上万个三维坐标点 <code>(x, y, z, intensity)</code>。与像素网格不同，点云具有<strong>无序性</strong>（打乱点列表顺序仍表示同一物体）和<strong>极度稀疏性</strong>（三维空间中超过 90% 是无回波空气），直接套用 3D 稠密卷积既会因顺序敏感而失效，又会把绝大部分显存浪费在空气体素上。</div>
+<div class="triad-step step-def"><span class="triad-label">② 专业定义 · 核心机制</span><strong>PointNet</strong> 对每个点独立施加共享 MLP 升维至高维特征（如 1024 维），再沿点维度执行对称函数 <strong>MaxPool</strong> 聚合全局骨架——由于最大值运算与输入顺序无关，天然满足置换不变性；<strong>SparseConv（稀疏体素卷积）</strong>则只对包含点云的非空体素建立哈希索引并执行卷积，完全跳过空白空间。</div>
+<div class="triad-step step-case"><span class="triad-label">③ 已有研究实例</span><strong>Qi et al. (CVPR 2017, PointNet)</strong> 首次实现端到端直接处理原始 3D 点云分类与分割；<strong>MinkowskiNet (CVPR 2019)</strong> 与 <strong>CenterPoint (CVPR 2021)</strong> 采用 3D SparseConv 成为自动驾驶与无人机 LiDAR 3D 目标检测的工业级主力骨干，在保持厘米级体素精度的同时将计算量压缩了一个数量级。</div>
+</div>
 </div>
 
 <div class="callout why">
@@ -2739,6 +2862,15 @@
 <div class="mg-row"><span class="mg-label">✅ 要学到什么程度：</span>能不看书手写出 Scaled Dot-Product Attention 的核心 4 行 PyTorch 代码；讲清 Q/K/V 各自扮演的角色、为什么要除以 $\sqrt{d_k}$、为什么复杂度是 $O(N^2)$ 以及为什么必须加位置编码。</div>
 <div class="mg-row"><span class="mg-label">❌ 不必死磕：</span>死背 RoPE 旋转矩阵的高维三角恒等变换推导（懂“靠旋转夹角表达相对距离”即可）。</div>
 </div>
+<div class="method-triad" id="triad-attn-31">
+<div class="triad-header">📐 逻辑精讲：Scaled Dot-Product Self-Attention 的设计逻辑</div>
+<div class="triad-grid">
+<div class="triad-step step-why"><span class="triad-label">① 引入思考 · 必要性</span>RNN 必须逐词/逐帧串行传递信息，导致首尾远距离依赖严重衰减；CNN 虽然能并行，但单层卷积核只能看局部邻域。如果想让序列或图像中任意两个相距很远的元素<strong>一步直接建立联系</strong>，同时又能全序列并行计算，就需要引入动态注意力机制。</div>
+<div class="triad-step step-def"><span class="triad-label">② 专业定义 · 核心机制</span>对每个输入向量 <span class="m-inline">x_i</span> 分别乘以三个可学习矩阵得到查询 <strong>Q</strong>、键 <strong>K</strong> 和值 <strong>V</strong>；通过点积 <span class="m-inline">QKᵀ</span> 计算任意两元素的相关性得分，除以 <span class="m-inline">√d_k</span> 防止高维点积方差过大将 Softmax 推入梯度饱和区，再经 Softmax 归一化为权重对 <strong>V</strong> 加权求和：<span class="m-inline">Attention(Q,K,V) = Softmax(QKᵀ / √d_k)V</span>。此外需叠加坡度/旋转位置编码（如 RoPE）以注入空间或序列次序。</div>
+<div class="triad-step step-case"><span class="triad-label">③ 已有研究实例</span><strong>Vaswani et al. (NeurIPS 2017, Attention Is All You Need)</strong> 提出该公式后迅速统一了 NLP 与多模态领域；在你的三维视觉定位方向，<strong>SuperGlue (CVPR 2020)</strong> 与 <strong>LightGlue (ICCV 2023)</strong> 正是把两张图的局部关键点视为 Token，用 Self-Attention 感知单图几何上下文、用 Cross-Attention 完成跨图精准特征匹配。</div>
+</div>
+</div>
+
 <div class="callout why">
 <div class="callout-title">⚡ RNN 与 CNN 各自卡死在什么天花板上？</div>
 <strong>RNN 卡死在：</strong>长距离依赖必须一格一格串行传递，第 1 个词的信息传到第 500 个词早已衰减殆尽，且 GPU 无法并行。<br/>
@@ -2876,6 +3008,30 @@
 </svg>
 </div>
 </div>
+
+<div class="lab-panel" id="lab-attn-panel" style="margin-top:16px;">
+<div class="lab-header">
+<div>
+<span class="lab-badge">交互实验台 #10</span>
+<strong>Self-Attention 动态关联与 1/√d_k 缩放效应实时演示</strong>
+</div>
+</div>
+<p style="font-size:0.85rem;color:var(--text-muted);margin:6px 0 10px;">
+        点击任意一个场景特征 Token 作为 <strong>Query</strong>，并切换<strong>“开启 / 关闭 ÷√d_k 缩放”</strong>，直观观察注意力连线粗细与 Softmax 概率分布如何变化（关闭缩放时分布会坍缩到 99.9% 导致梯度饱和）。
+      </p>
+<div class="lab-ctrl-row">
+<span>选择 Query：</span>
+<button class="lab-btn-sm active" data-attn-q="0" type="button">门框角点</button>
+<button class="lab-btn-sm" data-attn-q="1" type="button">消防栓</button>
+<button class="lab-btn-sm" data-attn-q="2" type="button">悬空电线</button>
+<button class="lab-btn-sm" data-attn-q="3" type="button">纯白墙面</button>
+<label style="margin-left:10px;cursor:pointer;">
+<input checked="" id="attn-scale-chk" type="checkbox"/> 开启 ÷√d_k 缩放 (d_k=64, ÷8)
+        </label>
+</div>
+<canvas height="230" id="lab-attn-canvas" style="width:100%;height:auto;border-radius:10px;background:#0f172a;display:block;" width="860"></canvas>
+<div id="attn-readout" style="margin-top:8px;font-size:0.84rem;color:var(--text-muted);line-height:1.6;"></div>
+</div>
 </div>
 <div class="card">
 <h3 data-mastery-tier="bridge"><span class="sec-badge">3.2</span> Transformer 三大架构流派与两大关键显存与推理优化技术（FlashAttention &amp; KV Cache）<span class="tier-badge tier-bridge">🟡 理解垫脚石 · 原理必懂</span></h3>
@@ -2885,7 +3041,6 @@
 <div class="mg-row"><span class="mg-label">✅ 要学到什么程度：</span>分清 Encoder-Only（理解/特征提取）和 Decoder-Only（自回归生成）的区别；懂 FlashAttention 靠“分块在高速片上缓存算、不存巨大注意力矩阵”来省显存提速的直觉。</div>
 <div class="mg-row"><span class="mg-label">❌ 不必死磕：</span>自己从零写 FlashAttention 的 Triton/CUDA 算子。</div>
 </div>
-
 <div class="grid-3">
 <div class="mini-card">
 <h5>Encoder-only（双向理解）</h5>
@@ -2947,7 +3102,6 @@
 <div class="mg-row"><span class="mg-label">✅ 要学到什么程度：</span>吃透 ViT 的 Patchify 切块思路、Swin 的局部窗口降复杂度、DETR 的 Object Query 集合预测，以及 CLIP 图文对比对齐的机制。</div>
 <div class="mg-row"><span class="mg-label">❌ 不必死磕：</span>死背每个模型当年论文里的全部消融实验表格参数。</div>
 </div>
-
 <div class="table-wrap">
 <table>
 <thead>
@@ -3065,6 +3219,14 @@
 <div class="mg-row"><span class="mg-label">✅ 要学到什么程度：</span>懂对比学习（拉近正样本、推远负样本）和掩码重建（MAE）的思路；会加载 DINOv2 提取强泛化视觉特征或冻结主干做微调。</div>
 <div class="mg-row"><span class="mg-label">❌ 不必死磕：</span>自己从零用几百张卡复现 DINOv2 / MoCo 的大规模预训练。</div>
 </div>
+<div class="method-triad" id="triad-ssl-41">
+<div class="triad-header">📐 逻辑精讲：自监督学习（对比学习 / DINOv2）为何成为视觉科研底座</div>
+<div class="triad-grid">
+<div class="triad-step step-why"><span class="triad-label">① 引入思考 · 必要性</span>在无人机室外巡检、地下车库或三维场景理解中，获取百万张带像素级真值标注的图像成本极高，且有监督预训练模型往往只记住固定类别标签，一换季节、光照或未见过的障碍物就泛化失效。</div>
+<div class="triad-step step-def"><span class="triad-label">② 专业定义 · 核心机制</span><strong>自监督学习（SSL）</strong>无需人工标签，而是直接从海量无标注图像构造监督信号：<strong>对比学习（如 SimCLR / InfoNCE）</strong>将同一图像的不同视角/裁剪拉近、不同图像推远；<strong>自蒸馏（如 DINO / DINOv2）</strong>用 EMA 教师网络指导学生网络学习局部到全局的语义一致性，从而学出高度通用、对视角和光照鲁棒的稠密特征。</div>
+<div class="triad-step step-case"><span class="triad-label">③ 已有研究实例</span><strong>Oquab et al. (Meta AI, DINOv2, TMLR 2024)</strong> 在 1.42 亿张无标注图像上训练出通用视觉底座——即便完全冻结主干权重，仅接一个极简线性头即可在单目深度估计、语义分割和跨视角视觉检索（如 <strong>AnyLoc</strong> 零样本无人机视觉定位）上达到甚至超越传统有监督模型。</div>
+</div>
+</div>
 
 <div class="callout why">
 <div class="callout-title">⚡ 为什么有监督学习走到了尽头？</div>
@@ -3117,6 +3279,15 @@
 <div class="mg-row"><span class="mg-label">✅ 要学到什么程度：</span>能用大白话讲清 Diffusion“前向逐步加噪 → 反向学着预测并减去噪声”的直觉，以及 Flow Matching 拉直轨迹提速的思路。</div>
 <div class="mg-row"><span class="mg-label">❌ 不必死磕：</span>死磕 ELBO 变分下界推导或随机微分方程（SDE）连续时间数学证明。</div>
 </div>
+<div class="method-triad" id="triad-diff-42">
+<div class="triad-header">📐 逻辑精讲：扩散模型（Diffusion / Flow Matching）为何能解决多模态动作规划</div>
+<div class="triad-grid">
+<div class="triad-step step-why"><span class="triad-label">① 引入思考 · 必要性</span>传统回归模型（如 MSE Loss）在面对“存在多个等价正确答案”的问题时（例如无人机正前方有一根树干，向左绕与向右绕都是正确示范），会被迫输出两条路径的数学平均——结果直接撞向树干正中。我们需要一种能够直接建模复杂多峰概率分布的生成式范式。</div>
+<div class="triad-step step-def"><span class="triad-label">② 专业定义 · 核心机制</span><strong>扩散模型</strong>将复杂分布的生成拆解为多步渐进微调：前向过程按固定方差表逐步向清晰样本 <span class="m-inline">x_0</span> 注入高斯噪声直至变为纯随机噪声 <span class="m-inline">x_T</span>；反向过程训练神经网络在任意时刻 t 预测并减去所加噪声（或速度场，即 <strong>Flow Matching</strong>），推理时从随机噪声出发逐步去噪，即可每次采样出一条连贯且符合真实多峰分布的样本。</div>
+<div class="triad-step step-case"><span class="triad-label">③ 已有研究实例</span><strong>Chi et al. (RSS 2023, Diffusion Policy)</strong> 将条件扩散模型引入机器人动作轨迹生成，在存在分岔与多解的复杂操作任务中平均成功率较传统行为克隆回归方法提升 46.9%，彻底消除了均值模糊导致的碰撞问题。</div>
+</div>
+</div>
+
 <div class="callout why">
 <div class="callout-title">⚡ 为什么做感知与控制也需要学“生成模型”？</div>
             别以为生成模型只是画二次元图的！它的数学本质是<strong>学习高维复杂概率分布 <span class="m-inline">p(x)</span> 或条件分布 <span class="m-inline">p(y | x)</span></strong>。当你面临<strong>一对多（多解）</strong>问题时——例如单目遮挡后的三维场景补全、不确定环境下的未来多条可行轨迹预测、无人机绕过前方立柱“向左绕和向右绕都对”——传统 MSE 回归只能输出所有解的数学期望（平均结果：糊成一团或直接撞向立柱正中心！），而<strong>生成模型能从真实多模态分布中采样出清晰、物理合法的单一解！</strong>
@@ -3239,7 +3410,6 @@
 <div class="mg-row"><span class="mg-label">✅ 要学到什么程度：</span>吃透 MDP 四要素（状态/动作/奖励/转移）、PPO 的核心直觉、奖励函数设计避坑，以及 Sim2Real 里的域随机化（Domain Randomization）思路。</div>
 <div class="mg-row"><span class="mg-label">❌ 不必死磕：</span>手推 TRPO 二阶共轭梯度或离线 RL 的复杂收敛定理。</div>
 </div>
-
 <div class="callout why">
 <div class="callout-title">⚡ 既然有监督学习这么强，为什么还需要强化学习（RL）？</div>
             在机器人飞行控制、动态避障、主动建图探索、甚至大模型长链推理里，我们常常<strong>没有“每一步的标准答案标签”</strong>，只有<strong>延迟的稀疏结果反馈（Reward）</strong>——比如“25 分钟内安全建完整栋楼并返航 +100 分，撞墙 −200 分”。而且智能体的动作会改变未来环境状态分布，打破了有监督学习的独立同分布（i.i.d.）假设！
@@ -3371,6 +3541,15 @@
 <div class="mg-row"><span class="mg-label">✅ 要学到什么程度：</span>讲清 NeRF（隐式 MLP 慢渲染）到 3DGS（显式 3D 高斯椭球实时光栅化）的跨越，以及 DUSt3R/VGGT 等前馈 3D 几何大模型免 COLMAP 直出三维结构的趋势。</div>
 <div class="mg-row"><span class="mg-label">❌ 不必死磕：</span>手写 3DGS 底层 CUDA 可微光栅化反向传播内核。</div>
 </div>
+<div class="method-triad" id="triad-3dgs-51">
+<div class="triad-header">📐 逻辑精讲：3D Gaussian Splatting（3DGS）为何在实时三维重建中取代 NeRF</div>
+<div class="triad-grid">
+<div class="triad-step step-why"><span class="triad-label">① 引入思考 · 必要性</span>NeRF 虽然首次实现了照片级新视角合成，但它把整个三维场景隐式压缩在一个 MLP 权重里：渲染 1080P 图像的每一个像素，都要沿视线采样上百个 3D 点并逐点查询神经网络，总计上亿次前向推理，导致帧率极低（几 FPS），无法支撑无人机高帧率闭环仿真。</div>
+<div class="triad-step step-def"><span class="triad-label">② 专业定义 · 核心机制</span><strong>3DGS</strong> 回归显式三维几何表达，用数百万个半透明三维高斯椭球直接描述场景，每个椭球存储<strong>中心位置 (x,y,z)、3D 协方差（缩放与旋转）、不透明度 α 与球谐颜色系数（SH）</strong>。渲染时完全不查神经网络，而是通过可微光栅化将 3D 椭球直接投影为 2D 椭圆并按深度混合，同时支持沿渲染误差梯度对椭球执行分裂、克隆与剪枝。</div>
+<div class="triad-step step-case"><span class="triad-label">③ 已有研究实例</span><strong>Kerbl et al. (SIGGRAPH 2023, 3D Gaussian Splatting)</strong> 在同等甚至更高的视觉保真度下，实现了 1080P 分辨率 <strong>100+ FPS</strong> 实时渲染与分钟级训练；后续研究如 <strong>SplaTAM (CVPR 2024)</strong> 和 <strong>GS-SLAM</strong> 已将其直接接入视觉 SLAM 与主动感知仿真闭环。</div>
+</div>
+</div>
+
 <div class="callout why">
 <div class="callout-title">⚡ 传统 COLMAP 空三 / 稀疏点云 / Mesh 卡死在哪里？</div>
             经典多视图几何（SfM / MVS）重建出的点云充满空洞、无视角相关反光、且<strong>对渲染像素不可微</strong>——你没法从一张新照片的像素误差反向传播去微调三维场景几何或相机位姿！此外，传统 Unity/Blender 人工搭仿真场景成本极高且存在显著视觉 Sim2Real 鸿沟。
@@ -3457,6 +3636,28 @@
 </svg>
 </div>
 </div>
+
+<div class="lab-panel" id="lab-3dgs-panel" style="margin-top:16px;">
+<div class="lab-header">
+<div>
+<span class="lab-badge">交互实验台 #11</span>
+<strong>动态对比：NeRF 逐像素百点射线查询 vs 3DGS 显式高斯椭球实时光栅化</strong>
+</div>
+</div>
+<p style="font-size:0.85rem;color:var(--text-muted);margin:6px 0 10px;">
+        左侧模拟 NeRF 逐像素发射射线并查询大量 3D 采样点；右侧模拟 3DGS 将显式 3D 高斯椭球直接投影叠加到成像平面。拖动高斯数量与不透明度滑块观察渲染速度与画面精细度变化。
+      </p>
+<div class="lab-ctrl-row">
+<label>3DGS 高斯椭球数量：<strong id="gs-cnt-val" style="color:var(--cyan);">45</strong>
+<input id="gs-cnt-slider" max="90" min="10" style="vertical-align:middle;margin-left:4px;" type="range" value="45"/>
+</label>
+<label>椭球透明度 α：<strong id="gs-alpha-val" style="color:var(--cyan);">0.55</strong>
+<input id="gs-alpha-slider" max="95" min="20" style="vertical-align:middle;margin-left:4px;" type="range" value="55"/>
+</label>
+<button class="lab-btn-sm" id="gs-toggle-btn" type="button">⏸ 暂停/继续动画</button>
+</div>
+<canvas height="240" id="lab-3dgs-canvas" style="width:100%;height:auto;border-radius:10px;background:#0f172a;display:block;" width="860"></canvas>
+</div>
 </div>
 <div class="card">
 <h3 data-mastery-tier="core"><span class="sec-badge">5.2</span> 空间智能与端到端感知-规划：BEV → 3D Occupancy → End-to-End Driving/Flight<span class="tier-badge tier-core">🔴 核心重点 · 必须精通</span></h3>
@@ -3466,7 +3667,6 @@
 <div class="mg-row"><span class="mg-label">✅ 要学到什么程度：</span>吃透 BEV（鸟瞰图统一多相机视角）和 3D Occupancy（三维占据栅格表达任意异形障碍物）的核心思路与端到端规划趋势。</div>
 <div class="mg-row"><span class="mg-label">❌ 不必死磕：</span>死记某一家车企闭源方案的私有模块命名。</div>
 </div>
-
 <div class="callout why">
 <div class="callout-title">⚡ 为什么自动驾驶和低空无人机不再满足于“2D 目标框检测”？</div>
             第一，2D 边界框没有精确三维尺度，遇到奇形怪状的障碍物（斜拉电线、异形雕塑、悬挑树枝、倒地箱子）根本框不住；第二，多路环视相机各自在 2D 画面做预测，再硬拼回三维坐标系会产生严重的跨视角断裂与遮挡误判。
@@ -3547,7 +3747,6 @@
 <div class="mg-row"><span class="mg-label">✅ 要学到什么程度：</span>掌握 PyTorch → ONNX → TensorRT 导出与 FP16/INT8 量化加速的基本流程和精度-延迟权衡；了解 PINN 把物理方程写进 Loss 的思路。</div>
 <div class="mg-row"><span class="mg-label">❌ 不必死磕：</span>深究偏微分方程数值求解器与 PINN 刚性方程收敛理论。</div>
 </div>
-
 <div class="grid-2">
 <div class="mini-card">
 <h5>物理信息神经网络（PINN）与可微仿真</h5>
@@ -4156,6 +4355,15 @@
 <div class="mg-row"><span class="mg-label">✅ 要学到什么程度：</span>懂 SuperPoint 自监督关键点/描述子的训练思路，吃透 LightGlue 用自注意力+交叉注意力做上下文匹配以及“自信就早退（Early Exit）”加速的原理。</div>
 <div class="mg-row"><span class="mg-label">❌ 不必死磕：</span>死背 SuperPoint/LightGlue 每一层具体的通道数超参数。</div>
 </div>
+<div class="method-triad" id="triad-lightglue-72">
+<div class="triad-header">📐 逻辑精讲：SuperPoint + LightGlue 为何成为现代视觉定位前端标配</div>
+<div class="triad-grid">
+<div class="triad-step step-why"><span class="triad-label">① 引入思考 · 必要性</span>传统手工特征（SIFT / ORB）在昼夜交替、强烈反光或大视角变化（&gt;40°）时匹配大量失效；而第一代深度图匹配网络 SuperGlue 虽然精度高，但必须固定跑完 9 层完整注意力，在特征丰富、本可瞬间确认匹配的简单帧上浪费了大量机载算力。</div>
+<div class="triad-step step-def"><span class="triad-label">② 专业定义 · 核心机制</span><strong>SuperPoint</strong> 通过自监督单应性变换训练 CNN，一次性输出亚像素关键点坐标与 256 维描述子；<strong>LightGlue</strong> 在 Transformer 层中交替执行图内自注意力与跨图交叉注意力，并创新性地引入<strong>逐层置信度预测与早退（Early Exit）机制</strong>——当大多数点已高置信匹配时提前终止后续层计算，同时动态剔除无匹配希望的孤立点。</div>
+<div class="triad-step step-case"><span class="triad-label">③ 已有研究实例</span><strong>Lindenberger et al. (ICCV 2023, LightGlue)</strong> 在 MegaDepth 与室内外长时定位基准测试中，匹配精度超越 SuperGlue，同时在典型室内/无人机航拍帧上提速 <strong>2~4 倍</strong>，成为 HLoc 工具箱与实时重定位系统的首选默认前端。</div>
+</div>
+</div>
+
 <div class="grid-2">
 <div class="mini-card">
 <h5>SuperPoint：没有人工标角点，怎么自己学会找好角点？</h5>
@@ -5977,6 +6185,342 @@ def export_for_jetson_trt(model, dummy_img, onnx_path="loc_scorer.onnx"):
         });
       });
     });
+  })();
+
+
+  // === 交互实验台 #9：归一化切片与小 Batch 稳定性模拟器 ===
+  (function initNormLab() {
+    const cv = document.getElementById('lab-norm-canvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const bSlider = document.getElementById('norm-b-slider');
+    const bVal = document.getElementById('norm-b-val');
+    const readout = document.getElementById('norm-readout');
+    const btns = document.querySelectorAll('[data-norm-mode]');
+    const resampleBtn = document.getElementById('norm-resample-btn');
+    let mode = 'BN';
+    let seed = 1;
+
+    function randn(s) {
+      const x = Math.sin(s * 12.9898) * 43758.5453;
+      return (x - Math.floor(x)) * 2 - 1;
+    }
+
+    function draw() {
+      const B = parseInt(bSlider.value, 10);
+      bVal.textContent = B;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+
+      // Left: Tensor Grid (rows = B, cols = C=4)
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 13px system-ui, sans-serif';
+      ctx.fillText('张量切片分组示意（高亮相同颜色 = 划入同一组计算 μ 与 σ）', 20, 26);
+
+      const startX = 72, startY = 46, cellW = 76, cellH = Math.min(20, Math.floor(155 / Math.max(B, 1)));
+      const gapX = 8, gapY = 4;
+      for (let c = 0; c < 4; c++) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.fillText('通道 C' + (c + 1), startX + c * (cellW + gapX) + 18, 40);
+      }
+      for (let b = 0; b < B; b++) {
+        const y = startY + b * (cellH + gapY);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.fillText('图 B' + (b + 1), 24, y + cellH * 0.72);
+        for (let c = 0; c < 4; c++) {
+          const x = startX + c * (cellW + gapX);
+          let fill = '#1e293b', stroke = '#334155';
+          if (mode === 'BN' && c === 0) { fill = 'rgba(56, 189, 248, 0.75)'; stroke = '#38bdf8'; }
+          else if ((mode === 'LN' || mode === 'RMS') && b === 0) { fill = 'rgba(168, 85, 247, 0.75)'; stroke = '#c084fc'; }
+          else if (mode === 'GN' && b === 0 && c < 2) { fill = 'rgba(16, 185, 129, 0.78)'; stroke = '#34d399'; }
+          else if (mode === 'GN' && b === 0 && c >= 2) { fill = 'rgba(245, 158, 11, 0.72)'; stroke = '#fbbf24'; }
+          ctx.fillStyle = fill;
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(x, y, cellW, cellH);
+          ctx.strokeRect(x, y, cellW, cellH);
+        }
+      }
+
+      // Right: Simulated variance stability meter across 10 mini-batches
+      const rx = 430;
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 13px system-ui, sans-serif';
+      ctx.fillText('连续 10 个 Batch 的统计均值估计波动曲线', rx, 26);
+
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(rx, 44, 405, 155);
+      // True mean line
+      ctx.strokeStyle = '#64748b';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(rx, 122);
+      ctx.lineTo(rx + 405, 122);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px system-ui, sans-serif';
+      ctx.fillText('真实分布均值', rx + 8, 116);
+
+      const jitter = (mode === 'BN') ? (56 / Math.sqrt(B)) : (mode === 'GN' ? 11 : 9);
+      ctx.strokeStyle = (mode === 'BN' && B <= 2) ? '#fb7185' : '#34d399';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const px = rx + 20 + i * 40;
+        const py = 122 + randn(seed * 31 + i * 17 + B) * jitter;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      for (let i = 0; i < 10; i++) {
+        const px = rx + 20 + i * 40;
+        const py = 122 + randn(seed * 31 + i * 17 + B) * jitter;
+        ctx.fillStyle = (mode === 'BN' && B <= 2) ? '#fb7185' : '#34d399';
+        ctx.beginPath();
+        ctx.arc(px, py, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const msgs = {
+        BN: B <= 2
+          ? '⚠️ <strong>当前状态（BN, B=' + B + '）</strong>：跨 Batch 样本数过少，每组仅统计 ' + (B * 4) + ' 个空间像素，均值方差剧烈抖动（红线），易导致 3D 检测/分割精度明显下降！'
+          : '✅ <strong>当前状态（BN, B=' + B + '）</strong>：每通道跨 ' + B + ' 张图统计，均值方差估计趋于平稳，且推理阶段可与卷积层融合为零额外开销。',
+        LN: '✅ <strong>当前状态（LN, B=' + B + '）</strong>：每张样本独立跨全部通道统计，曲线全程平稳，完全不受 Batch Size 限制（Transformer/ViT 标配）。',
+        GN: '✅ <strong>当前状态（GN, G=2, B=' + B + '）</strong>：单张样本内将 4 个通道分为 2 组独立统计，既不依赖 Batch Size，又避免了通道混为一谈（小 Batch 视觉任务首选）。',
+        RMS: '✅ <strong>当前状态（RMSNorm, B=' + B + '）</strong>：单样本内仅按均方根缩放、省略减均值与偏置 β，在大模型与高效 Transformer 中显存读写更少、吞吐更高。'
+      };
+      readout.innerHTML = msgs[mode];
+    }
+
+    btns.forEach(btn => btn.addEventListener('click', () => {
+      btns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mode = btn.getAttribute('data-norm-mode');
+      draw();
+    }));
+    bSlider.addEventListener('input', draw);
+    resampleBtn.addEventListener('click', () => { seed++; draw(); });
+    draw();
+  })();
+
+  // === 交互实验台 #10：Self-Attention 动态权重与 ÷√d_k 缩放实验 ===
+  (function initAttnLab() {
+    const cv = document.getElementById('lab-attn-canvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const qBtns = document.querySelectorAll('[data-attn-q]');
+    const scaleChk = document.getElementById('attn-scale-chk');
+    const readout = document.getElementById('attn-readout');
+    const names = ['门框角点', '消防栓', '悬空电线', '纯白墙面'];
+    // Raw unscaled Q*K^T scores (d_k = 64 -> sqrt(d_k) = 8)
+    const rawScores = [
+      [16.0, 11.2, 3.2, -4.0],
+      [11.2, 16.0, 2.4, -3.2],
+      [3.2, 2.4, 15.2, -2.4],
+      [-2.0, -1.6, -1.2, 12.0]
+    ];
+    let qIdx = 0;
+
+    function softmax(arr) {
+      const m = Math.max(...arr);
+      const exps = arr.map(v => Math.exp(v - m));
+      const sum = exps.reduce((a, b) => a + b, 0);
+      return exps.map(e => e / sum);
+    }
+
+    function draw() {
+      const useScale = scaleChk.checked;
+      const scores = rawScores[qIdx].map(v => useScale ? v / 8.0 : v);
+      const probs = softmax(scores);
+
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 13px system-ui, sans-serif';
+      ctx.fillText('当前 Query：' + names[qIdx] + (useScale ? '（已开启 ÷√64 缩放：分布健康、梯度顺畅）' : '（⚠️ 已关闭缩放：点积过大导致 Softmax 严重饱和！）'), 20, 26);
+
+      // Left: Attention Arcs
+      const xs = [90, 210, 330, 450];
+      const yNode = 155;
+      for (let j = 0; j < 4; j++) {
+        const p = probs[j];
+        ctx.strokeStyle = useScale ? ('rgba(56, 189, 248, ' + (0.15 + 0.85 * p) + ')') : ('rgba(244, 63, 94, ' + (0.15 + 0.85 * p) + ')');
+        ctx.lineWidth = 1.5 + 8 * p;
+        ctx.beginPath();
+        if (j === qIdx) {
+          ctx.arc(xs[j], yNode - 24, 24, 0, Math.PI * 2);
+        } else {
+          const midX = (xs[qIdx] + xs[j]) / 2;
+          const archH = 55 + Math.abs(j - qIdx) * 18;
+          ctx.moveTo(xs[qIdx], yNode - 18);
+          ctx.quadraticCurveTo(midX, yNode - archH, xs[j], yNode - 18);
+        }
+        ctx.stroke();
+      }
+      for (let j = 0; j < 4; j++) {
+        ctx.fillStyle = j === qIdx ? '#38bdf8' : '#1e293b';
+        ctx.strokeStyle = j === qIdx ? '#7dd3fc' : '#64748b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(xs[j] - 46, yNode - 18, 92, 36, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = j === qIdx ? '#0f172a' : '#e2e8f0';
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(names[j], xs[j], yNode + 4);
+      }
+      ctx.textAlign = 'left';
+
+      // Right: Probability bars
+      const bx = 540;
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = 'bold 12px system-ui, sans-serif';
+      ctx.fillText('Softmax 注意力权重分布', bx, 56);
+      for (let j = 0; j < 4; j++) {
+        const by = 74 + j * 34;
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.fillText(names[j], bx, by + 14);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(bx + 68, by, 180, 18);
+        ctx.fillStyle = useScale ? '#34d399' : '#fb7185';
+        ctx.fillRect(bx + 68, by, Math.max(2, probs[j] * 180), 18);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText((probs[j] * 100).toFixed(2) + '%', bx + 254, by + 14);
+      }
+
+      readout.innerHTML = '原始点积 <code>[' + rawScores[qIdx].join(', ') + ']</code> → ' +
+        (useScale ? '除以 8 后变为 <code>[' + scores.map(s => s.toFixed(2)).join(', ') + ']</code>，相关上下文（如门框与消防栓）能共同分配合理权重。'
+                  : '⚠️ 未缩放直接过 Softmax，最高分独占 <strong>' + (Math.max(...probs) * 100).toFixed(2) + '%</strong>，其余位置权重和梯度几乎归零，上下文信息被截断！');
+    }
+
+    qBtns.forEach(btn => btn.addEventListener('click', () => {
+      qBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      qIdx = parseInt(btn.getAttribute('data-attn-q'), 10);
+      draw();
+    }));
+    scaleChk.addEventListener('change', draw);
+    draw();
+  })();
+
+  // === 交互实验台 #11：NeRF 逐点射线采样 vs 3DGS 显式高斯椭球实时动画 ===
+  (function init3DGSLab() {
+    const cv = document.getElementById('lab-3dgs-canvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const cntSlider = document.getElementById('gs-cnt-slider');
+    const alphaSlider = document.getElementById('gs-alpha-slider');
+    const cntVal = document.getElementById('gs-cnt-val');
+    const alphaVal = document.getElementById('gs-alpha-val');
+    const toggleBtn = document.getElementById('gs-toggle-btn');
+    let running = true;
+    let tick = 0;
+
+    // Pre-generate deterministic 3D Gaussian splats forming a corridor/arch silhouette
+    const splats = [];
+    for (let i = 0; i < 90; i++) {
+      const ang = (i / 90) * Math.PI * 2;
+      const r = 36 + (i % 5) * 13;
+      splats.push({
+        x: 650 + Math.cos(ang) * r * 1.45,
+        y: 132 + Math.sin(ang) * r * 0.78,
+        rx: 12 + (i % 4) * 5,
+        ry: 6 + (i % 3) * 3,
+        rot: ang + 0.5,
+        hue: (i * 19) % 360
+      });
+    }
+
+    function frame() {
+      if (running) tick++;
+      const n = parseInt(cntSlider.value, 10);
+      const alpha = parseInt(alphaSlider.value, 10) / 100;
+      cntVal.textContent = n;
+      alphaVal.textContent = alpha.toFixed(2);
+
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+
+      // Divider
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(430, 12);
+      ctx.lineTo(430, 228);
+      ctx.stroke();
+
+      // Left: NeRF Ray Marching
+      ctx.fillStyle = '#fb7185';
+      ctx.font = 'bold 13px system-ui, sans-serif';
+      ctx.fillText('NeRF：逐像素沿射线采样 128 点查询 MLP（约 3~8 FPS）', 18, 26);
+      const rayY = 66 + ((tick * 1.4) % 130);
+      // Camera icon
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(32, 118, 26, 22);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '10px system-ui, sans-serif';
+      ctx.fillText('相机', 35, 154);
+      // Target scene box
+      ctx.strokeStyle = '#475569';
+      ctx.strokeRect(180, 56, 210, 146);
+      // Active ray
+      ctx.strokeStyle = 'rgba(251, 113, 133, 0.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(58, 129);
+      ctx.lineTo(385, rayY);
+      ctx.stroke();
+      // Sample points along ray
+      for (let s = 1; s <= 12; s++) {
+        const t = 0.35 + (s / 12) * 0.62;
+        const sx = 58 + (385 - 58) * t;
+        const sy = 129 + (rayY - 129) * t;
+        ctx.fillStyle = (s === (Math.floor(tick / 4) % 12) + 1) ? '#fef08a' : '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(sx, sy, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px system-ui, sans-serif';
+      ctx.fillText('每条射线串行查询神经网络百次 → 算力瓶颈明显', 24, 222);
+
+      // Right: 3DGS Splatting
+      ctx.fillStyle = '#34d399';
+      ctx.font = 'bold 13px system-ui, sans-serif';
+      ctx.fillText('3DGS：显式高斯椭球直接投影叠加（100+ FPS 实时）', 450, 26);
+      for (let i = 0; i < n; i++) {
+        const sp = splats[i];
+        const wobble = Math.sin(tick * 0.04 + i) * 2.5;
+        ctx.save();
+        ctx.translate(sp.x + wobble, sp.y);
+        ctx.rotate(sp.rot + tick * 0.004);
+        ctx.fillStyle = 'hsla(' + ((sp.hue + 170) % 360) + ', 78%, 62%, ' + (alpha * 0.55) + ')';
+        ctx.strokeStyle = 'hsla(' + ((sp.hue + 170) % 360) + ', 85%, 72%, ' + alpha + ')';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, sp.rx, sp.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px system-ui, sans-serif';
+      ctx.fillText('无需查神经网络！按深度直接光栅化叠加 ' + n + ' 个高斯椭球', 456, 222);
+
+      requestAnimationFrame(frame);
+    }
+
+    toggleBtn.addEventListener('click', () => { running = !running; });
+    requestAnimationFrame(frame);
   })();
 </script>
 </body>
