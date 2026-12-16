@@ -1,16 +1,15 @@
 {
   "version": 1,
-  "updatedAt": 1797418553887,
+  "updatedAt": 1797418614501,
   "metaUpdatedAt": {
     "stars": 0,
-    "hidden": 1797418504475,
+    "hidden": 1797418611483,
     "recents": 1797418499007
   },
   "stars": [],
   "hidden": [
     "deep_learning_engineering_guide.html",
-    "dl_engineering_handbook.html",
-    "code_artifact.html"
+    "dl_engineering_handbook.html"
   ],
   "recents": [
     {
