@@ -576,11 +576,8 @@
     font-variant-numeric: lining-nums;
   }
   math[display="block"] {
-    display: block;
-    margin: 10px auto;
-    text-align: center;
-    font-size: 1.16em;
-    overflow-x: auto;
+    margin: 8px auto;
+    font-size: 1.14em;
     padding: 4px 2px;
   }
   math mtable {
@@ -823,21 +820,23 @@
 <h4>① 向量 1-范数、2-范数、∞-范数</h4>
 <p><strong>直观含义</strong>：范数就是衡量一个向量 <math><mi>x</mi><mo>=</mo><msup><mrow><mo>(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>x</mi><mi>n</mi></msub><mo>)</mo></mrow><mi mathvariant="normal">T</mi></msup></math> “有多大/多长”的尺子，不同下标代表不同的量法：</p>
 <div class="formula-box">
-<math display="block">
-<msub><mrow><mo>‖</mo><mi>x</mi><mo>‖</mo></mrow><mn>1</mn></msub>
-<mo>=</mo>
-<munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>
-<mrow><mo>|</mo><msub><mi>x</mi><mi>i</mi></msub><mo>|</mo></mrow>
-<mo>,</mo><mspace width="1.2em"></mspace>
-<msub><mrow><mo>‖</mo><mi>x</mi><mo>‖</mo></mrow><mn>2</mn></msub>
-<mo>=</mo>
-<msqrt><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msubsup><mi>x</mi><mi>i</mi><mn>2</mn></msubsup></mrow></msqrt>
-<mo>,</mo><mspace width="1.2em"></mspace>
-<msub><mrow><mo>‖</mo><mi>x</mi><mo>‖</mo></mrow><mo>∞</mo></msub>
-<mo>=</mo>
-<munder><mi mathvariant="normal">max</mi><mrow><mn>1</mn><mo>≤</mo><mi>i</mi><mo>≤</mo><mi>n</mi></mrow></munder>
-<mrow><mo>|</mo><msub><mi>x</mi><mi>i</mi></msub><mo>|</mo></mrow>
-</math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+                  <msub><mrow><mo>‖</mo><mi>x</mi><mo>‖</mo></mrow><mn>1</mn></msub>
+                  <mo>=</mo>
+                  <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>
+                  <mrow><mo>|</mo><msub><mi>x</mi><mi>i</mi></msub><mo>|</mo></mrow>
+                </math>
+                <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+                  <msub><mrow><mo>‖</mo><mi>x</mi><mo>‖</mo></mrow><mn>2</mn></msub>
+                  <mo>=</mo>
+                  <msqrt><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msubsup><mi>x</mi><mi>i</mi><mn>2</mn></msubsup></mrow></msqrt>
+                </math>
+                <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+                  <msub><mrow><mo>‖</mo><mi>x</mi><mo>‖</mo></mrow><mo>∞</mo></msub>
+                  <mo>=</mo>
+                  <munder><mi mathvariant="normal">max</mi><mrow><mn>1</mn><mo>≤</mo><mi>i</mi><mo>≤</mo><mi>n</mi></mrow></munder>
+                  <mrow><mo>|</mo><msub><mi>x</mi><mi>i</mi></msub><mo>|</mo></mrow>
+                </math>
 </div>
 <div class="mini-demo">
 <strong>零基础手算示例</strong>：设 <math><mi>x</mi><mo>=</mo><msup><mrow><mo>(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>)</mo></mrow><mi mathvariant="normal">T</mi></msup></math>：<br/>
@@ -850,25 +849,27 @@
 <h4>② 矩阵 F-范数、列和 1-范数、行和 ∞-范数</h4>
 <p><strong>直观含义</strong>：用来衡量整个矩阵 <math><mi>A</mi><mo>=</mo><msub><mrow><mo>(</mo><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>)</mo></mrow><mrow><mi>n</mi><mo>×</mo><mi>n</mi></mrow></msub></math> 的“体量”或对向量的最大拉伸倍数：</p>
 <div class="formula-box">
-<math display="block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
 <msub><mrow><mo>‖</mo><mi>A</mi><mo>‖</mo></mrow><mi mathvariant="normal">F</mi></msub>
 <mo>=</mo>
 <msqrt><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msubsup><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup></mrow></msqrt>
 </math>
-<math display="block">
-<msub><mrow><mo>‖</mo><mi>A</mi><mo>‖</mo></mrow><mn>1</mn></msub>
-<mo>=</mo>
-<munder><mi mathvariant="normal">max</mi><mrow><mn>1</mn><mo>≤</mo><mi>j</mi><mo>≤</mo><mi>n</mi></mrow></munder>
-<munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>
-<mrow><mo>|</mo><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>|</mo></mrow>
-<mspace width="1em"></mspace><mtext>(列和)</mtext><mo>,</mo><mspace width="1.2em"></mspace>
-<msub><mrow><mo>‖</mo><mi>A</mi><mo>‖</mo></mrow><mo>∞</mo></msub>
-<mo>=</mo>
-<munder><mi mathvariant="normal">max</mi><mrow><mn>1</mn><mo>≤</mo><mi>i</mi><mo>≤</mo><mi>n</mi></mrow></munder>
-<munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>
-<mrow><mo>|</mo><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>|</mo></mrow>
-<mspace width="1em"></mspace><mtext>(行和)</mtext>
-</math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+                  <msub><mrow><mo>‖</mo><mi>A</mi><mo>‖</mo></mrow><mn>1</mn></msub>
+                  <mo>=</mo>
+                  <munder><mi mathvariant="normal">max</mi><mrow><mn>1</mn><mo>≤</mo><mi>j</mi><mo>≤</mo><mi>n</mi></mrow></munder>
+                  <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>
+                  <mrow><mo>|</mo><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>|</mo></mrow>
+                  <mspace width="0.8em"/><mtext>(列和)</mtext>
+                </math>
+                <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+                  <msub><mrow><mo>‖</mo><mi>A</mi><mo>‖</mo></mrow><mo>∞</mo></msub>
+                  <mo>=</mo>
+                  <munder><mi mathvariant="normal">max</mi><mrow><mn>1</mn><mo>≤</mo><mi>i</mi><mo>≤</mo><mi>n</mi></mrow></munder>
+                  <munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>
+                  <mrow><mo>|</mo><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>|</mo></mrow>
+                  <mspace width="0.8em"/><mtext>(行和)</mtext>
+                </math>
 </div>
 <div class="mini-demo">
 <strong>防混口诀</strong>：数字 <strong>1 是竖着写的 → 按列绝对值求和取最大</strong>；符号 <strong>∞ 是横着躺的 → 按行绝对值求和取最大</strong>；F-范数就是把矩阵所有元素拉直求平方和再开根号。<br/>
@@ -882,7 +883,7 @@
 <h4>③ 矩阵特征值与谱半径 <math><mi>ρ</mi><mo>(</mo><mi>B</mi><mo>)</mo></math>（第2章命脉）</h4>
 <p><strong>直观含义</strong>：若存在非零向量 <math><mi>v</mi></math> 使 <math><mi>B</mi><mi>v</mi><mo>=</mo><mi>λ</mi><mi>v</mi></math>，则 <math><mi>λ</mi></math> 是特征值（代表矩阵沿该方向的缩放倍数）。迭代法每算一步相当于乘一次 <math><mi>B</mi></math>，只有最大缩放倍数严格小于 1，误差才会衰减到 0！</p>
 <div class="formula-box">
-<math display="block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
 <mi mathvariant="normal">det</mi><mo>(</mo><mi>λ</mi><mi>I</mi><mo>−</mo><mi>B</mi><mo>)</mo><mo>=</mo><mn>0</mn>
 <mspace width="1.2em"></mspace><mo>⇒</mo><mspace width="1.2em"></mspace>
 <mi>ρ</mi><mo>(</mo><mi>B</mi><mo>)</mo><mo>=</mo>
@@ -902,7 +903,7 @@
 <p><strong>对称正定（Cholesky 与 GS 迭代必用）</strong>：实对称矩阵 <math><mi>A</mi><mo>=</mo><msup><mi>A</mi><mi mathvariant="normal">T</mi></msup></math> 正定 ⇔ 所有<strong>顺序主子式</strong>（从左上角依次取 <math><mn>1</mn><mo>×</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>×</mo><mn>2</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>n</mi><mo>×</mo><mi>n</mi></math> 子矩阵的行列式）全部严格大于 0：<math><msub><mi>Δ</mi><mn>1</mn></msub><mo>&gt;</mo><mn>0</mn><mo>,</mo><msub><mi>Δ</mi><mn>2</mn></msub><mo>&gt;</mo><mn>0</mn><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>Δ</mi><mi>n</mi></msub><mo>&gt;</mo><mn>0</mn></math>。</p>
 <p style="margin-top:8px;"><strong>有效数字（作业4-4 必用）</strong>：将真值写成规格化科学计数 <math><msup><mi>x</mi><mo>*</mo></msup><mo>=</mo><mo>±</mo><mn>0.</mn><msub><mi>a</mi><mn>1</mn></msub><msub><mi>a</mi><mn>2</mn></msub><mo>…</mo><mo>×</mo><msup><mn>10</mn><mi>m</mi></msup></math>（<math><msub><mi>a</mi><mn>1</mn></msub><mo>≠</mo><mn>0</mn></math>），近似值 <math><mi>x</mi></math> 具有 <strong><math><mi>n</mi></math> 位有效数字</strong> ⇔</p>
 <div class="formula-box">
-<math display="block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
 <mrow><mo>|</mo><msup><mi>x</mi><mo>*</mo></msup><mo>−</mo><mi>x</mi><mo>|</mo></mrow>
 <mo>≤</mo>
 <mfrac><mn>1</mn><mn>2</mn></mfrac><mo>×</mo><msup><mn>10</mn><mrow><mi>m</mi><mo>−</mo><mi>n</mi></mrow></msup>
