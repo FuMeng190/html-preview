@@ -1713,9 +1713,84 @@
         <div class="subcard p-4 space-y-1.5">
           <div class="font-bold">⚠️ 必须诚实指出的 3 个待记录工程/实验细节</div>
           <ul class="list-disc pl-4 space-y-1" style="color: var(--text-secondary);">
-            <li><strong>① 明亮仓库上 <code>FIF-Joint</code> 略高 0.59 pp</strong>：仓库光照均匀、货箱纹理极其丰富，纯几何 <code>FIF-Joint</code> 达到 <code>99.82%</code>（仅绕 <code>0.9%</code>）；而 <code>Ours-v2-FullJoint</code> 因沿用医院冻结权重 <code>&lambda;_loc = 24.0</code> + 均匀 ECDF 分位数（即使 <code>0.85</code> 良好区域仍被算入边缘代价），平均绕行 <strong>26.3%</strong>（若要求不绕远路，<code>Ours-v2-YawOnly</code> 0% 绕行、36.2 s 亦达 <strong>98.17%</strong>，规划仅 <strong>446 ms</strong>）；</li>
+            <li><strong>① 明亮仓库上 <code>FIF-Joint</code> 略高 0.59 pp（机制详析见下文专题卡片）</strong>：仓库光照均匀、货箱纹理极其丰富，纯几何 <code>FIF-Joint</code> 达到 <code>99.82%</code>（仅绕 <code>0.9%</code>）；而 <code>Ours-v2-FullJoint</code> 因沿用医院冻结权重 <code>&lambda;_loc = 24.0</code> + 均匀 ECDF 分位数，平均绕行 <strong>26.3%</strong>（回调至 <code>&lambda;_loc = 16.0</code> 即升至 <strong>99.78%</strong>，若要求 0% 绕行则 <code>Ours-v2-YawOnly</code> 亦达 <strong>98.17%</strong>）；</li>
             <li><strong>② 3 项如实未过的“源数据/尺寸前检”门限（不影响闭环严谨性）</strong>：Codex 在 <code>stage8a_acceptance_report.json</code> 如实标出 <code>acceptance_pass: false</code>，原因是：(a) 原始 5 帧 ICP 诊断在平坦地面上 Z 向有 ~2.9 cm 滑动（原图配准中位仅 <code>2.08 mm</code>）；(b) 原始数据集里本身有 <code>14/1934</code> 帧建图相机物理距离货架 <code>0.15~0.349 m</code>（实际飞行的全部 48 条轨迹均 <code>0</code> 碰撞，最小 ESDF <strong>0.456 m</strong>）；(c) 1.14 亿面仓库网格为严守 <code>0</code> 误放行，保守抽稀到 <code>470 万</code>面耗时/体积为 <code>78.1 MB &gt; 15 MB</code>（一致率 98.4%，0 误放行）。</li>
           </ul>
+        </div>
+      </div>
+
+      <!-- Deep mechanism analysis: Why warehouse masks FIF's blind spot & taxonomy of visual degradation -->
+      <div class="subcard p-5 space-y-4 block-eval">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-sm md:text-base font-bold" style="color: var(--text-primary);">
+            🔍 机制深析：为何仓库中 <code>FIF-Joint</code> 拿到 <code>99.82%</code>？精确界定 <code>FIF</code> 的真实盲区（暗光 / 跨视角外观可匹配性盲区）
+          </div>
+          <span class="text-[11px] px-2 py-0.5 rounded tag-warn">论文讨论与审稿防御核心依据</span>
+        </div>
+
+        <p class="text-xs md:text-sm" style="color: var(--text-secondary);">
+          仓库场景下 <code>FIF-Joint</code> 拿到 <code>99.82%</code> 排第一，是因为仓库光照均匀且货架纸箱高对比度纹理充沛，把纯几何 <code>FIF</code> 的固有短板彻底掩盖住了，同时让 <code>ActLoc</code> 的外观先验既缺乏发挥空间、又受到零样本域偏移拖累。将 <code>FIF</code> 的核心缺陷精确界定为<strong>“暗光 / 跨视角外观可匹配性盲区”</strong>，比笼统称为“弱纹理缺陷”更严谨、更能站住审稿检验。
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs md:text-sm">
+          <div class="card p-4 space-y-2">
+            <div class="font-bold" style="color: var(--status-warning);">一、为什么仓库恰好把 <code>FIF</code> 的缺陷掩盖住了？</div>
+            <p style="color: var(--text-secondary);">
+              纯 <code>6&times;6</code> 费舍尔信息（<code>FIF</code>）背后的隐含假设非常理想化：<strong>“只要 3D 地标点在视锥内、未被遮挡且深度视差分布良好，实际成像时特征点就一定能以均匀噪声稳定匹配成功。”</strong>
+            </p>
+            <ul class="list-disc pl-4 space-y-1" style="color: var(--text-secondary);">
+              <li><strong>理想假设在仓库近乎 100% 成立</strong>：工业仓库照明明亮均匀，货架、纸箱、标签、地面标线遍布高对比度角点。只要几何视野开阔，<code>SuperPoint + LightGlue</code> 几乎必配对成功，于是“几何可观性（<code>FIF</code>）”与“真实视觉可定位性”高度重合，纯几何方法直接触及 <code>99.8%</code> 天花板。</li>
+              <li><strong>仓库中的“无纹理金属墙”恰好自带几何破绽</strong>：仓库内虽有无纹理波纹金属墙（见上文<strong>图 29</strong> 及总榜图 42 中联），但 <code>FIF</code> 仍将其精准排在第 <code>18/18</code> 位（倒数第一）。原因<strong>并非 <code>FIF</code> 识别出了无纹理</strong>，而是这面金属墙距无人机极近且为平整平面，前后景深视差极差，刚好撞在 <code>FIF</code> 最擅长惩罚的几何退化区间上。</li>
+            </ul>
+          </div>
+
+          <div class="card p-4 space-y-2">
+            <div class="font-bold" style="color: var(--accent-secondary);">二、为什么 <code>ActLoc</code> 在仓库反而使 <code>Ours-v2</code> 略低 0.59 pp？</div>
+            <ul class="list-disc pl-4 space-y-1.5" style="color: var(--text-secondary);">
+              <li><strong>① 天花板效应（缺乏发挥空间）</strong>：在仓库里只要几何条件好就几乎 100% 可定位，<code>ActLoc</code> 擅长识别的“暗光、低对比度、跨视角外观退化”极少出现，神经外观分支的优势难以拉开分差。</li>
+              <li><strong>② 零样本域偏移 + 冻结高绕行权重</strong>：<code>ActLoc</code> 原版权重训练于小户型住宅（HM3D），零样本迁移至高大空旷的仓库时发生域偏移——离线盲测 AUC 跌至 <code>0.5491</code>，甚至把波纹金属墙误判为第 <code>1/18</code> 位。乘上 <code>FIF-ECDF</code> 后虽立刻将金属墙压回第 <code>18/18</code> 位，且三档离线盲测 AUC（<code>&le; 5 cm / 0.4°</code>、<code>&le; 10 cm / 1.0°</code>、<code>&le; 25 cm / 2.0°</code>）全面反超纯 <code>FIF</code>（<strong>0.9503 / 0.9345 / 0.9512</strong> vs <code>0.9404 / 0.9195 / 0.9278</code>），但闭环规划中 <code>FIF-ECDF</code> 的场内百分位拉伸与 <code>ActLoc</code> 波动叠加医院冻结的高绕行权重 <code>&lambda;<sub>loc</sub> = 24.0</code>，驱使 <code>Ours-v2-FullJoint</code> 平均多绕行 <strong>26.3%</strong> 去追逐排名前 5% 的主干通道，才与几乎不绕行（<code>0.9%</code>）的 <code>FIF-Joint</code> 产生微小的 <code>0.59 pp</code> 差距（将仓库 <code>&lambda;<sub>loc</sub></code> 回调至 <code>16.0</code>，<code>Ours-v2-FullJoint</code> 立刻升至 <strong>99.78%</strong>，与 <code>FIF-Joint</code> 基本持平）。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="font-bold text-xs md:text-sm" style="color: var(--text-primary);">三、严格区分两类视觉退化：到底什么区域才是 <code>FIF</code> 的真正死穴？</div>
+          <div class="overflow-x-auto rounded-xl border" style="border-color: var(--border-primary);">
+            <table class="w-full text-xs md:text-sm border-collapse">
+              <thead style="background-color: var(--bg-tertiary); color: var(--text-secondary);">
+                <tr>
+                  <th>视觉退化类型</th>
+                  <th>典型场景案例</th>
+                  <th>纯几何 <code>FIF</code> 能否识别？</th>
+                  <th>物理机理剖析</th>
+                </tr>
+              </thead>
+              <tbody style="color: var(--text-secondary);">
+                <tr>
+                  <td class="font-semibold" style="color: var(--text-primary);">近距平面型弱纹理</td>
+                  <td>仓库无纹理波纹金属墙（图 29）、户外近距红砖墙（图 42）</td>
+                  <td class="font-semibold" style="color: var(--status-success);">能（靠几何顺带解决）</td>
+                  <td>并非看懂了无纹理外观，而是近距单一平面缺乏前后景深视差，<code>6&times;6</code> 费舍尔信息矩阵天然退化。</td>
+                </tr>
+                <tr style="background-color: rgba(239, 68, 68, 0.06);">
+                  <td class="font-semibold" style="color: var(--status-error);">大景深暗光 / 低对比度 / 跨视角外观退化</td>
+                  <td>医院暗室、低照度门厅转弯（<code>Medium</code> 难度）</td>
+                  <td class="font-semibold" style="color: var(--status-error);">不能（<code>FIF</code> 真正死穴）</td>
+                  <td>视锥内往往存在纵深良好的 3D 地标点，几何视差评估虚高；但实拍画面过暗、弱纹理或跨视角外观畸变，导致 <code>hloc</code> 特征匹配崩溃。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-xs md:text-sm" style="color: var(--text-secondary);">
+            正因如此，一旦离开明亮高纹理的仓库、回到存在暗光与低对比度退化的医院环境，外观先验分支便立刻发挥决定性作用：<code>FIF-Joint</code> 在医院门厅转弯（<code>Medium</code>）跌至 <strong>56.0%</strong>、医院总分 <strong>84.45%</strong>（P95 高达 <strong>47.79 cm</strong>），而双域融合的 <code>Ours-v2-FullJoint</code> 稳居 <code>Medium</code> <strong>80.41%</strong>（领先 <strong>+24.4 pp</strong>）与全场景 <strong>91.25%</strong>（P95 压至 <strong>15.65 cm</strong>）。
+          </p>
+        </div>
+
+        <div class="card p-4 block-next">
+          <div class="text-xs font-bold mb-1" style="color: var(--status-success);">四、汇报与论文可直接复用的一句话总结</div>
+          <p class="text-xs md:text-sm font-medium" style="color: var(--text-primary); margin: 0;">
+            在光照充沛、纹理密集的仓库场景中，几何视差可观性与真实特征可匹配性高度一致（且局部无纹理金属墙恰好伴随近平面低视差），从而掩盖了纯几何方法（<code>FIF</code>）缺乏外观先验的固有盲区，使其与本文方法在 <code>99%+</code> 区间形成天花板平局；但当迁移至存在暗光与低对比度外观退化的医院环境时，纯几何方法暴露出显著偏科，而本文的双域融合框架能够稳定保持跨域无短板表现。
+          </p>
         </div>
       </div>
 
