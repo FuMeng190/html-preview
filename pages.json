@@ -1,7 +1,22 @@
 {
-  "generated_at": "2026-12-17T12:07:14+08:00",
+  "generated_at": "2026-12-17T12:46:30+08:00",
   "repo": "FuMeng190/html-preview",
   "pages": [
+    {
+      "file": "uav_active_loc_open_scenes_guide.html",
+      "title": "高视觉压迫感开源场景拓展指南 · 数据模态、工程接入与预期闭环收益评估",
+      "description": "全面拆解 TartanAir v2、Isaac Sim 半断电车库/Office、ScanNet++、MatrixCity 与 LaMAR/真机五镜头实采等 5 大开源方案的模态、适配器工作量与闭环预期分差。",
+      "category": "主动视觉定位",
+      "tags": [
+        "场景拓展",
+        "TartanAir v2",
+        "ScanNet++",
+        "MatrixCity",
+        "选型指南"
+      ],
+      "updated": "2026-12-17",
+      "size_kb": 50
+    },
     {
       "file": "uav_active_loc_hospital_pipeline_report.html",
       "title": "无人机主动视觉定位系统 · 全流程方法原理、实验结果与分析手册（Step 1 ~ Stage 10）",

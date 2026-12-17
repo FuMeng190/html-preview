@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高视觉压迫感开源场景拓展指南 · 数据模态、工程接入与预期闭环收益评估</title>
+  <style>
+    :root {
+      --bg-primary: #0b1120;
+      --bg-secondary: #111a2e;
+      --bg-tertiary: #18233d;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-primary: #29354d;
+      --border-secondary: #1e293b;
+      --accent-blue: #38bdf8;
+      --accent-purple: #a78bfa;
+      --accent-teal: #2dd4bf;
+      --accent-amber: #fbbf24;
+      --accent-green: #34d399;
+      --accent-rose: #fb7185;
+    }
+    html { scroll-behavior: smooth; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.08), transparent 36%),
+                  radial-gradient(circle at 88% 12%, rgba(167, 139, 250, 0.08), transparent 34%),
+                  var(--bg-primary);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.72;
+      padding: 20px 14px 48px;
+    }
+    .wrap { max-width: 1220px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 30px rgba(2, 6, 23, 0.35);
+    }
+    .subcard {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-primary);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    h1, h2, h3, h4 { margin: 0 0 10px; line-height: 1.35; }
+    h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+    h2 { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    h3 { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+    p { margin: 0 0 10px; color: var(--text-secondary); font-size: 14.5px; }
+    ul { margin: 6px 0 0; padding-left: 18px; color: var(--text-secondary); font-size: 14px; }
+    li { margin-bottom: 5px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: #e2e8f0;
+    }
+    .tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .tag-blue { background: rgba(56, 189, 248, 0.14); color: var(--accent-blue); border-color: rgba(56, 189, 248, 0.35); }
+    .tag-green { background: rgba(52, 211, 153, 0.14); color: var(--accent-green); border-color: rgba(52, 211, 153, 0.35); }
+    .tag-purple { background: rgba(167, 139, 250, 0.14); color: var(--accent-purple); border-color: rgba(167, 139, 250, 0.35); }
+    .tag-amber { background: rgba(251, 191, 36, 0.14); color: var(--accent-amber); border-color: rgba(251, 191, 36, 0.35); }
+    .tag-rose { background: rgba(251, 113, 133, 0.14); color: var(--accent-rose); border-color: rgba(251, 113, 133, 0.35); }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .filter-btn {
+      background: var(--bg-tertiary); color: var(--text-secondary);
+      border: 1px solid var(--border-primary); border-radius: 999px;
+      padding: 7px 15px; font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .filter-btn:hover { border-color: var(--accent-blue); color: var(--text-primary); }
+    .filter-btn.active { background: var(--accent-blue); color: #082f49; border-color: var(--accent-blue); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 900px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+    .tbl-wrap { overflow-x: auto; border: 1px solid var(--border-primary); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border-secondary); text-align: left; vertical-align: top; }
+    th { background: var(--bg-tertiary); color: var(--text-primary); font-weight: 700; white-space: nowrap; }
+    td { color: var(--text-secondary); }
+    tr:last-child td { border-bottom: none; }
+    tr.highlight-row { background: rgba(56, 189, 248, 0.08); }
+    .scene-card { transition: all 0.2s ease; border-left: 4px solid var(--accent-blue); }
+    .scene-card.accent-green { border-left-color: var(--accent-green); }
+    .scene-card.accent-purple { border-left-color: var(--accent-purple); }
+    .scene-card.accent-amber { border-left-color: var(--accent-amber); }
+    .scene-card.accent-rose { border-left-color: var(--accent-rose); }
+    .scene-card.dimmed { opacity: 0.34; transform: scale(0.99); }
+    .scene-card.promoted { box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45), 0 12px 32px rgba(2, 6, 23, 0.5); }
+    .block-1 { border-left: 3px solid var(--accent-rose); }
+    .block-2 { border-left: 3px solid var(--accent-blue); }
+    .block-3 { border-left: 3px solid var(--accent-purple); }
+    .block-4 { border-left: 3px solid var(--accent-green); }
+    .score-bar-bg { width: 100%; height: 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.16); overflow: hidden; margin-top: 4px; }
+    .score-bar { height: 100%; border-radius: 999px; }
+    .road-btn {
+      flex: 1; min-width: 220px; text-align: left; background: var(--bg-tertiary);
+      border: 1px solid var(--border-primary); border-radius: 12px; padding: 14px 16px;
+      cursor: pointer; color: var(--text-secondary); transition: all 0.16s ease;
+    }
+    .road-btn.active { border-color: var(--accent-green); background: rgba(52, 211, 153, 0.10); color: var(--text-primary); }
+    .road-panel { display: none; margin-top: 14px; }
+    .road-panel.active { display: block; }
+    .callout {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 12px; padding: 14px 16px; font-size: 14px; color: var(--text-secondary);
+    }
+    .warn-box {
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.30);
+      border-radius: 10px; padding: 11px 14px; font-size: 13.5px; color: #fde68a;
+    }
+    @media print {
+      body { background: #ffffff; color: #0f172a; padding: 0; }
+      .card, .subcard { background: #ffffff; border-color: #cbd5e1; box-shadow: none; }
+      p, li, td, .callout { color: #334155; }
+      code { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
+      .filter-bar { display: none; }
+      .road-panel { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ==================== HERO ==================== -->
+  <header class="card">
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+      <span class="tag tag-blue">场景拓展调研与决策指南</span>
+      <span class="tag tag-green">现有流水线 85%+ 模块零修改直接复用</span>
+      <span class="tag tag-amber">按「视觉压迫感 · 数据模态 · 改造工作量 · 预期闭环表现」全拆解</span>
+    </div>
+    <h1>再加 1 个“高视觉压迫感”开源场景：选哪一个最值？</h1>
+    <p>
+      当前基于 <strong>Isaac Sim 5.1</strong> 的三异构场景（<code>hospital</code>、<code>warehouse</code>、<code>bistro</code>）已经完成了 24 条短中程任务（144 轨迹）、Stage 8D 消融/显著性、Stage 9B 真三维翻越与 Stage 10 长程全线夺冠（45 轨迹），足以支撑 RA-L / ICRA / IROS 投稿。如果你想再引入<strong>第 4 个更具视觉压迫感、能一眼打击前人方法痛点的开源场景</strong>（例如攻克审稿人对“单一渲染引擎、明亮高纹理过多、或纯仿真无真实扫描”的追问），本指南把业界最适合的 5 大开源方案一次性拆透。
+    </p>
+
+    <div class="callout" style="margin-top:10px;">
+      <strong>一句话结论先行：</strong>
+      想要<strong>暗光管架 + 极端视觉压迫感 + 零引擎安装</strong>，首推 <strong>TartanAir v2（<code>AbandonedFactory2 / CoalMine / SoulCity</code>）</strong>；
+      想要<strong>2 天极速落地 + 完美沿用现有 360° 全景切图</strong>，首推 <strong>NVIDIA Isaac Sim 原生（半断电地下车库 / 玻璃幕墙 <code>Office</code>）</strong>；
+      想要<strong>打破“纯仿真”质疑 + 物理级昼夜强对比</strong>，首推 <strong>ScanNet++（真实扫描）或 MatrixCity（ICCV 2023 昼夜双光城市 3DGS）</strong>；
+      而面向实验室大论文与真机落地，含金量最高的是<strong>你们 Starling 2 Max 五镜头实采暗廊数据包</strong>。
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterPurpose('all', this)">全部 5 类候选方案</button>
+      <button class="filter-btn" onclick="filterPurpose('dramatic', this)">🎯 视觉压迫感最强（暗光/压抑/强干扰）</button>
+      <button class="filter-btn" onclick="filterPurpose('fast', this)">⚡ 工程接入成本最低（2~4 天出结果）</button>
+      <button class="filter-btn" onclick="filterPurpose('real', this)">🏛️ 打破“纯仿真”质疑（实景/物理级光照）</button>
+      <button class="filter-btn" onclick="filterPurpose('urban', this)">🚁 低空经济 / 城市场景向</button>
+    </div>
+  </header>
+
+  <!-- ==================== 1. 横向对比总表 ==================== -->
+  <section class="card">
+    <h2>一、五大开源候选场景横向对比总表</h2>
+    <p>重点评估每个候选场景能否精准击中前人痛点：<strong>① 诱发 <code>ActLoc</code> 穿墙/重复纹理误判（凸显 <code>OccGate</code>）</strong>；<strong>② 诱发纯几何 <code>FIF</code> 大景深暗光/外观盲区（凸显双域融合）</strong>；<strong>③ 提供明确平行绕行与 3D 越障通道</strong>。</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>候选方案 / 代表子场景</th>
+            <th>视觉压迫感与场景特质</th>
+            <th>全景 / 五镜头契合度</th>
+            <th>打击 <code>FIF</code> 暗光外观盲区</th>
+            <th>打击 <code>ActLoc</code> 穿墙 / 重复纹理</th>
+            <th>预期适配工期</th>
+            <th>最大风险与前置前提</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight-row">
+            <td><strong>1. TartanAir v2 (CMU)</strong><br /><code>AbandonedFactory2</code><br /><code>CoalMine / Sewerage</code><br /><code>SoulCity</code></td>
+            <td><strong>极高：</strong>影视级 UE4 废弃厂房管架、暗黑地下矿洞/管廊、雨夜霓虹街巷</td>
+            <td><span class="tag tag-green">完美支持</span><br />官方 12 相机（6 正交双目）+ 工具包一键转 360° 全景</td>
+            <td>⭐⭐⭐⭐⭐<br />暗影/低照度与反光交织</td>
+            <td>⭐⭐⭐⭐<br />金属管网/矿壁高重复遮挡</td>
+            <td><strong>3 ~ 4 天</strong></td>
+            <td>按“先建图轨 + 后测试轨”划分；矿洞极暗区需防 SfM 稀疏点断层</td>
+          </tr>
+          <tr class="highlight-row">
+            <td><strong>2. Isaac Sim 原生 USD</strong><br />半断电地下车库<br />玻璃幕墙 <code>Office</code></td>
+            <td><strong>高：</strong>大面积纯白/玻璃隔断、重复水泥柱、明暗灯带交替与车顶空间</td>
+            <td><span class="tag tag-green">100% 同源</span><br />直接沿用现有 Isaac Sim 360° 全景采集脚本</td>
+            <td>⭐⭐⭐⭐⭐<br />物理关闭半数顶灯造真暗区</td>
+            <td>⭐⭐⭐⭐⭐<br />玻璃/白墙/粗柱穿墙最严重</td>
+            <td><strong>2 ~ 3 天</strong></td>
+            <td>需一台装有 Isaac Sim 5.x 的工作站重采全景包（之后全流程零改动）</td>
+          </tr>
+          <tr>
+            <td><strong>3. ScanNet++ (TUM)</strong><br />真实多室走廊 / 办公室</td>
+            <td><strong>中高（真实感极强）：</strong>真实大白墙、暗角、家具遮挡与镜头畸变</td>
+            <td><span class="tag tag-amber">局部受限</span><br />真实 33MP 鱼眼 DSLR + iPhone 扫描，无 360° 网格全采</td>
+            <td>⭐⭐⭐⭐<br />真实室内窗光阴影与白墙</td>
+            <td>⭐⭐⭐⭐<br />真实隔断墙与桌椅穿墙</td>
+            <td><strong>4 ~ 6 天</strong></td>
+            <td>单场景物理尺度较小（多在 15–35 m），难跑百米级 Stage 10 长巡</td>
+          </tr>
+          <tr>
+            <td><strong>4. MatrixCity (ICCV 23)</strong><br /><code>Small City</code> 昼/夜双光子区</td>
+            <td><strong>高（宏观尺度震撼）：</strong>UE5 写实城市场景，物理级白天/黑夜/雾天切换</td>
+            <td><span class="tag tag-amber">偏街景前向/航拍</span><br />主要为车行街景与低空鸟瞰针孔流，非室内 360°</td>
+            <td>⭐⭐⭐⭐⭐<br />夜间物理照明完美区分明暗街区</td>
+            <td>⭐⭐⭐<br />玻璃幕墙摩天楼局部重复立面</td>
+            <td><strong>4 ~ 5 天</strong></td>
+            <td>整城极庞大（约 28 km²），必须裁剪 100×100 m 子区块防 3DGS 爆显存</td>
+          </tr>
+          <tr>
+            <td><strong>5. LaMAR (ETH) / 实验室真机五镜头实采包</strong></td>
+            <td><strong>真实世界最高可信度：</strong>跨昼夜真楼宇（CAB/HGE）或真实暗楼道</td>
+            <td><span class="tag tag-green">五镜头高度匹配</span><br />真机 1 前视+4 路 RGB 可直接建真实底图 A</td>
+            <td>⭐⭐⭐⭐⭐<br />真实暗楼道/逆光窗面</td>
+            <td>⭐⭐⭐⭐⭐<br />真实玻璃与白墙</td>
+            <td><strong>5 ~ 7 天</strong></td>
+            <td>真机采集需外接动捕/高精度激光建图位姿（如 Mid-360 LOAM 真值）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== 2. 管线复用架构图 (SVG) ==================== -->
+  <section class="card">
+    <h2>二、核心好消息：换新场景，我们到底要重做哪些工作？（85%+ 代码零修改直接复用）</h2>
+    <p>我们的整套系统从一开始就把<strong>场景格式解析</strong>与<strong>下游规划/评估算法</strong>彻底解耦。不管引入上述哪个开源场景，真正需要新写的只有最前端的 <strong>1 个数据适配器（Adapter）</strong>——只要把新场景整理成与 <code>hospital / warehouse / bistro</code> 完全一致的 Step 1 标准目录格式，后面的 <strong>9 大核心模块全自动跑通</strong>：</p>
+
+    <div class="subcard" style="overflow-x:auto; margin-top:10px;">
+      <svg viewBox="0 0 1120 260" width="100%" style="min-width:860px; display:block;">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+          </marker>
+        </defs>
+        <!-- Step 0: New Adapter (Orange) -->
+        <rect x="12" y="34" width="215" height="145" rx="12" fill="rgba(251,191,36,0.12)" stroke="#fbbf24" stroke-width="2"/>
+        <text x="119" y="60" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="700">唯一需要新写：前端适配器</text>
+        <text x="119" y="82" text-anchor="middle" fill="#e2e8f0" font-size="12">① 读取 RGB + 深度 + 相机外参</text>
+        <text x="119" y="102" text-anchor="middle" fill="#e2e8f0" font-size="12">② 统一转成 Z-up / OpenCV 约定</text>
+        <text x="119" y="122" text-anchor="middle" fill="#e2e8f0" font-size="12">③ 若为全景则切 6 向针孔图</text>
+        <text x="119" y="142" text-anchor="middle" fill="#e2e8f0" font-size="12">④ 按轨迹切分 Map / Test 划分</text>
+        <rect x="30" y="152" width="179" height="20" rx="5" fill="rgba(251,191,36,0.22)"/>
+        <text x="119" y="166" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">工作量占比：~15% (1 个新脚本)</text>
+
+        <line x1="227" y1="106" x2="262" y2="106" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+        <!-- Standard Step 1 Output -->
+        <rect x="266" y="48" width="185" height="116" rx="12" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="2"/>
+        <text x="358" y="74" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">Step 1 统一标准化输出</text>
+        <text x="358" y="96" text-anchor="middle" fill="#e2e8f0" font-size="12">01_pinhole_crops/images/*.png</text>
+        <text x="358" y="116" text-anchor="middle" fill="#e2e8f0" font-size="12">cameras_and_poses.json</text>
+        <text x="358" y="136" text-anchor="middle" fill="#e2e8f0" font-size="12">径向/针孔深度 + configs/scenes/*.yaml</text>
+        <text x="358" y="154" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="700">标准接口完全对齐</text>
+
+        <line x1="451" y1="106" x2="486" y2="106" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+        <!-- Reused Basemaps A/B/C -->
+        <rect x="490" y="24" width="205" height="164" rx="12" fill="rgba(52,211,153,0.10)" stroke="#34d399" stroke-width="2"/>
+        <text x="592" y="50" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">Step 2 三底图全自动构建</text>
+        <text x="592" y="74" text-anchor="middle" fill="#e2e8f0" font-size="12">底图 A：SuperPoint+LightGlue</text>
+        <text x="592" y="92" text-anchor="middle" fill="#cbd5e1" font-size="11.5">锁定真值位姿 COLMAP 三角化</text>
+        <text x="592" y="116" text-anchor="middle" fill="#e2e8f0" font-size="12">底图 B：0.1m ESDF + 2cm TSDF</text>
+        <text x="592" y="134" text-anchor="middle" fill="#cbd5e1" font-size="11.5">零误放行轻量遮挡网格</text>
+        <text x="592" y="158" text-anchor="middle" fill="#e2e8f0" font-size="12">底图 C：nerfstudio Splatfacto 3DGS</text>
+        <text x="592" y="176" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">零改动复用 02a / 02b / 02c</text>
+
+        <line x1="695" y1="106" x2="730" y2="106" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+        <!-- Reused Benchmarks & Planner -->
+        <rect x="734" y="24" width="180" height="164" rx="12" fill="rgba(52,211,153,0.10)" stroke="#34d399" stroke-width="2"/>
+        <text x="824" y="50" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">Step 3 ~ 4D 场烘焙与盲测</text>
+        <text x="824" y="76" text-anchor="middle" fill="#e2e8f0" font-size="12">• 1,440 帧多朝向真值盲测</text>
+        <text x="824" y="98" text-anchor="middle" fill="#e2e8f0" font-size="12">• ActLoc 零重训推理 + OccGate</text>
+        <text x="824" y="120" text-anchor="middle" fill="#e2e8f0" font-size="12">• FIF-ECDF 分位数标定</text>
+        <text x="824" y="142" text-anchor="middle" fill="#e2e8f0" font-size="12">• 零参数 Hybrid 3D/4D B样条</text>
+        <text x="824" y="172" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">零改动复用 03a ~ 04d / 075a</text>
+
+        <line x1="914" y1="106" x2="944" y2="106" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+        <!-- Reused Closed Loop -->
+        <rect x="948" y="24" width="160" height="164" rx="12" fill="rgba(52,211,153,0.10)" stroke="#34d399" stroke-width="2"/>
+        <text x="1028" y="50" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">Step 5 ~ Stage 10</text>
+        <text x="1028" y="76" text-anchor="middle" fill="#e2e8f0" font-size="12">• 冻结 planner_frozen.yaml</text>
+        <text x="1028" y="98" text-anchor="middle" fill="#e2e8f0" font-size="12">• 感知 A* + 全时域 B 样条</text>
+        <text x="1028" y="120" text-anchor="middle" fill="#e2e8f0" font-size="12">• 3DGS + hloc 闭环评测</text>
+        <text x="1028" y="142" text-anchor="middle" fill="#e2e8f0" font-size="12">• 俯视轨迹图 &amp; 对比视频</text>
+        <text x="1028" y="172" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">零改动复用 05 ~ stage10</text>
+
+        <!-- Bottom note -->
+        <text x="560" y="226" text-anchor="middle" fill="#94a3b8" font-size="12.5">
+          关键结论：只要新场景能提供「足够密集的多角度图像 + 度量深度/Mesh + 精准 6-DoF 外参」，就不需要重训 ActLoc 权重，也无需重写 ESDF、3DGS 或轨迹优化器。
+        </text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ==================== 3. 五大候选方案深度拆解 ==================== -->
+  <section class="card" style="display:flex; flex-direction:column; gap:20px;">
+    <h2>三、五大开源候选场景逐一深度拆解</h2>
+
+    <!-- Candidate 1: TartanAir v2 -->
+    <article class="card scene-card accent-rose" data-tags="dramatic fast" style="padding:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div>
+          <span class="tag tag-rose">🔥 综合压迫感榜首推荐</span>
+          <span class="tag tag-green">零物理引擎安装 · 直接下数据即可</span>
+          <h3 style="font-size:19px; margin-top:8px;">方案 1：CMU TartanAir v2（重点子场景：<code>AbandonedFactory2</code> / <code>CoalMine</code> / <code>SoulCity</code>）</h3>
+        </div>
+        <div style="text-align:right; font-size:12.5px; color:var(--text-muted);">
+          <div>视觉压迫感：<strong>★★★★★</strong></div>
+          <div>预计工期：<strong>3 ~ 4 天</strong></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="subcard block-1">
+          <h4>① 为什么这个场景极具视觉压迫感？（击中哪些理论痛点）</h4>
+          <ul>
+            <li><strong><code>AbandonedFactory2</code>（废弃重工业厂房）</strong>：高耸锈蚀钢架、纵横交错的管道、大面积低照度阴影区与局部亮窗并存。管道遮挡 + 大景深暗区 + 明亮通道并列，能同时触发 <strong><code>OccGate</code>（抗穿透遮挡）+ <code>Hybrid</code>（识别暗影盲区）+ 主动绕行 + 3D 越障</strong>！</li>
+            <li><strong><code>CoalMine / Sewerage</code>（地下矿洞 / 地下管廊）</strong>：极低照度、高度相似的潮湿岩壁/水泥环壁，天然就是纯几何 <code>FIF</code> 的噩梦（几何视野内三维点满满当当，但实际图像对比度极低、重复歧义严重）。</li>
+            <li><strong><code>SoulCity</code>（雨夜都市街巷）</strong>：既有高亮霓虹广告牌街道，又有紧邻的漆黑小巷——不用人工调暗就能自然拍出“主动绕开黑巷、沿亮街安全巡检”的视频大片。</li>
+          </ul>
+        </div>
+
+        <div class="subcard block-2">
+          <h4>② 官方提供哪些原始数据？（<code>theairlabcmu/tartanair2</code>）</h4>
+          <ul>
+            <li><strong>12 路同步全景基础相机</strong>：前后左右上下 <strong>6 个正交方向的双目相机</strong>（<code>640&times;640</code>、<code>90°</code> FOV、10 Hz），天然覆盖完整 360° 球面视野，完美兼容我们的五镜头/全景建图逻辑！</li>
+            <li><strong>全真值多模态数据</strong>：米制高精度稠密深度图（<code>float32 .npy</code> / 无损压缩，范围达 ~80 m）、严格 6-DoF 相机位姿真值（分 <code>Data_easy / Data_hard</code>）、语义分割（1,400+ 类）、光流、IMU、LiDAR 模拟点云与语义占据栅格（Occupancy）。</li>
+            <li><strong>官方工具链 <code>tartanair_tools</code></strong>：支持按轨迹一键下载单个环境（不必下整库 TB 数据），并能将 6 向正交视图直接重投影合成 360° ERP 全景或任意自定义 FOV 针孔图像。</li>
+          </ul>
+        </div>
+
+        <div class="subcard block-3">
+          <h4>③ 接入我们系统要做哪些工作？（无需装 UE4/AirSim）</h4>
+          <ul>
+            <li><strong>编写 1 个适配器脚本 <code>00_import_tartanair2.py</code></strong>：用 <code>tartanair</code> 包下载目标场景的多条 <code>Easy/Hard</code> 轨迹（按空间轨迹拆为 <code>Map</code> 建图集与 <code>Test</code> 测试集）；</li>
+            <li><strong>坐标系对齐与切图</strong>：将 AirSim 的 NED（北东地，前 X 右 Y 下 Z）相机外参转换至我们的世界 <code>Z-up</code> + OpenCV 相机系；可选直接用官方 6 向 <code>90° FOV</code> 图裁成标准 <code>75° FOV 640&times;480</code>，或转 ERP 后直进现有 <code>01_verify_geometry_and_crop.py</code>；</li>
+            <li><strong>无缝接管后续全流程</strong>：用官方稠密深度 + 位姿在高度切片层直接送入 <code>02b</code>（ESDF + 2 cm TSDF 遮挡网格）、<code>02a</code>（COLMAP 稀疏库）与 <code>02c</code>（3DGS 渲染器），后续 <code>Step 3 ~ Stage 10</code> 脚本<strong>零改动</strong>。</li>
+          </ul>
+        </div>
+
+        <div class="subcard block-4">
+          <h4>④ 场景训练与五方法闭环预期效果评估</h4>
+          <div class="tbl-wrap" style="margin-top:6px;">
+            <table>
+              <thead><tr><th>环节</th><th>预期表现（以 <code>AbandonedFactory2</code> 为例）</th></tr></thead>
+              <tbody>
+                <tr><td><strong>底图建图</strong></td><td>SfM 重投影预计 <code>0.6–0.9 px</code>；3DGS 留出集 PSNR 预计 <code>28–31 dB</code>（暗影丰富但无天空无穷远干扰）。</td></tr>
+                <tr><td><strong>离线 1,440 盲测</strong></td><td>纯 <code>FIF</code> 受厂房暗角拖累预计降至 <code>0.84–0.88</code>；<code>ActLoc</code> 因管道遮挡穿墙预计 <code>0.68–0.76</code>；<code>Hybrid</code> 预计维持 <strong><code>0.93–0.96</code></strong>。</td></tr>
+                <tr><td><strong><code>&le; 10 cm / 1.0°</code><br />闭环预期</strong></td><td><code>Passive</code>：<code>72%–79%</code> · <code>ActLoc</code>：<code>70%–78%</code> · <code>FIF-Joint</code>：<code>85%–89%</code><br /><strong><code>Ours-v2-FullJoint</code>：预计 <code>93%–96%</code></strong>（稳胜 <code>FIF-Joint</code> <strong><code>+5 ~ +8 pp</code></strong>！）</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="warn-box" style="margin-top:8px;">
+            <strong>⚠️ 踩坑预警：</strong><code>TartanAir v2</code> 单条轨迹多为“沿通道穿行而非地毯式全覆盖”，因此必须挑多条互相交织的轨迹合并进底图 A（确保 <code>d_map &le; 3.5 m</code> 覆盖率足够），且不要一上来就选完全漆黑的 <code>CoalMine</code>（如果建图连特征点都提不出来，<code>COLMAP</code> 空三本身会直接失败）。<strong><code>AbandonedFactory2</code> 是兼顾震撼观感与建图稳健性的最优解。</strong>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Candidate 2: Isaac Sim USD -->
+    <article class="card scene-card accent-blue" data-tags="dramatic fast" style="padding:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div>
+          <span class="tag tag-blue">⚡ 最稳工程零风险 · 100% 同源底座</span>
+          <span class="tag tag-purple">可精准控制物理灯光造真实暗区</span>
+          <h3 style="font-size:19px; margin-top:8px;">方案 2：NVIDIA Isaac Sim 原生 USD（物理半断电地下车库 / 玻璃幕墙 <code>Office</code>）</h3>
+        </div>
+        <div style="text-align:right; font-size:12.5px; color:var(--text-muted);">
+          <div>视觉压迫感：<strong>★★★★☆</strong></div>
+          <div>预计工期：<strong>2 ~ 3 天</strong></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="subcard block-1">
+          <h4>① 为什么能打穿前人方法所有弱点？</h4>
+          <ul>
+            <li><strong>地下停车库 / 多层工业厂房（在 USD 里关掉一半区域顶灯）</strong>：真正做到了<strong>“物理真实暗光 + 大面积重复混凝土承重柱 + 多车道平行绕行空间”</strong>！半断电暗区给 <code>FIF</code> 制造大景深几何良好但视觉匹配崩盘的绝对死穴，柱列制造 <code>ActLoc</code> 柱后穿墙陷阱，而相邻亮灯车道刚好留给 <code>FullJoint</code> 主动绕行。</li>
+            <li><strong><code>Isaac Sim Office</code>（<code>/Isaac/Environments/Office/office.usd</code>）</strong>：密布玻璃幕墙、会议室大白墙隔断和高度近似的工位隔间，外观混淆与隔墙穿透比医院更极端。</li>
+          </ul>
+        </div>
+
+        <div class="subcard block-2">
+          <h4>② 官方提供哪些数据？（与你当前数据集 100% 同源）</h4>
+          <ul>
+            <li><strong>Isaac Sim 5.1 内置/Omniverse SimReady USD 资产</strong>：带完整物理碰撞（<code>PhysX</code>）、真实材质反射/粗糙度（<code>MDL</code>）与语义标签。</li>
+            <li><strong>采集端直接复刻你现有的全景采集器</strong>：输出与 <code>00_raw_isaac_sim_3scenes</code> 完全同格式的 <code>ERP 360° 全景 RGB + 径向深度 + 6-DoF 外参</code>，并自由控制建图密度（甚至可同步采出真实五镜头配置）。</li>
+          </ul>
+        </div>
+
+        <div class="subcard block-3">
+          <h4>③ 接入我们系统要做哪些工作？（最省力！）</h4>
+          <ul>
+            <li><strong>无需写任何外部数据集适配器</strong>：在 Isaac Sim 里加载 <code>office.usd</code> 或车库 USD 资产，关闭指定区域的 1~2 排照明灯光（保持其余主车道照明完整），运行原本采 <code>hospital / warehouse / bistro</code> 的全景采集脚本生成第 4 个原始文件夹；</li>
+            <li><strong>零改动直接跑通整套流水线</strong>：只需新建 1 份 10 行的 <code>configs/scenes/garage_dark.yaml</code>，然后直接跑现有的 <code>01 ~ stage10</code> 全流程脚本即可，**风险几乎为零**！</li>
+          </ul>
+        </div>
+
+        <div class="subcard block-4">
+          <h4>④ 场景训练与五方法闭环预期效果评估</h4>
+          <div class="tbl-wrap" style="margin-top:6px;">
+            <table>
+              <thead><tr><th>环节</th><th>预期表现（半断电地下车库）</th></tr></thead>
+              <tbody>
+                <tr><td><strong>底图建图</strong></td><td>5 帧对齐误差与医院相当（<code>&lt; 1 cm</code>），3DGS 留出集 PSNR 预计 <code>29–33 dB</code>（完美保真）。</td></tr>
+                <tr><td><strong>核心对照优势</strong></td><td>因可把“断电区建图密度”控制在刚够三角化（几何点云仍在），<strong>纯几何 <code>FIF-Joint</code> 会被暗光盲区直接拉到 <code>78%–84%</code></strong>，<code>ActLoc</code> 在重复柱与暗廊跌至 <code>60%–70%</code>。</td></tr>
+                <tr><td><strong><code>Ours-v2-FullJoint</code><br />预期表现</strong></td><td><strong>预计达 <code>93%–96%</code>（<code>&le; 10 cm / 1.0°</code>）</strong>，从俯视图一眼看出无人机主动离开漆黑危险车道、绕进亮灯柱廊实现零失锁穿越！</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="warn-box" style="margin-top:8px;">
+            <strong>⚠️ 踩坑预警：</strong>关灯别关成“全黑无信噪比”！应保留弱应急地脚灯或远端泛光，确保建图时 <code>COLMAP</code> 还能勉强三角化出三维点（<code>&gt;300</code> 特征点），否则连建图底图 A 都没有点，<code>FIF</code> 也会看到稀疏点而失去“物理对比价值”。
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Candidate 3: ScanNet++ -->
+    <article class="card scene-card accent-green" data-tags="real" style="padding:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div>
+          <span class="tag tag-green">🏛️ 真实世界高保真扫描（打破“纯仿真”质疑）</span>
+          <span class="tag tag-blue">专为 3DGS + COLMAP 设计的实景基准</span>
+          <h3 style="font-size:19px; margin-top:8px;">方案 3：ScanNet++（TUM 真实室内多室/走廊高保真数据集）</h3>
+        </div>
+        <div style="text-align:right; font-size:12.5px; color:var(--text-muted);">
+          <div>真实可信度：<strong>★★★★★</strong></div>
+          <div>预计工期：<strong>4 ~ 6 天</strong></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="subcard block-1">
+          <h4>① 为什么对冲 IEEE T-RO / IJRR / RA-L 审稿人极具威力？</h4>
+          <ul>
+            <li>审稿人最尖锐的一类提问就是：“<em>你们全部三个场景（Hospital/Warehouse/Bistro）和渲染测试都来自合成仿真，真实世界存在白墙反光、运动模糊与激光误差时还有效吗？</em>”</li>
+            <li><code>ScanNet++</code> 采集于真实欧洲大学教学楼/办公室/走廊/储藏室，天然具备<strong>真实白墙、强背光窗户、桌椅杂物遮挡和真实传感器噪声</strong>，可作为“真实世界数字孪生闭环基准”。</li>
+          </ul>
+        </div>
+
+        <div class="subcard block-2">
+          <h4>② 官方提供哪些原始数据？</h4>
+          <ul>
+            <li><strong>高端激光扫描仪点云与表面 Mesh</strong>：亚毫米级高精度三维地面真值网格（可直接体素化生成极高精度的 0.10 m ESDF + 2 cm TSDF 遮挡网格！）；</li>
+            <li><strong>高分辨率 DSLR（Sony α7 IV，最高 33MP 广角鱼眼）+ iPhone RGB-D 序列</strong>：已通过官方 COLMAP + 扫描伪图像跨模态对齐，直接提供<strong>去畸变工具与标准 COLMAP 相机参数 / `transforms.json`</strong>（原生为 3DGS 基准打造）。</li>
+          </ul>
+        </div>
+
+        <div class="subcard block-3">
+          <h4>③ 接入我们系统要做哪些工作？</h4>
+          <ul>
+            <li><strong>挑选大尺度多室连通场景</strong>：从官方几百个场景中挑选包含“多房间 + 长走廊环路”的大型场景（如 <code>L-shape / multi-room office</code>），而不是单个小卧室；</li>
+            <li><strong>编写适配器导入激光 Mesh 与 DSLR 位姿</strong>：跳过 <code>02b</code> 的深度融合步骤，直接由官方亚毫米 <code>mesh.ply</code> 体素化算 ESDF 与遮挡网格；将 DSLR 去畸变图像拆分“密集建图子集（建底图 A + 训 3DGS）”与“留出视角测试子集”；</li>
+            <li><strong>收紧覆盖约束</strong>：由于真机相机不可能全角度均匀采样，必须严格按我们的 <code>d_map</code> 覆盖核验选定可飞走廊，防止飞进未扫描空白角落出现 3DGS 空洞伪影。</li>
+          </ul>
+        </div>
+
+        <div class="subcard block-4">
+          <h4>④ 场景训练与五方法闭环预期效果评估</h4>
+          <div class="tbl-wrap" style="margin-top:6px;">
+            <table>
+              <thead><tr><th>维度</th><th>预期表现</th></tr></thead>
+              <tbody>
+                <tr><td><strong>3DGS &amp; 底图质量</strong></td><td>3DGS 极佳（<code>30–34 dB</code>，业内公认 SOTA 训练集），真实白墙区域自然形成盲区。</td></tr>
+                <tr><td><strong>闭环预期</strong></td><td>由于单个 ScanNet++ 场景通常在 <code>10–30 m</code> 级，适合作为<strong>“真实世界小规模高难度闭环验证”（3–4 条 15–35 m 穿越门洞与白墙任务）</strong>：<code>Passive</code> 在过门洞转角易掉至 <code>65%–78%</code>，<code>Ours-v2-FullJoint</code> 预计保持 <strong><code>90%–94%</code></strong>。</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="warn-box" style="margin-top:8px;">
+            <strong>⚠️ 踩坑预警：</strong><code>ScanNet++</code> 单场景空间跨度偏小（多为 1–3 个办公室），通常撑不起 Stage 10 的百米长程飞行，<strong>只适合做“真实扫描补强实验”，不适合直接顶替百米级大场景</strong>。
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Candidate 4: MatrixCity -->
+    <article class="card scene-card accent-purple" data-tags="dramatic urban" style="padding:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div>
+          <span class="tag tag-purple">🌃 低空经济 / 昼夜物理级城市 3DGS 基准</span>
+          <span class="tag tag-blue">ICCV 2023 官方发布</span>
+          <h3 style="font-size:19px; margin-top:8px;">方案 4：MatrixCity（UE5 写实城市级街景与低空鸟瞰 <code>Small City · Day/Night</code>）</h3>
+        </div>
+        <div style="text-align:right; font-size:12.5px; color:var(--text-muted);">
+          <div>城市场景震慑力：<strong>★★★★★</strong></div>
+          <div>预计工期：<strong>4 ~ 5 天</strong></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="subcard block-1">
+          <h4>① 为什么它高度契合“低空经济”与暗光难题？</h4>
+          <ul>
+            <li>完全脱离狭窄室内，展现高楼林立、城市峡谷、立交天桥下的<strong>无人机低空城市巡检实战质感</strong>；</li>
+            <li>最硬核的是它自带<strong>“完全同一座城市的物理级白天 + 黑夜双套光照数据”</strong>：白天高楼玻璃幕墙强反光诱发误匹配，夜晚暗街区 + 路灯高亮区自然形成强烈的“明街 vs 暗巷”空间梯度，是审稿人挑不出半点毛病的真实照明对照。</li>
+          </ul>
+        </div>
+
+        <div class="subcard block-2">
+          <h4>② 官方提供哪些原始数据？</h4>
+          <ul>
+            <li><strong>双视角高精度序列</strong>：包含城市街区视角（数十万张地面环绕图）与无人机低空航拍视角（约 6 万+张，带标准 <code>transforms.json</code> 外参）；</li>
+            <li><strong>完整三维与材质真值</strong>：高精 <code>float32</code> 深度图、表面法线、反照率/粗糙度等通道，以及官方提供的深度转初始点云脚本（<code>rgbd2pc.py</code>），业界大量大尺度 3DGS 论文都以它为标准测试床。</li>
+          </ul>
+        </div>
+
+        <div class="subcard block-3">
+          <h4>③ 接入我们系统要做哪些工作？</h4>
+          <ul>
+            <li><strong>空间切片裁剪（最关键！）</strong>：原图太大（约 28 km²），必须截取其中一个约 <code>120&times;120 m</code> 且同时包含<strong>亮灯商业主干道 + 暗阴影次街巷 + 高建筑绕行通道</strong>的子街区；</li>
+            <li><strong>按视角方向组织建图库与高度切片 ESDF</strong>：官方深度图+外参可直接喂给 TSDF/ESDF 建 <code>0.20 m</code> 或 <code>0.10 m</code> 避障场；子区块用单卡约 30–60 分钟即可训出 <code>&lt; 1.2M</code> 高斯的紧凑 3DGS；然后按夜间纹理/光照图跑完整套 <code>Stage 4 ~ 10</code>。</li>
+          </ul>
+        </div>
+
+        <div class="subcard block-4">
+          <h4>④ 场景训练与五方法闭环预期效果评估</h4>
+          <div class="tbl-wrap" style="margin-top:6px;">
+            <table>
+              <thead><tr><th>环节</th><th>预期表现（夜间城市子区块）</th></tr></thead>
+              <tbody>
+                <tr><td><strong>底图建图</strong></td><td>夜晚灯光下 3DGS PSNR 预计 <code>26–29 dB</code>，远距离建筑外立面能支撑高空/低空 3D 变高度绕飞。</td></tr>
+                <tr><td><strong>五方法分差</strong></td><td>在 <code>ActLoc</code> 上预计会出现明显的玻璃幕墙透视错配和夜盲误判；<code>FIF</code> 会误入纯几何视野宽阔但夜晚漆黑无路灯的无纹理墙巷；<strong><code>Ours-v2-FullJoint</code> 主动绕向亮街侧并在交叉路口预转头</strong>，预计取得 <strong><code>+6 ~ +12 pp</code></strong> 的直观优势。</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="warn-box" style="margin-top:8px;">
+            <strong>⚠️ 踩坑预警：</strong>MatrixCity 原始数据不是 360° 全景采集，需要确认你截取的子街区在各个街道方向上都有充足的多向相机覆盖，否则 3DGS 在背街侧墙容易发虚。
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Candidate 5: LaMAR / Lab Real 5-cam -->
+    <article class="card scene-card accent-amber" data-tags="real urban dramatic" style="padding:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div>
+          <span class="tag tag-amber">🏆 学术与求职含金量天花板</span>
+          <span class="tag tag-green">真实五镜头硬件完全吻合</span>
+          <h3 style="font-size:19px; margin-top:8px;">方案 5：ETH LaMAR 实景基准 / 实验室 Starling 2 Max 五镜头实采暗走廊包</h3>
+        </div>
+        <div style="text-align:right; font-size:12.5px; color:var(--text-muted);">
+          <div>Sim-to-Real 含金量：<strong>★★★★★★</strong></div>
+          <div>预计工期：<strong>5 ~ 7 天</strong></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="subcard block-1">
+          <h4>① 为什么它比第 4 个仿真场景强一个数量级？</h4>
+          <ul>
+            <li><strong>LaMAR（ETH CVG）</strong> 拥有真实的计算机大楼（<code>CAB</code>，多层重复办公走廊）、主楼复杂内部（<code>HGE</code>）与户外老城广场（<code>LIN</code>），自带真实跨时段光照变化。</li>
+            <li><strong>你们实验室自采五镜头包</strong>（1 前视 D455 + 4 路 RGB + Mid-360 雷达建真值位姿/网格）：只要找一栋晚上关掉一半灯光的教学楼/地下车库走一圈，采下的就是<strong>百分百属于你们自己硬件体系的真实闭环数字底座</strong>！</li>
+          </ul>
+        </div>
+
+        <div class="subcard block-2">
+          <h4>② 数据模态与现成输入条件</h4>
+          <ul>
+            <li><strong>LaMAR</strong>：提供 NavVis 工业移动激光扫描真值 Mesh/点云、高精度轨迹真值、以及 HoloLens / iPhone 真实多相机连续图像流；</li>
+            <li><strong>自采包</strong>：ROS 2 rosbag 导出 5 路同步相机图像 + Mid-360 FAST-LIO2/点云真值轨迹与三维占据网格（你已有丰富的 ROS 2 + D455 + Mid-360 工具链经验）。</li>
+          </ul>
+        </div>
+
+        <div class="subcard block-3">
+          <h4>③ 接入我们系统要做哪些工作？</h4>
+          <ul>
+            <li>用激光建图点云直接转 <code>esdf_grid.npz</code> + 遮挡网格（替代底图 B）；</li>
+            <li>把实采图像与准确外参送入 <code>02a_build_known_pose_sfm.py</code> 建真实特征底图 A，并训 <code>02c</code> 真实 3DGS（作为闭环高保真数字孪生渲染器）；</li>
+            <li>即可在不摔真机的前提下，在<strong>真实场景 3DGS 数字孪生闭环</strong>上直接跑出五方法长程定位误差与对比视频！</li>
+          </ul>
+        </div>
+
+        <div class="subcard block-4">
+          <h4>④ 预期效果评估</h4>
+          <p style="font-size:13.5px;">
+            真实楼道里的灯光反射、玻璃反光门、纯白墙面和稀疏标牌会带来比任何合成器都更硬核的退化检验。哪怕只有 <strong>2 条 60–100 m 的真实走廊闭环验证</strong>，论文直接能写成 <em>“Real-World Digital-Twin Validation using 5-Camera Rig”</em>，审稿人极难拒绝。
+          </p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ==================== 4. 交互式落地路线选择器 ==================== -->
+  <section class="card">
+    <h2>四、你应该怎么选？三条推荐落地路线对比（点击切换执行排期）</h2>
+    <div style="display:flex; flex-wrap:wrap; gap:12px;">
+      <button class="road-btn active" onclick="showRoad('roadA', this)">
+        <div style="font-size:12px; color:var(--accent-rose); font-weight:700;">路线 A（最推荐拓展仿真大片）</div>
+        <div style="font-size:15px; font-weight:700; margin-top:2px;">TartanAir v2 — AbandonedFactory2</div>
+        <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">无需 Isaac Sim 重采 · 管架阴影压迫感极强 · 3–4 天</div>
+      </button>
+      <button class="road-btn" onclick="showRoad('roadB', this)">
+        <div style="font-size:12px; color:var(--accent-blue); font-weight:700;">路线 B（最快最稳 · 工程零风险）</div>
+        <div style="font-size:15px; font-weight:700; margin-top:2px;">Isaac Sim 半断电地下车库 / Office</div>
+        <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">100% 沿用现有脚本 · 物理级暗光与柱墙 · 2–3 天</div>
+      </button>
+      <button class="road-btn" onclick="showRoad('roadC', this)">
+        <div style="font-size:12px; color:var(--accent-green); font-weight:700;">路线 C（冲顶刊 / 大论文绝杀）</div>
+        <div style="font-size:15px; font-weight:700; margin-top:2px;">ScanNet++ / 实验室五镜头真实建图</div>
+        <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">彻底打破“纯仿真”质疑 · 真实白墙与暗角 · 4–6 天</div>
+      </button>
+    </div>
+
+    <div id="roadA" class="road-panel active subcard">
+      <h3>路线 A 执行清单：引入 <code>TartanAir v2 / AbandonedFactory2</code>（预计 3–4 天）</h3>
+      <ul>
+        <li><strong>Day 1（下载与 Step 1 适配）</strong>：安装 <code>tartanair</code> Python 包，仅拉取 <code>AbandonedFactory2</code> 的全向相机+深度+位姿轨迹（按区域切分 Map 建图轨与 Test 测试轨）；编写轻量转换脚本转为标准 <code>01_pinhole_crops</code>。</li>
+        <li><strong>Day 2（Step 2 三底图与质检）</strong>：直接复用 <code>02a / 02b / 02c</code> 构建底图 A/B/C，校验 SfM 重投影 <code>&lt; 1.5 px</code>、3DGS PSNR &gt; 28 dB 及 <code>d_map</code> 连通范围。</li>
+        <li><strong>Day 3（Step 3–4D 与长程选线）</strong>：跑通 1,440 帧离线盲测 + 零重训 <code>Hybrid</code> 场烘焙 + 按地图先验选取 3 条穿越暗光管架区的 80–120 m 长程巡检路线（还可同步做 3D 上下绕管道）。</li>
+        <li><strong>Day 4（五方法闭环收官）</strong>：复用 Stage 10 评测器跑完 15 条轨迹闭环，输出三档统计表、沿程误差图与极具电影工业质感的多机同屏对比视频。</li>
+      </ul>
+    </div>
+
+    <div id="roadB" class="road-panel subcard">
+      <h3>路线 B 执行清单：Isaac Sim 原生「半断电地下车库 / <code>Office</code>」（预计 2–3 天）</h3>
+      <ul>
+        <li><strong>Day 1（调灯光与采全景）</strong>：在现有 Isaac Sim 5.1 环境中打开 <code>Office</code> 或地下车库 USD 场景，物理关掉一半区域的照明灯（保留应急泛光以维持特征可建图），调用现有采集脚本直接落盘第 4 个原始场景。</li>
+        <li><strong>Day 2（一条龙建图与盲测）</strong>：新增 <code>configs/scenes/*.yaml</code>，零修改脚本一键跑完 <code>Step 1 → Step 4D</code>，用盲测图直观确认 <code>FIF</code> 在半断电大景深通道的真实跌分。</li>
+        <li><strong>Day 3（长程/3D 闭环验证）</strong>：直接运行 Stage 10 风格的长程/跨高度任务，直观对比 <code>Ours-v2-FullJoint</code> 主动切向亮灯通道 vs <code>FIF-Joint</code> 误入暗光车道的巨大分差。</li>
+      </ul>
+    </div>
+
+    <div id="roadC" class="road-panel subcard">
+      <h3>路线 C 执行清单：真实世界扫描（<code>ScanNet++</code> 或 实验室五镜头实采）（预计 4–6 天）</h3>
+      <ul>
+        <li><strong>Day 1–2（真实数据清洗与几何转换）</strong>：若选 <code>ScanNet++</code>，挑选大型多室办公室场景并把激光高精度 Mesh 体素化为标准 <code>esdf_grid.npz</code> 与遮挡网格；若用实验室 Starling 2 Max，从 rosbag 提取 5 路同步暗廊图像与激光 SLAM 位姿真值。</li>
+        <li><strong>Day 3–4（真实底图 A + 实景 3DGS 训练与覆盖核验）</strong>：完成稀疏重建与 3DGS 实景数字孪生训练，重点绘制实测 <code>d_map</code> 可靠渲染安全走廊边界，确保闭环飞行不飞出真实扫描视角覆盖区。</li>
+        <li><strong>Day 5–6（实景数字孪生闭环验证）</strong>：在真实过门洞、长白墙走廊上运行五方法闭环评测，产出强有力的 Sim-to-Real 论文核心图表。</li>
+      </ul>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  function filterPurpose(tag, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.scene-card').forEach(card => {
+      const tags = (card.dataset.tags || '').split(/\s+/);
+      card.classList.remove('dimmed', 'promoted');
+      if (tag === 'all') return;
+      if (tags.includes(tag)) {
+        card.classList.add('promoted');
+      } else {
+        card.classList.add('dimmed');
+      }
+    });
+  }
+
+  function showRoad(id, btn) {
+    document.querySelectorAll('.road-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.road-panel').forEach(p => p.classList.remove('active'));
+    const el = document.getElementById(id);
+    if (el) el.classList.add('active');
+  }
+</script>
+</body>
+</html>
