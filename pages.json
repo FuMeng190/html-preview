@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T15:25:43+08:00",
+  "generated_at": "2026-12-19T11:43:00+08:00",
   "repo": "FuMeng190/html-preview",
   "pages": [
     {
@@ -19,19 +19,19 @@
     },
     {
       "file": "uav_active_loc_hospital_pipeline_report.html",
-      "title": "无人机主动视觉定位系统 · 全流程方法原理、实验结果与分析手册（Step 1 ~ Stage 10）",
-      "description": "覆盖 Hospital、Warehouse 与 Bistro 三大异构场景（144 闭环轨迹 + Stage 8D 3×2 消融/显著性/Pareto + Stage 9B 真三维障碍翻越 + Stage 10 45 条长程整场巡检）的全流程技术手册，含 47 张学术图注与 44 张答疑卡。",
+      "title": "无人机主动视觉定位系统 · 全流程方法原理、实验结果与分析手册（Step 1 ~ Stage 11B）",
+      "description": "覆盖 Hospital、Warehouse、Bistro 与跨引擎 AbandonedSchool 四场景全流程技术手册，新增 Stage 9D 三场景长程 3D（15 轨迹 9,318 帧）、Stage 11 废弃教学楼零重训接入及 Stage 11B 非对称逻辑与门控 Ours-AND05 闭环突破，含 52 张学术图注与 48 张答疑卡。",
       "category": "主动视觉定位",
       "tags": [
         "全流程手册",
-        "三场景闭环",
-        "3×2消融",
-        "真三维翻越",
-        "长程巡检",
-        "Step 1-Stage 10"
+        "四场景闭环",
+        "3D长程巡检",
+        "AbandonedSchool",
+        "AND05逻辑与门控",
+        "Step 1-Stage 11B"
       ],
-      "updated": "2026-12-16 23:15",
-      "size_kb": 12017
+      "updated": "2026-12-19 11:43",
+      "size_kb": 14161
     },
     {
       "file": "深度学习.html",
