@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "updatedAt": 1797591778687,
+  "updatedAt": 1797657127142,
   "metaUpdatedAt": {
     "stars": 0,
     "hidden": 1797418968738,
-    "recents": 1797591774800
+    "recents": 1797657119635
   },
   "stars": [],
   "hidden": [
@@ -13,6 +13,10 @@
     "dl_engineering_handbook.html"
   ],
   "recents": [
+    {
+      "file": "code_artifact.html",
+      "time": "12/19 13:11"
+    },
     {
       "file": "深度学习.html",
       "time": "12/18 19:02"
@@ -35,10 +39,6 @@
     },
     {
       "file": "deep_learning_engineering_guide.html",
-      "time": "12/16 18:57"
-    },
-    {
-      "file": "code_artifact.html",
       "time": "12/16 18:57"
     },
     {
