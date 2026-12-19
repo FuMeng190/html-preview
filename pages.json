@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T14:40:00+08:00",
+  "generated_at": "2026-12-19T16:21:00+08:00",
   "repo": "FuMeng190/html-preview",
   "pages": [
     {
@@ -19,19 +19,19 @@
     },
     {
       "file": "uav_active_loc_hospital_pipeline_report.html",
-      "title": "无人机主动视觉定位系统 · 全流程方法原理、实验结果与分析手册（Step 1 ~ Stage 12B）",
-      "description": "覆盖 Hospital、Warehouse、Bistro 与跨引擎 AbandonedSchool 四场景完整终极版技术手册：含 Stage 12A 四场景 72 轨迹 2D AND05 终极主表（92.96% / 97.14% 全榜第一）、Stage 12B 三场景 3D AND05 终极登顶（85.47% / 96.77% / P95 7.46 cm），共 54 张学术图注与 50 张答疑卡。",
+      "title": "无人机主动视觉定位系统 · 全流程方法原理、实验结果与分析手册（Step 1 ~ Stage 12C 终极定稿版）",
+      "description": "覆盖 Hospital、Warehouse、Bistro 与跨引擎 AbandonedSchool 四场景终极定稿版全流程手册：含 Stage 12C 固定死区 τ=0.60 Hinge 按需绕行主方法（93.28% / 97.29% / P95 8.13 cm / 绕行仅 4.11%，84 轨迹 72,009 帧）与 Stage 12B 三场景 3D 终极登顶，共 55 张学术图注与 51 张答疑卡。",
       "category": "主动视觉定位",
       "tags": [
         "全流程手册",
-        "四场景72轨迹",
+        "四场景84轨迹",
+        "Hinge按需绕行",
         "3D长程AND05",
-        "AbandonedSchool",
-        "终极论文总表",
-        "Step 1-Stage 12B"
+        "终极定稿",
+        "Step 1-Stage 12C"
       ],
-      "updated": "2026-12-19 14:40",
-      "size_kb": 15026
+      "updated": "2026-12-19 16:21",
+      "size_kb": 15242
     },
     {
       "file": "深度学习.html",
