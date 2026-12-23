@@ -1,7 +1,18 @@
 {
-  "generated_at": "2026-12-22T23:03:42+08:00",
+  "generated_at": "2026-12-23T16:13:59+08:00",
   "repo": "FuMeng190/html-preview",
   "pages": [
+    {
+      "file": "uav_active_loc_paper_methods_results.html",
+      "title": "论文核心方法与实验结果分析 · 无人机双域主动视觉定位与四维联合轨迹规划",
+      "description": "原生 HTML 文档（uav_active_loc_paper_methods_results.html）",
+      "category": "讲义与文档",
+      "tags": [
+        "HTML"
+      ],
+      "updated": "2026-12-23",
+      "size_kb": 2194
+    },
     {
       "file": "uav_active_loc_hospital_pipeline_report.html",
       "title": "无人机主动视觉定位系统 · 全流程方法原理、实验结果与分析手册（Step 1 ~ Stage 12D 全四场景 2D/3D 终极封板）",
