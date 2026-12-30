@@ -1,7 +1,24 @@
 {
-  "generated_at": "2026-12-25T20:52:31+08:00",
+  "generated_at": "2026-12-30T10:27:33+08:00",
   "repo": "FuMeng190/html-preview",
   "pages": [
+    {
+      "file": "e1-flight-lab/index.html",
+      "title": "E1 Flight Lab V2 · ESP32 微型四旋翼仿真与数字孪生平台",
+      "description": "基于琛光 E1 Mini (CF-Drone) 的浏览器三维飞行仿真与数字孪生平台：Blender 高精轻量 PBR 模型、室内实验室/室外草坪/控制测试场昼夜切换、航空 HUD、6 视角（含 FPV）、5 种飞控模式、串级 PID 实验台（7 项控制指标）及手机双摇杆/游戏手柄支持。",
+      "category": "无人机仿真与数字孪生",
+      "tags": [
+        "ESP32",
+        "CF-Drone",
+        "Three.js",
+        "Blender GLB",
+        "6-DOF",
+        "PID实验台",
+        "数字孪生"
+      ],
+      "updated": "2026-12-30",
+      "size_kb": 1350
+    },
     {
       "file": "uav_active_loc_paper_methods_results.html",
       "title": "论文核心方法与实验结果分析 · 无人机双域主动视觉定位与四维联合轨迹规划",
@@ -11,7 +28,7 @@
         "HTML"
       ],
       "updated": "2026-12-23",
-      "size_kb": 2196
+      "size_kb": 3415
     },
     {
       "file": "uav_active_loc_hospital_pipeline_report.html",

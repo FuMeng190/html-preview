@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#08111b">
+  <meta name="description" content="E1 Flight Lab V2 — 基于 ESP32 (琛光 E1 Mini / CF-Drone) 的微型四旋翼无人机六自由度仿真、PID 控制实验与三维数字孪生平台">
+  <title>E1 Flight Lab · ESP32 四旋翼仿真与数字孪生平台</title>
+  <link rel="icon" href="data:,">
+  <script type="module" crossorigin src="./assets/index-BWaJdGg0.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/three-CGuJAruY.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-CGWV51bp.css">
+</head>
+<body>
+<div id="app">
+  <!-- 全屏三维场景舞台 + 航空 HUD 画布 -->
+  <div id="stage">
+    <canvas id="hud-canvas"></canvas>
+  </div>
+
+  <!-- 顶部指挥栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4">
+          <path d="M8 8L28 28M8 28L28 8"/>
+          <circle cx="8" cy="8" r="5.5"/>
+          <circle cx="28" cy="8" r="5.5"/>
+          <circle cx="8" cy="28" r="5.5"/>
+          <circle cx="28" cy="28" r="5.5"/>
+          <rect x="13" y="13" width="10" height="10" rx="2.5" fill="#0b1c26"/>
+        </svg>
+      </div>
+      <div class="brand-title">
+        <strong>E1 Flight Lab <em>V2</em></strong>
+        <small>ESP32 · CF-Drone 仿真与数字孪生</small>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" id="workspace-tabs" aria-label="功能模式">
+      <button class="active" data-tab="sim">飞行仿真</button>
+      <button data-tab="pid">PID 实验台</button>
+      <button data-tab="live">数字孪生</button>
+      <button data-tab="logs">航次与回放</button>
+    </nav>
+
+    <div class="top-tools">
+      <span class="source-pill" id="source-pill"><i class="dot"></i><span id="source-text">本地 6-DOF 仿真</span></span>
+      <select class="chip-select" id="world-select" aria-label="切换飞行场景" title="切换三维场景">
+        <option value="lab" selected>室内实验室</option>
+        <option value="lawn">室外草坪</option>
+        <option value="arena">控制测试场</option>
+      </select>
+      <button class="icon-btn" id="btn-tod" title="切换昼夜光照">☀ 白天</button>
+      <button class="icon-btn active" id="btn-hud" title="开关航空 HUD 抬头显示">HUD</button>
+      <button class="icon-btn" id="btn-sticks" title="显示/隐藏虚拟双摇杆">摇杆</button>
+      <button class="icon-btn" id="btn-fullscreen" title="全屏飞行模式">全屏</button>
+      <button class="icon-btn active" id="btn-drawer" title="折叠/展开遥测仪表栏">仪表</button>
+      <button class="icon-btn" id="btn-guide" title="操作指南与硬件参数">指南</button>
+    </div>
+  </header>
+
+  <!-- 左上角状态胶囊与 6 视角切换 -->
+  <div class="stage-top-left" id="stage-hud-controls">
+    <div class="status-badge">
+      <span class="model-name">E1 MINI · 118mm</span>
+      <span class="flight-state" id="flight-state">待起飞 STANDBY</span>
+      <span class="flight-state" id="mode-badge">定点悬停</span>
+    </div>
+    <div class="view-pills" id="camera-views" aria-label="观察视角"></div>
+  </div>
+
+  <!-- 左下角二维俯视雷达小地图 -->
+  <div id="minimap-wrap" hidden>
+    <canvas id="minimap"></canvas>
+  </div>
+
+  <!-- 左侧专项工作面板：PID 控制实验台 -->
+  <section class="workspace-panel" id="panel-pid" hidden>
+    <div class="section-title">
+      <span>串级 PID 控制实验台</span>
+      <small>OUTER ANGLE + INNER RATE</small>
+    </div>
+
+    <div class="dock-row" style="justify-content:flex-start;">
+      <select class="chip-select" id="pid-axis">
+        <option value="roll">横滚轴 Roll (°)</option>
+        <option value="pitch">俯仰轴 Pitch (°)</option>
+        <option value="yaw">偏航轴 Yaw (°)</option>
+        <option value="alt">高度通道 Alt (m)</option>
+      </select>
+      <button class="btn cta" id="btn-pid-step">⚡ 阶跃响应</button>
+      <button class="btn" id="btn-pid-impulse">💨 扰动恢复</button>
+    </div>
+
+    <canvas id="pid-chart"></canvas>
+    <div class="legend-row" style="margin-bottom:0;">
+      <span><i class="legend-dot" style="background:#fff;opacity:.6"></i>目标 Target</span>
+      <span><i class="legend-dot" style="background:#38f2dc"></i>当前响应 Actual</span>
+      <span><i class="legend-dot" style="background:#ffb24c"></i>对比基线 Baseline</span>
+    </div>
+
+    <!-- 7 项控制工程性能评价指标 -->
+    <div class="metrics-grid" id="pid-metrics">
+      <div class="metric-box"><span>超调量</span><strong id="m-overshoot">—</strong></div>
+      <div class="metric-box"><span>上升时间</span><strong id="m-rise">—</strong></div>
+      <div class="metric-box"><span>调节时间</span><strong id="m-settle">—</strong></div>
+      <div class="metric-box"><span>稳态误差</span><strong id="m-ess">—</strong></div>
+      <div class="metric-box"><span>RMSE</span><strong id="m-rmse">—</strong></div>
+      <div class="metric-box"><span>IAE</span><strong id="m-iae">—</strong></div>
+      <div class="metric-box"><span>ISE</span><strong id="m-ise">—</strong></div>
+      <div class="metric-box"><span>状态</span><strong id="m-status">就绪</strong></div>
+    </div>
+
+    <div class="section-title"><span>在线整定增益（仅作用于虚拟无人机）</span><small id="pid-loop-tag">ROLL</small></div>
+    <div class="slider-grid" id="pid-sliders"></div>
+
+    <div class="dock-row" style="justify-content:flex-start;">
+      <button class="btn" id="btn-pid-baseline">设为对比基线</button>
+      <button class="btn" id="btn-pid-save">保存参数组</button>
+      <button class="btn" id="btn-pid-export">导出实验 CSV</button>
+      <button class="btn" id="btn-pid-reset">恢复默认</button>
+    </div>
+  </section>
+
+  <!-- 左侧专项工作面板：数字孪生与 MAVLink 链路监控 -->
+  <section class="workspace-panel" id="panel-live" hidden>
+    <div class="section-title">
+      <span>数字孪生与 MAVLink 遥测</span>
+      <small>READ-ONLY TELEMETRY</small>
+    </div>
+
+    <div class="dock-row" style="justify-content:flex-start;">
+      <button class="btn cta" id="btn-live-sim">启动模拟遥测 (25Hz)</button>
+      <button class="btn" id="btn-live-bridge">连接本地 ESP32 Bridge</button>
+      <button class="btn danger" id="btn-live-stop">断开</button>
+    </div>
+
+    <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr);">
+      <div class="kpi"><label>遥测频率 Rate</label><div class="val" id="live-hz">0.0<em>Hz</em></div></div>
+      <div class="kpi"><label>链路延迟 RTT</label><div class="val" id="live-rtt">—<em>ms</em></div></div>
+      <div class="kpi"><label>丢包率 Loss</label><div class="val" id="live-loss">0.0<em>%</em></div></div>
+      <div class="kpi"><label>接收帧数 RX</label><div class="val" id="live-rx">0<em>pkt</em></div></div>
+    </div>
+
+    <div class="section-title"><span>传感器在线状态</span><small>E1 MINI + 扩展板</small></div>
+    <div class="sensor-list">
+      <div class="sensor-item"><span>MPU6500 (IMU)</span><b id="sen-imu">STANDBY</b></div>
+      <div class="sensor-item"><span>BMP388 (气压计)</span><b id="sen-baro" class="na">N/A</b></div>
+      <div class="sensor-item"><span>VL53L1X (激光)</span><b id="sen-tof" class="na">N/A</b></div>
+      <div class="sensor-item"><span>PMW3901 (光流)</span><b id="sen-flow" class="na">N/A</b></div>
+    </div>
+
+    <div class="card" style="font-size:11.5px; line-height:1.6; color:#9ec0d4;">
+      <strong style="color:var(--accent);">实机安全接入规范（只读模式）</strong><br>
+      默认监听 Wi-Fi <code>Drone_WiFi</code> / IP <code>192.168.4.1</code> / UDP <code>14550</code>。仅回应地面站心跳并解析
+      <code>HEARTBEAT</code>、<code>ATTITUDE_QUATERNION</code>、<code>ACTUATOR_CONTROL_TARGET</code>、<code>SCALED_IMU</code>、<code>BATTERY_STATUS</code>、<code>LOCAL_POSITION_NED</code>。
+      <strong>未接收到可靠定位数据时绝不虚构空间坐标</strong>，三维模型仅同步真实姿态与四电机输出。
+      <div id="live-status-msg" style="margin-top:6px; color:var(--amber);">当前状态：未启动遥测源</div>
+    </div>
+  </section>
+
+  <!-- 左侧专项工作面板：IndexedDB 航次管理与回放 -->
+  <section class="workspace-panel" id="panel-logs" hidden>
+    <div class="section-title">
+      <span>本地航次库与回放</span>
+      <small>INDEXEDDB · LOCAL ONLY</small>
+    </div>
+
+    <div class="dock-row" style="justify-content:flex-start;">
+      <button class="btn cta" id="btn-play-toggle" disabled>▷ 播放</button>
+      <select class="chip-select" id="play-rate" aria-label="回放倍速">
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+        <option value="4">4×</option>
+      </select>
+      <button class="btn" id="btn-import-csv">导入 CSV</button>
+      <input type="file" id="file-csv" accept=".csv" hidden>
+      <button class="btn" id="btn-export-csv" disabled>导出 CSV</button>
+      <button class="btn" id="btn-export-json" disabled>JSON</button>
+      <button class="btn" id="btn-export-report" disabled>实验报告</button>
+    </div>
+
+    <div class="timeline-bar">
+      <span id="play-cur">00:00</span>
+      <input type="range" id="play-seek" min="0" max="0" value="0">
+      <span id="play-len">00:00</span>
+    </div>
+
+    <div class="section-title"><span>已保存航次（浏览器本地持久化）</span><small id="log-count">0 条</small></div>
+    <div class="log-list" id="log-list">
+      <div style="font-size:12px; color:var(--muted); padding:10px 4px;">
+        点击底部「● 录制」记录飞行数据，停止后自动存入本地 IndexedDB，刷新页面不丢失。
+      </div>
+    </div>
+  </section>
+
+  <!-- 右侧可折叠专业遥测仪表抽屉 -->
+  <aside class="telemetry-drawer" id="telemetry-drawer">
+    <div class="card">
+      <div class="card-head"><h3>飞行遥测</h3><small>TELEMETRY</small></div>
+      <div class="kpi-grid">
+        <div class="kpi"><label>相对高度 ALT</label><div class="val" id="k-alt">0.00<em>m</em></div></div>
+        <div class="kpi"><label>水平速度 SPD</label><div class="val" id="k-spd">0.00<em>m/s</em></div></div>
+        <div class="kpi"><label>升降速度 V/S</label><div class="val" id="k-vs">0.00<em>m/s</em></div></div>
+        <div class="kpi"><label>电池电压 BAT</label><div class="val" id="k-bat">4.20<em>V</em></div></div>
+        <div class="kpi"><label>剩余电量 SOC</label><div class="val" id="k-soc">100<em>%</em></div></div>
+        <div class="kpi"><label id="k-time-lbl">飞行时间 T</label><div class="val" id="k-time">00:00</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>姿态仪表</h3><small>ATTITUDE PFD</small></div>
+      <div class="att-row">
+        <canvas id="horizon"></canvas>
+        <div class="att-vals">
+          <div class="att-item"><span>横滚 Roll</span><strong id="a-roll">0.0°</strong></div>
+          <div class="att-item"><span>俯仰 Pitch</span><strong id="a-pitch">0.0°</strong></div>
+          <div class="att-item"><span>航向 Yaw</span><strong id="a-yaw">000°</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>四路电机推力</h3><small>PWM THRUST %</small></div>
+      <div class="motor-list" id="motor-bars"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>实时姿态波形</h3><small>LAST 10s · DEG</small></div>
+      <div class="legend-row">
+        <span><i class="legend-dot" style="background:#3ef0d8"></i>横滚 Roll</span>
+        <span><i class="legend-dot" style="background:#ffb24c"></i>俯仰 Pitch</span>
+        <span><i class="legend-dot" style="background:#3ef0d8;opacity:.45"></i>目标 Roll</span>
+      </div>
+      <canvas id="attitude-plot"></canvas>
+    </div>
+  </aside>
+
+  <!-- 移动端悬浮双虚拟摇杆 -->
+  <div id="touch-sticks">
+    <div class="vstick" id="stick-left" aria-label="左摇杆：升降与偏航">
+      <div class="knob"></div>
+      <b>升降 · 偏航</b>
+    </div>
+    <div class="vstick" id="stick-right" aria-label="右摇杆：前后与横移">
+      <div class="knob"></div>
+      <b>前后 · 横移</b>
+    </div>
+  </div>
+
+  <!-- 底部主控飞行台 -->
+  <footer class="bottom-dock">
+    <div class="dock-row">
+      <button class="btn cta" id="btn-takeoff">▲ 起飞</button>
+      <select class="chip-select" id="flight-mode-select" aria-label="飞行模式" title="切换飞控模式">
+        <option value="BEGINNER">新手辅助</option>
+        <option value="POSHOLD" selected>定点悬停</option>
+        <option value="ALTHOLD">自动定高</option>
+        <option value="STAB">姿态自稳 (STAB)</option>
+        <option value="ACRO">手动实验 (ACRO)</option>
+      </select>
+      <button class="btn" id="btn-demo-fig8">∞ 八字演示</button>
+      <button class="btn" id="btn-demo-orbit">◎ 环绕演示</button>
+      <button class="btn" id="btn-record">● 录制</button>
+      <button class="btn" id="btn-pause">Ⅱ 暂停</button>
+      <button class="btn" id="btn-reset">↺ 复位</button>
+      <button class="btn danger" id="btn-estop" title="立即切断四电机">✕ 急停</button>
+      <button class="btn" id="btn-env">⚙ 环境/操控</button>
+    </div>
+    <div class="key-hints">
+      <span><kbd>Space</kbd>起降</span>
+      <span><kbd>W S</kbd>前后</span>
+      <span><kbd>A D</kbd>横移</span>
+      <span><kbd>↑ ↓</kbd>升降</span>
+      <span><kbd>← →</kbd>偏航</span>
+      <span><kbd>1-6</kbd>视角</span>
+      <span><kbd>H</kbd>HUD</span>
+      <span><kbd>P</kbd>暂停</span>
+      <span id="gamepad-indicator" style="color:var(--accent);"></span>
+    </div>
+  </footer>
+
+  <div id="toast"></div>
+
+  <!-- 通用模态弹窗（环境/操控设置、操作指南与物理参数表） -->
+  <dialog id="modal">
+    <div class="modal-head">
+      <h3 id="modal-title"></h3>
+      <button class="icon-btn" id="modal-close">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </dialog>
+</div>
+
+</body>
+</html>
