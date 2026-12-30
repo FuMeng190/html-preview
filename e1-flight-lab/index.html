@@ -7,8 +7,8 @@
   <meta name="description" content="E1 Flight Lab V2 — 基于 ESP32 (琛光 E1 Mini / CF-Drone) 的微型四旋翼无人机六自由度仿真、PID 控制实验与三维数字孪生平台">
   <title>E1 Flight Lab · ESP32 四旋翼仿真与数字孪生平台</title>
   <link rel="icon" href="data:,">
-  <script type="module" crossorigin src="./assets/index-BWaJdGg0.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/three-CGuJAruY.js">
+  <script type="module" crossorigin src="./assets/index-BIdfCBal.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/three-Bkc9dOrW.js">
   <link rel="stylesheet" crossorigin href="./assets/index-CGWV51bp.css">
 </head>
 <body>
@@ -123,22 +123,33 @@
     </div>
   </section>
 
-  <!-- 左侧专项工作面板：数字孪生与 MAVLink 链路监控 -->
+  <!-- 左侧专项工作面板：数字孪生与实机实时渲染 -->
   <section class="workspace-panel" id="panel-live" hidden>
     <div class="section-title">
-      <span>数字孪生与 MAVLink 遥测</span>
-      <small>READ-ONLY TELEMETRY</small>
+      <span>实机实时数字孪生 (WebSocket + SLERP)</span>
+      <small id="live-transport-tag">READ-ONLY</small>
+    </div>
+
+    <div style="display:flex; gap:6px; align-items:center;">
+      <input id="live-ws-url" type="text" value="ws://127.0.0.1:8765/ws" aria-label="本地 Bridge WebSocket 地址"
+        style="flex:1; height:32px; background:rgba(6,14,24,0.85); border:1px solid var(--border); border-radius:8px; padding:0 9px; font-family:var(--font-mono); font-size:11px; color:var(--text);">
+      <button class="btn cta" id="btn-live-bridge">连接实机</button>
     </div>
 
     <div class="dock-row" style="justify-content:flex-start;">
-      <button class="btn cta" id="btn-live-sim">启动模拟遥测 (25Hz)</button>
-      <button class="btn" id="btn-live-bridge">连接本地 ESP32 Bridge</button>
+      <button class="btn" id="btn-live-sim">模拟遥测 (25Hz)</button>
+      <button class="btn" id="btn-live-tare" title="将当前实机姿态/航向设为零点基准">⌖ 姿态归零</button>
       <button class="btn danger" id="btn-live-stop">断开</button>
+    </div>
+
+    <div style="display:flex; gap:12px; flex-wrap:wrap; font-size:11.5px; color:var(--muted);">
+      <label style="cursor:pointer;"><input type="checkbox" id="chk-live-slerp" checked> 60fps 四元数 SLERP 顺滑插值</label>
+      <label style="cursor:pointer;"><input type="checkbox" id="chk-live-ghost"> 虚实姿态叠加对比</label>
     </div>
 
     <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr);">
       <div class="kpi"><label>遥测频率 Rate</label><div class="val" id="live-hz">0.0<em>Hz</em></div></div>
-      <div class="kpi"><label>链路延迟 RTT</label><div class="val" id="live-rtt">—<em>ms</em></div></div>
+      <div class="kpi"><label>端到端延迟 Lat</label><div class="val" id="live-rtt">—<em>ms</em></div></div>
       <div class="kpi"><label>丢包率 Loss</label><div class="val" id="live-loss">0.0<em>%</em></div></div>
       <div class="kpi"><label>接收帧数 RX</label><div class="val" id="live-rx">0<em>pkt</em></div></div>
     </div>
@@ -152,10 +163,11 @@
     </div>
 
     <div class="card" style="font-size:11.5px; line-height:1.6; color:#9ec0d4;">
-      <strong style="color:var(--accent);">实机安全接入规范（只读模式）</strong><br>
-      默认监听 Wi-Fi <code>Drone_WiFi</code> / IP <code>192.168.4.1</code> / UDP <code>14550</code>。仅回应地面站心跳并解析
-      <code>HEARTBEAT</code>、<code>ATTITUDE_QUATERNION</code>、<code>ACTUATOR_CONTROL_TARGET</code>、<code>SCALED_IMU</code>、<code>BATTERY_STATUS</code>、<code>LOCAL_POSITION_NED</code>。
-      <strong>未接收到可靠定位数据时绝不虚构空间坐标</strong>，三维模型仅同步真实姿态与四电机输出。
+      <strong style="color:var(--accent);">实机低延迟实时渲染链路（只读安全模式）</strong><br>
+      电脑连入 <code>Drone_WiFi</code> 后运行 <code>python3 server/bridge.py</code>，通过 UDP <code>14550</code> 解包
+      <code>ATTITUDE_QUATERNION</code> / <code>ACTUATOR_CONTROL_TARGET</code> / <code>BATTERY_STATUS</code>
+      并经 WebSocket <code>&lt;2ms</code> 推送至本页，由 60fps 四元数 SLERP 驱动三维实时渲染。
+      无实机时也可运行 <code>python3 server/bridge.py --sim-mavlink</code> 验证完整二进制 MAVLink 实机推流。
       <div id="live-status-msg" style="margin-top:6px; color:var(--amber);">当前状态：未启动遥测源</div>
     </div>
   </section>
