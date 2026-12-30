@@ -1,20 +1,20 @@
 {
-  "generated_at": "2026-12-30T12:49:15+08:00",
+  "generated_at": "2026-12-30T14:00:32+08:00",
   "repo": "FuMeng190/html-preview",
   "pages": [
     {
       "file": "e1-flight-lab/index.html",
-      "title": "E1 Flight Lab V2 · ESP32 微型四旋翼仿真与数字孪生平台",
-      "description": "基于琛光 E1 Mini (CF-Drone) 的浏览器三维飞行仿真与数字孪生平台：Blender 高精轻量 PBR 模型、室内实验室/室外草坪/控制测试场昼夜切换、航空 HUD、6 视角（含 FPV）、5 种飞控模式、串级 PID 实验台（7 项控制指标）及手机双摇杆/游戏手柄支持。",
+      "title": "E1 Flight Lab V3 · 哪吒国风仙境 / 电影级 3D 四旋翼仿真与数字孪生平台",
+      "description": "基于 ESP32 (琛光 E1 Mini / CF-Drone) 的电影级 3D 无人机仿真与实机实时数字孪生平台：原创《哪吒》风格昆仑玉虚云海仙境（3D飞檐宫阙、悬浮仙山、动态云海/飞瀑/丁达尔圣光/风火光环/金色灵气粒子）+ Khronos Sponza 宫殿 + 动捕实验室，38° 零畸变电影镜头 + 4x MSAA + Bloom + WebSocket 60fps SLERP 实机同步。",
       "category": "无人机仿真与数字孪生",
       "tags": [
         "ESP32",
-        "CF-Drone",
+        "哪吒国风3D",
         "Three.js",
         "Blender GLB",
-        "6-DOF",
+        "GLSL云海",
         "PID实验台",
-        "数字孪生"
+        "实机WebSocket"
       ],
       "updated": "2026-12-30",
       "size_kb": 15
